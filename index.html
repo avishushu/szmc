@@ -9,6 +9,32 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="description" content="אפליקציה לניהול ושיבוץ מתנדבים במשמרות">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="שיבוץ מתנדבים">
+<meta property="og:title" content="שיבוץ מתנדבים">
+<meta property="og:description" content="אפליקציה לניהול ושיבוץ מתנדבים במשמרות">
+<meta property="og:url" content="https://szmc.imhere.study/">
+<meta property="og:locale" content="he_IL">
+<meta property="og:image" content="https://szmc.imhere.study/icons/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<script>
+/* אשף הגדרה ראשונית: משתמש שעוד לא סיים אותו מועבר אליו פעם אחת (האשף עצמו מאפס את vsw_gate בטעינה) */
+(function () {
+  try {
+    if (localStorage.getItem("vsw_setup_done") === "1" || sessionStorage.getItem("vsw_setup_done") === "1") return;
+    var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (standalone && "Notification" in window && Notification.permission === "granted") {   // מותקן ועם התראות: אין מה להגדיר
+      localStorage.setItem("vsw_setup_done", "1"); return;
+    }
+    var g = +(sessionStorage.getItem("vsw_gate") || 0);
+    if (g >= 2) return;   // הגנה מלולאת הפניות
+    sessionStorage.setItem("vsw_gate", g + 1);
+    location.replace("plugs/setup-wizard.html");
+  } catch (e) {}
+})();
+</script>
 <script>
 /* theme: "light" | "dark" | "system" (default). Saved on this device only. */
 (function () {
