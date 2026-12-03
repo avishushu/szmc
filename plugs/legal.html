@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#eef3f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071626" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>תנאי שימוש ומדיניות פרטיות | שיבוץ מתנדבים</title>
+<!--
+  קישורים לשימוש מתוך האפליקציה:  plugs/legal.html#terms   ו-   plugs/legal.html#privacy
+  לפני העלאה: השלם את הבלוק CFG בתחילת הסקריפט (שם מפעיל, דוא"ל, עיר לסמכות שיפוט).
+  שדות ריקים מוצגים בצהוב עם באנר אזהרה, כך שאי אפשר לשכוח אותם.
+  מומלץ מאוד לתת לעורך דין לעבור על הנוסח לפני פרסום.
+-->
+<script>
+(function(){try{var t=localStorage.getItem("szmc_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
+var M=document.querySelectorAll('meta[name="theme-color"]'),t2=document.documentElement.getAttribute("data-theme");if(t2)M.forEach(function(m){m.content=t2==="dark"?"#071626":"#eef3f8"})})();
+</script>
+<style>
+:root{--bg:#eef3f8;--sf:#fff;--tx:#0a1b2e;--mut:#56687c;--ln:#d9e3ee;--br:#18669B;--br2:#054775;--tint:#e1edf7;--on:#fff;--am:#a85a00;--amb:#fdf0d6;--rd:#dc2626;--sh:0 1px 2px rgba(10,27,46,.07),0 6px 18px rgba(10,27,46,.07);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071626;--sf:#0d2441;--tx:#e6eef7;--mut:#8fa6bd;--ln:#1c3858;--br:#5fb0e8;--br2:#388cc8;--tint:#123252;--on:#04162b;--am:#f0b45c;--amb:#382a0f;--sh:0 1px 2px rgba(0,0,0,.4)}}
+:root[data-theme=dark]{--bg:#071626;--sf:#0d2441;--tx:#e6eef7;--mut:#8fa6bd;--ln:#1c3858;--br:#5fb0e8;--br2:#388cc8;--tint:#123252;--on:#04162b;--am:#f0b45c;--amb:#382a0f;--sh:0 1px 2px rgba(0,0,0,.4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:150px}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--br);font-weight:600}
+:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border-bottom:1px solid color-mix(in srgb,var(--ln) 55%,transparent);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:13px;overflow:hidden;box-shadow:0 3px 12px rgba(5,71,117,.28);line-height:0;flex:none}
+.logo svg{width:100%;height:100%;display:block}
+.bt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.bt b{font-size:1.02rem;font-weight:800;letter-spacing:-.1px}
+.bt small{color:var(--mut);font-size:.78rem;font-weight:600}
+.back{width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);color:var(--br);display:grid;place-items:center;box-shadow:var(--sh);text-decoration:none;transition:transform .15s}
+.back:active{transform:scale(.93)}
+.seg{max-width:720px;margin:10px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--tint);border-radius:14px}
+.seg button{border:0;background:none;min-height:42px;border-radius:11px;font-weight:700;color:var(--mut)}
+.seg button[aria-selected=true]{background:var(--sf);color:var(--br);box-shadow:var(--sh)}
+main{max-width:720px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+.banner{background:var(--amb);color:var(--am);border:1px solid var(--am);border-radius:14px;padding:12px 14px;font-weight:700;font-size:.9rem;margin-bottom:14px}
+.ph{background:var(--amb);color:var(--am);border-radius:6px;padding:0 5px;font-weight:700}
+h1{font-size:1.5rem;line-height:1.25;margin:6px 0 4px;letter-spacing:-.2px}
+.meta{color:var(--mut);font-size:.85rem;margin:0 0 16px}
+.lead{background:var(--tint);border-radius:16px;padding:14px 16px;margin:0 0 14px;border-inline-start:4px solid var(--br)}
+.lead b{color:var(--br2)}
+:root[data-theme=dark] .lead b,:root:not([data-theme=light]) .lead b{color:var(--br)}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc button{flex:none;border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:6px 13px;font-size:.84rem;font-weight:600;color:var(--mut);min-height:34px}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:var(--sh);padding:6px 18px}
+.doc{counter-reset:s}
+.doc section{padding:16px 0;border-bottom:1px solid var(--ln)}
+.doc section:last-child{border-bottom:0}
+.doc h2{font-size:1.05rem;margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
+.doc h2::before{counter-increment:s;content:counter(s);flex:none;min-width:26px;height:26px;border-radius:9px;background:var(--tint);color:var(--br);display:inline-grid;place-items:center;font-size:.82rem;font-weight:800}
+.doc p{margin:6px 0}
+.doc ul{margin:6px 0;padding-inline-start:20px}
+.doc li{margin:5px 0}
+.doc li::marker{color:var(--br)}
+.js .doc:not(.on){display:none}
+.foot{text-align:center;color:var(--mut);font-size:.8rem;margin-top:22px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.bar,.seg,.toc,.banner{display:none!important}.js .doc:not(.on){display:block}.panel{box-shadow:none;break-inside:auto}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="back" id="back" href="../" aria-label="חזרה"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    <div class="bt"><b>שיבוץ מתנדבים</b><small>תנאי שימוש ומדיניות פרטיות</small></div>
+    <div class="logo" role="img" aria-label="שיבוץ מתנדבים"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" aria-hidden="true"><defs><radialGradient id="lgx" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#0d2441"/><stop offset="1" stop-color="#050f1c"/></radialGradient></defs><rect width="320" height="320" rx="70" fill="url(#lgx)"/><g transform="translate(35 35) scale(0.96)"><polygon fill="#D2DBE5" points="104.228,0.0 125.0,35.978 99.302,80.489 47.905,80.489 27.133,44.511 78.53,44.511"/><polygon fill="#054775" points="222.867,44.511 202.095,80.489 150.698,80.489 125.0,35.978 145.772,0.0 171.47,44.511"/><polygon fill="#18669B" points="243.639,169.511 202.095,169.511 176.397,125.0 202.095,80.489 243.639,80.489 217.941,125.0"/><polygon fill="#5E89B1" points="145.772,250.0 125.0,214.022 150.698,169.511 202.095,169.511 222.867,205.489 171.47,205.489"/><polygon fill="#96ADC5" points="27.133,205.489 47.905,169.511 99.302,169.511 125.0,214.022 104.228,250.0 78.53,205.489"/><polygon fill="#C4CFD9" points="6.361,80.489 47.905,80.489 73.603,125.0 47.905,169.511 6.361,169.511 32.059,125.0"/><g transform="translate(125 125) scale(2) translate(-125 -125)" fill="#dc2626"><path fill-rule="evenodd" d="M125 91L154.445 142H95.555ZM125 99.5L102.919 137.75H147.081Z"/><path fill-rule="evenodd" d="M125 159L95.555 108H154.445ZM125 150.5L147.081 112.25H102.919Z"/></g></g></svg></div>
+  </div>
+  <div class="seg" role="tablist" aria-label="בחירת מסמך">
+    <button role="tab" id="t-terms" aria-controls="terms" data-doc="terms" aria-selected="true">תנאי שימוש</button>
+    <button role="tab" id="t-privacy" aria-controls="privacy" data-doc="privacy" aria-selected="false">מדיניות פרטיות</button>
+  </div>
+</header>
+
+<main>
+<div class="banner" id="banner" hidden>דף זה כולל שדות שטרם הושלמו (מסומנים בצהוב). יש להשלים אותם בבלוק CFG בתחילת הסקריפט לפני פרסום.</div>
+<div class="toc" id="toc" aria-label="ניווט בין הסעיפים"></div>
+
+<!-- ============ תנאי שימוש ============ -->
+<article class="doc on" id="terms" role="tabpanel" aria-labelledby="t-terms">
+  <h1>תנאי שימוש</h1>
+  <p class="meta">גרסה <span data-c="ver"></span> · עודכן לאחרונה <span data-c="updated"></span></p>
+  <div class="lead">תנאים אלה מסדירים את השימוש במערכת "שיבוץ מתנדבים" (להלן: "<b>השירות</b>"), המופעלת על ידי <span data-c="operator"></span> (להלן: "<b>המפעיל</b>"). השימוש בשירות, לרבות ההרשמה אליו, מהווה הסכמה לתנאים אלה ולמדיניות הפרטיות. אם אינך מסכים להם, אל תשתמש בשירות. לשון הזכר בנוסח זה נועדה לנוחות ופונה לכל המגדרים.</div>
+  <div class="panel">
+    <section data-t="מהו השירות">
+      <h2>מהו השירות</h2>
+      <p>השירות הוא כלי עזר לתיאום משמרות של מתנדבים: צפייה במשמרות, הרשמה, החלפות, סימון חוסרים, היסטוריית משמרות ויצירת קשר בין חברי הקבוצה לצורך תיאום.</p>
+      <p>השירות אינו שירות רפואי או שירות חירום, אינו מחליף הנחיות, נהלים או הוראות של הארגון שבו אתה מתנדב, ואינו יוצר יחסי עבודה, התנדבות או ביטוח, או כל התחייבות אחרת כלפיך. <b>במקרה חירום יש לפנות למוקד מד"א 101.</b></p>
+      <p>השירות אינו מוצר רשמי של מד"א או של בית החולים ואינו מופעל על ידם, אלא אם נאמר במפורש אחרת. אזכור שמם בשירות אינו מעיד על חסות או אישור.</p>
+    </section>
+    <section data-t="הרשמה וזכאות">
+      <h2>הרשמה וזכאות</h2>
+      <p>ההצטרפות מותנית בקוד הצטרפות ובאישור המנהל, שרשאי לאשר או לדחות בקשה לפי שיקול דעתו ללא חובת נימוק.</p>
+      <p>אתה מצהיר שכל הפרטים שמסרת נכונים, מדויקים ומעודכנים, ושאתה משתמש בחשבון אחד בלבד על שמך.</p>
+      <p>השירות מיועד למי שמלאו לו 18. קטין רשאי להשתמש בו רק בהסכמת הוריו או אפוטרופוסו ובאישור המנהל.</p>
+    </section>
+    <section data-t="חשבון וסיסמה">
+      <h2>חשבון וסיסמה</h2>
+      <p>הכניסה היא באמצעות מספר עובד וסיסמה. אתה אחראי לשמור על סיסמתך בסוד ולכל פעולה שתתבצע בחשבונך. אין להעביר את החשבון או לאפשר לאחר להשתמש בו.</p>
+      <p>אין בשירות שחזור סיסמה עצמאי. אם שכחת סיסמה, יש לפנות למנהל. עליך להודיע מיד על חשד לשימוש לא מורשה בחשבונך.</p>
+    </section>
+    <section data-t="משמרות והחלפות">
+      <h2>רישום למשמרות, ביטולים והחלפות</h2>
+      <p>הכללים (כגון מספר מתנדבים מרבי ומינימלי למשמרת, חצאי משמרות, ונעילת ביטול בשעות שלפני תחילת המשמרת) נקבעים על ידי המנהל ועשויים להשתנות.</p>
+      <p>רישום אינו מבטיח שיבוץ סופי. מדריכים והמנהל רשאים לשנות שיבוצים, להסיר משתמש ממשמרת או לחסום הרשמה אליה.</p>
+      <p>החלפה בין משתמשים היא באחריותם. עליך לוודא שההחלפה נקלטה בשירות. אתה אחראי להגיע למשמרות שנרשמת אליהן או לבטל אותן בהתאם לכללים.</p>
+      <p>נתוני השירות (לרבות שעות, היסטוריית משמרות וחוסרים) הם כלי עזר בלבד, ואינם אסמכתה לנוכחות, לשעות התנדבות או לזכאות כלשהי, אלא אם הארגון קבע אחרת. ייתכנו אי-דיוקים בהצגת זמנים, בין היתר סביב מעבר לשעון קיץ או חורף. בכל ספק יש לוודא מול המדריך.</p>
+    </section>
+    <section data-t="שימוש מותר ואסור">
+      <h2>שימוש מותר ושימוש אסור</h2>
+      <p>השימוש מותר לצורך תיאום משמרות בלבד. אסור:</p>
+      <ul>
+        <li><b>להזין בשירות מידע על מטופלים, מידע רפואי או כל מידע חסוי של הארגון.</b></li>
+        <li>להשתמש בשם ובטלפון של משתמשים אחרים לכל מטרה מלבד תיאום משמרות, לרבות פרסום, שיווק, הפצה לאחר או הטרדה.</li>
+        <li>לצלם או להפיץ מסכי שירות המכילים פרטים של אחרים מחוץ לקבוצה.</li>
+        <li>להתחזות לאחר, למסור פרטים כוזבים, לנחש קודים או סיסמאות, או לעקוף מגבלות, הרשאות ומנגנוני אבטחה.</li>
+        <li>לפגוע בפעילות השירות, להעמיס עליו, לסרוק אותו אוטומטית, לבצע בו הנדסה לאחור או לנסות לגשת למידע שאינו מיועד לך.</li>
+        <li>להשתמש בשירות בניגוד לדין.</li>
+      </ul>
+      <p>מצאת פרצת אבטחה? דווח עליה בדוא"ל <span data-c="email"></span> ואל תנצל אותה.</p>
+    </section>
+    <section data-t="קניין רוחני">
+      <h2>קניין רוחני</h2>
+      <p>השירות, קוד המקור, העיצוב, הלוגו והתכנים שבו שייכים למפעיל. ניתן לך רישיון אישי, מוגבל, שאינו בלעדי, שאינו ניתן להעברה וניתן לביטול, להשתמש בשירות כמתנדב בלבד. שמות וסימנים של צדדים שלישיים שייכים לבעליהם.</p>
+    </section>
+    <section data-t="זמינות ושינויים">
+      <h2>זמינות ושינויים בשירות</h2>
+      <p>השירות ניתן ללא תשלום, כפי שהוא (AS IS) וכפי שהוא זמין. ייתכנו הפסקות, תקלות, עיכובים, שגיאות ואובדן נתונים, בין היתר בשל ספקי תשתית חיצוניים, מגבלות מכסה, תחזוקה או כוח עליון.</p>
+      <p>התראות, ככל שקיימות, עשויות שלא להגיע או להתעכב. אין להסתמך עליהן כמקור יחיד, ויש לבדוק את לוח המשמרות בעצמך.</p>
+      <p>המפעיל רשאי לשנות, להשעות או להפסיק את השירות או חלקים ממנו בכל עת וללא הודעה מראש.</p>
+    </section>
+    <section data-t="הגבלת אחריות">
+      <h2>הסרת אחריות והגבלת אחריות</h2>
+      <p>במידה המרבית המותרת על פי דין:</p>
+      <ul>
+        <li>המפעיל אינו מתחייב שהשירות יהיה מדויק, רציף, מאובטח לחלוטין או נטול תקלות.</li>
+        <li>המפעיל לא יישא באחריות לנזק עקיף, תוצאתי או מיוחד, לאובדן משמרת, שעות, הזדמנות או מוניטין, ולנזק הנובע מהסתמכות על נתוני השירות, ממעשה או מחדל של משתמשים אחרים, מדריכים, המנהל או הארגון, או מפעילות של צד שלישי.</li>
+        <li>אם ייקבע בכל זאת שהמפעיל חב באחריות, היא תוגבל לסכום כולל של <span data-c="cap"></span> ש"ח.</li>
+      </ul>
+      <p>אין בסעיף זה כדי לפטור מאחריות שאין אפשרות להגביל על פי דין, לרבות נזק שנגרם בכוונה או ברשלנות חמורה.</p>
+    </section>
+    <section data-t="שיפוי">
+      <h2>שיפוי</h2>
+      <p>במידה שהדבר מותר על פי דין, תשפה את המפעיל בגין כל תביעה, נזק או הוצאה (לרבות שכר טרחת עורך דין סביר) שייגרמו כתוצאה מהפרת תנאים אלה או הדין על ידך בשימוש בשירות.</p>
+    </section>
+    <section data-t="השעיה וסיום">
+      <h2>השעיה וסיום</h2>
+      <p>המפעיל והמנהל רשאים להשעות, להגביל או למחוק חשבון בכל עת, בין היתר בשל הפרת התנאים, חוסר פעילות, סיום ההתנדבות או בקשת הארגון. אתה רשאי להפסיק להשתמש בשירות ולבקש מחיקת חשבון בהתאם למדיניות הפרטיות.</p>
+      <p>סעיפים שמטבעם נועדו להמשיך לחול (קניין רוחני, הגבלת אחריות, שיפוי ודין חל) יישארו בתוקף גם לאחר הסיום.</p>
+    </section>
+    <section data-t="שינוי התנאים">
+      <h2>שינוי התנאים</h2>
+      <p>המפעיל רשאי לעדכן את התנאים ואת מדיניות הפרטיות מעת לעת. הגרסה העדכנית מתפרסמת בעמוד זה עם תאריך העדכון, ובשינוי מהותי נפעל להודיע על כך בשירות. המשך שימוש לאחר העדכון מהווה הסכמה לגרסה המעודכנת. אם אינך מסכים, הפסק להשתמש בשירות.</p>
+    </section>
+    <section data-t="דין חל ושונות">
+      <h2>דין חל, סמכות שיפוט ושונות</h2>
+      <p>על תנאים אלה יחול הדין הישראלי בלבד, וסמכות השיפוט הייחודית נתונה לבתי המשפט המוסמכים ב<span data-c="court"></span>.</p>
+      <p>אם סעיף כלשהו יימצא בלתי אכיף, יתר הסעיפים יישארו בתוקף. תנאים אלה ומדיניות הפרטיות הם ההסכם המלא בינך לבין המפעיל בנוגע לשירות. אי-אכיפת זכות אינה ויתור עליה. המפעיל רשאי להעביר את זכויותיו וחובותיו לאחר. בכל סתירה בין נוסחים בשפות שונות, הנוסח העברי גובר.</p>
+      <p>שאלות? <span data-c="email"></span></p>
+    </section>
+  </div>
+</article>
+
+<!-- ============ מדיניות פרטיות ============ -->
+<article class="doc" id="privacy" role="tabpanel" aria-labelledby="t-privacy">
+  <h1>מדיניות פרטיות</h1>
+  <p class="meta">גרסה <span data-c="ver"></span> · עודכן לאחרונה <span data-c="updated"></span></p>
+  <div class="lead"><b>בקצרה:</b> אנחנו אוספים רק מה שנחוץ לתיאום משמרות. שמך וטלפונך גלויים לחברי הקבוצה, ותעודת הזהות שלך גלויה רק לך ולמנהל. אין פרסומות, אין כלי מעקב או אנליטיקה, ואין מכירת מידע. מדיניות זו כתובה בהתאם לחוק הגנת הפרטיות, התשמ"א-1981, לרבות תיקון 13.</div>
+  <div class="panel">
+    <section data-t="מי אחראי למידע">
+      <h2>מי אחראי למידע</h2>
+      <p>בעל המאגר והאחראי לעיבוד המידע בשירות הוא <span data-c="operator"></span>. פניות בנושא פרטיות: <span data-c="email"></span>.</p>
+      <p>מידע שמסרת לארגון שבו אתה מתנדב במסגרות אחרות כפוף למדיניות הארגון ואינו מוסדר כאן.</p>
+    </section>
+    <section data-t="איזה מידע נאסף">
+      <h2>איזה מידע נאסף</h2>
+      <ul>
+        <li><b>פרטי הרשמה שמסרת:</b> שם מלא, מספר טלפון, תעודת זהות, מספר עובד (משמש מזהה כניסה) וקוד הצטרפות.</li>
+        <li><b>חשבון והרשאות:</b> תפקיד (מתנדב, מדריך או מנהל), קבוצה, סטטוס, מועד אישור ומזהה משתמש פנימי.</li>
+        <li><b>פעילות בשירות:</b> רישום למשמרות ולחצאי משמרות, ביטולים, החלפות, חוסרים, היסטוריית משמרות אישית וחותמות זמן של הפעולות.</li>
+        <li><b>הסכמה:</b> אישורך להצגת שמך וטלפונך לחברי הקבוצה ומועד מתן האישור.</li>
+        <li><b>מידע טכני:</b> נתוני חיבור ואבטחה (כגון כתובת IP וסוג דפדפן ומכשיר), הנאספים אוטומטית אצל ספקי התשתית.</li>
+        <li><b>במכשיר שלך:</b> העדפת מצב תאורה, סימון השלמת הגדרה ראשונית ומטמון של נתוני משמרות לצפייה בסיסית ללא חיבור.</li>
+      </ul>
+      <p>איננו אוספים מיקום, תמונות, אנשי קשר, מצלמה או מיקרופון, ואיננו מבקשים מידע רפואי. מידע כזה אסור להזנה בשירות.</p>
+      <p>מסירת הפרטים אינה חובה על פי דין, אך בלי פרטי ההרשמה לא נוכל לאשר את הצטרפותך.</p>
+    </section>
+    <section data-t="למה משתמשים במידע">
+      <h2>למה משתמשים במידע</h2>
+      <ul>
+        <li>תיאום ושיבוץ משמרות וניהול הרשאות.</li>
+        <li>אימות זהות ואישור הצטרפות (תעודת הזהות משמשת לאימות זהות בלבד).</li>
+        <li>יצירת קשר בין חברי הקבוצה לצורך תיאום משמרות.</li>
+        <li>אבטחת השירות, מניעת שימוש לרעה ותיקון תקלות.</li>
+        <li>עמידה בדרישות הדין.</li>
+      </ul>
+      <p>איננו משתמשים במידע לפרסום או לשיווק, ואיננו מוכרים אותו.</p>
+    </section>
+    <section data-t="מי רואה את המידע">
+      <h2>מי רואה את המידע</h2>
+      <ul>
+        <li><b>חברי הקבוצה:</b> שם מלא וטלפון של מי ששובץ למשמרת, בהסכמתך בעת ההרשמה. אסור להשתמש בהם מחוץ לתיאום משמרות.</li>
+        <li><b>מדריכים:</b> שיבוצים והיסטוריית משמרות של מתנדבים.</li>
+        <li><b>מנהל:</b> גישה לפרטי החברים, לרבות תעודת זהות, לצורך אישור והפעלת השירות.</li>
+        <li><b>ספקי תשתית:</b> Google (Firebase Authentication ו-Firestore) לאימות ואחסון, ו-GitHub Pages לאירוח האתר. הם מעבדים מידע עבורנו בלבד, בהתאם לתנאיהם.</li>
+        <li><b>רשויות:</b> כשנדרש על פי דין או צו שיפוטי, או להגנה על זכויות.</li>
+      </ul>
+      <p>כשאתה לוחץ על חיוג או על וואטסאפ, הפעולה מתבצעת באפליקציית הטלפון או ב-WhatsApp, בהתאם למדיניותם.</p>
+    </section>
+    <section data-t="אחסון והעברה לחו״ל">
+      <h2>אחסון והעברת מידע לחו"ל</h2>
+      <p>המידע מאוחסן בענן של Google Firebase, ששרתיו עשויים להימצא מחוץ לישראל (בין היתר באירופה או בארה"ב). בשימוש בשירות אתה מסכים להעברה זו, שתיעשה בהתאם לדיני הגנת הפרטיות החלים בישראל.</p>
+    </section>
+    <section data-t="אבטחת מידע">
+      <h2>אבטחת מידע</h2>
+      <p>אנו נוקטים אמצעים סבירים להגנה על המידע: הצפנה בהעברה (HTTPS), אימות משתמשים וכללי הרשאה במסד הנתונים המגבילים גישה לפי תפקיד. עם זאת, אין מערכת חסינה לחלוטין ואיננו יכולים להבטיח אבטחה מוחלטת.</p>
+      <p>באירוע אבטחה חמור נפעל לפי הדין, לרבות דיווח לרשות להגנת הפרטיות והודעה למי שנפגע, ככל שנדרש.</p>
+    </section>
+    <section data-t="שמירת מידע">
+      <h2>שמירת מידע</h2>
+      <p>מידע משמרות נשמר <span data-c="shifts"></span>, והיסטוריית משמרות אישית נשמרת <span data-c="hist"></span>. פרטי חשבון נשמרים כל עוד החשבון פעיל, ולאחר מכן נמחקים בתוך זמן סביר, אלא אם נדרשת שמירה לפי דין, להגנה מפני תביעה או לצורך אבטחה.</p>
+      <p>המטמון במכשיר נשאר בו עד שתנקה אותו, וייתכן שיישאר גם לאחר יציאה מהחשבון כדי לאפשר צפייה בסיסית ללא חיבור.</p>
+    </section>
+    <section data-t="הזכויות שלך">
+      <h2>הזכויות שלך</h2>
+      <p>אתה זכאי לעיין במידע שנשמר עליך, לבקש לתקנו או למחוק אותו, ובמקרים הקבועים בדין להתנגד לעיבודו. לפנייה: <span data-c="email"></span> או המנהל. נשיב בתוך זמן סביר, ונוכל לבקש אימות זהות לפני טיפול בבקשה.</p>
+      <p>מחיקת חשבון תסיר את גישתך לשירות. מידע שיש חובה לשמור לפי דין או לצורך הגנה משפטית לא יימחק. אם אינך מרוצה מהתשובה, ניתן לפנות לרשות להגנת הפרטיות במשרד המשפטים.</p>
+    </section>
+    <section data-t="עוגיות ואחסון מקומי">
+      <h2>עוגיות ואחסון מקומי</h2>
+      <p>איננו משתמשים בעוגיות פרסום, מעקב או אנליטיקה של צד שלישי. השירות משתמש באחסון המקומי של הדפדפן ובטכנולוגיות של Firebase לצורך כניסה לחשבון, שמירת העדפות ופעילות בסיסית ללא חיבור. ניתן לנקות אותם בהגדרות הדפדפן, והדבר יוביל ליציאה מהחשבון.</p>
+    </section>
+    <section data-t="התראות והרשאות">
+      <h2>התראות והרשאות מכשיר</h2>
+      <p>השירות עשוי להציע לך לאשר קבלת התראות. האישור אופציונלי וניתן לבטלו בכל עת בהגדרות המכשיר או הדפדפן.</p>
+    </section>
+    <section data-t="קטינים">
+      <h2>קטינים</h2>
+      <p>השירות מיועד למי שמלאו לו 18, או לקטין בהסכמת הוריו או אפוטרופוסו ובאישור המנהל. אם נודע לנו שנאסף מידע של קטין ללא הסכמה כאמור, נמחק אותו.</p>
+    </section>
+    <section data-t="שינויים ויצירת קשר">
+      <h2>שינויים ויצירת קשר</h2>
+      <p>נעדכן מדיניות זו מעת לעת, והגרסה העדכנית תפורסם בעמוד זה. שאלות ופניות: <span data-c="email"></span>.</p>
+    </section>
+  </div>
+</article>
+
+<p class="foot">שיבוץ מתנדבים · גרסה <span data-c="ver"></span></p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  /* ===== השלם כאן לפני פרסום ===== */
+  var CFG = {
+    operator: "",          // שם המפעיל המלא (אדם או גוף)
+    email:    "",          // דוא"ל ליצירת קשר ולבקשות פרטיות
+    court:    "",          // עיר בתי המשפט המוסמכים, למשל: ירושלים
+    cap:      "500",       // תקרת אחריות בש"ח
+    shifts:   "כשנה",      // שמירת נתוני משמרות
+    hist:     "כ-24 חודשים", // שמירת היסטוריה אישית
+    ver:      "1.0",
+    updated:  "03.12.2026"
+  };
+  var LABEL = { operator: "שם המפעיל", email: "דוא\"ל", court: "עיר שיפוט" };
+  var miss = 0;
+
+  document.documentElement.classList.add("js");
+
+  /* מילוי שדות */
+  document.querySelectorAll("[data-c]").forEach(function (el) {
+    var k = el.getAttribute("data-c"), v = CFG[k];
+    if (v) {
+      if (k === "email") { var a = document.createElement("a"); a.href = "mailto:" + v; a.textContent = v; el.replaceWith(a); }
+      else el.textContent = v;
+    } else { el.className = "ph"; el.textContent = "[" + (LABEL[k] || k) + "]"; miss++; }
+  });
+  if (miss) document.getElementById("banner").hidden = false;
+
+  /* חזרה: היסטוריה אם יש, אחרת לאפליקציה */
+  document.getElementById("back").addEventListener("click", function (e) {
+    if (history.length > 1 && document.referrer) { e.preventDefault(); history.back(); }
+  });
+
+  var tabs = document.querySelectorAll(".seg button"), toc = document.getElementById("toc");
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function show(id, keepHash) {
+    if (id !== "terms" && id !== "privacy") id = "terms";
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-doc") === id)); });
+    document.querySelectorAll(".doc").forEach(function (d) { d.classList.toggle("on", d.id === id); });
+    toc.replaceChildren();
+    document.querySelectorAll("#" + id + " section").forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = (i + 1) + ". " + s.getAttribute("data-t");
+      b.addEventListener("click", function () { s.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); });
+      toc.appendChild(b);
+    });
+    document.title = (id === "terms" ? "תנאי שימוש" : "מדיניות פרטיות") + " | שיבוץ מתנדבים";
+    if (!keepHash) { try { history.replaceState(null, "", "#" + id); } catch (e) {} window.scrollTo(0, 0); }
+  }
+
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-doc")); }); });
+  window.addEventListener("hashchange", function () { show(location.hash.slice(1), true); });
+  show(location.hash.slice(1), true);
+})();
+</script>
+</body>
+</html>
