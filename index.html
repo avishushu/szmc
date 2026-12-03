@@ -904,7 +904,7 @@ if (!FIREBASE_CONFIG.projectId) {
     if (!$app.querySelector("nav.tabs")) discPrev = null;
     const main = h("main", { class: "main" });
     const first = String(member?.n || "").trim().split(/\s+/)[0];
-    show(h("header", { class: "bar" }, logo(), h("div", { class: "bt" }, h("b", {}, "שיבוץ מתנדבים"), h("small", {}, "לוקחים דמים מיון שע״צ")),
+    show(h("header", { class: "bar" }, logo(), h("div", { class: "bt" }, h("b", {}, "שיבוץ מתנדבים"), h("small", {}, "לוקחי דמים | מיון שע״צ")),
         h("button", { class: "av", "aria-label": "הגדרות", onclick: () => { tab = "me"; shell(); } }, ini(member?.n))),
       main, h("nav", { class: "tabs", "aria-label": "ניווט ראשי" }, h("div", { class: "dock" }, h("span", { class: "disc", "aria-hidden": "true" }, ""), ...tabsFor().map(([k, l, i]) =>
         h("button", { class: "tab" + (k === tab ? " on" : ""), "data-k": k, "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; shell(); } }, ico(i), l)))));
