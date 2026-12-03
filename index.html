@@ -674,7 +674,7 @@ if (!FIREBASE_CONFIG.projectId) {
   }
   function screenLogin(mode) {
     const isIn = mode === "in"; authMode = mode;
-    const emp = h("input", { inputmode: "numeric", autocomplete: "username", required: true, placeholder: "לדוגמה 12345" });
+    const emp = h("input", { inputmode: "numeric", autocomplete: "username", required: true, placeholder: "מספר עובד מלא (6 ספרות)" });
     const pw = h("input", { type: "password", autocomplete: isIn ? "current-password" : "new-password", required: true });
     const eye = h("button", { type: "button", "aria-label": "הצג סיסמה", onclick: () => { pw.type = pw.type === "password" ? "text" : "password"; } }, ico("eye"));
     const msg = h("p", { class: "msg", role: "alert" });
