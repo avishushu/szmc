@@ -900,7 +900,7 @@ if (!FIREBASE_CONFIG.projectId) {
 
   /* ---------- app shell + tabs ---------- */
   const TABS = [["board", "בית", "home"], ["gaps", "חוסרים", "alert"], ["me", "הגדרות", "gear"]];
-  const tabsFor = () => { const t = [TABS[0]]; if (!isInst()) t.push(["mine", "משמרות שלי", "cal"]); else t.push(["upcoming", "קרובים", "list"]); t.push(TABS[1]); if (member?.role === "admin") t.push(["admin", "ניהול", "shield"]); t.push(TABS[2]); return t; };   // instructors never register, so no "my shifts" tab
+  const tabsFor = () => { const t = [TABS[0]]; if (!isInst()) t.push(["mine", "שלי", "cal"]); else t.push(["upcoming", "קרובים", "list"]); t.push(TABS[1]); if (member?.role === "admin") t.push(["admin", "ניהול", "shield"]); t.push(TABS[2]); return t; };   // instructors never register, so no "my shifts" tab
   let discPrev = null;   // last disc position { x, w }: a rebuilt bar starts from it, so the disc glides instead of jumping
   function placeDisc(anim = true) {   // the open tab is ALWAYS re-derived from `tab` here, so any route (tap, back button, closing a sheet) lands on the right tab
     const bar = $app.querySelector("nav.tabs .dock"), disc = bar?.querySelector(".disc");
