@@ -1,4 +1,4 @@
-const V = "szmc-shell-v3.5.9";
+const V = "szmc-shell-v3.6";
 const CORE = ["./", "./index.html", "./manifest.json"];
 const ICONS = ["./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const fresh = u => new Request(u, { cache: "reload" });   // עוקף את מטמון ה-HTTP (ב-GitHub Pages הוא עד 10 דקות)
