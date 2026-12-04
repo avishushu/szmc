@@ -197,6 +197,15 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .pips.st i.pm::after,.dot.st.pm::after,.legend.st i.pm::after{content:"";width:3px;height:6px;border:solid var(--on);border-width:0 1.8px 1.8px 0;transform:translateY(-1px) rotate(45deg)}
 .pips.st i.p1::after,.pips.st i.p2::after,.dot.st.p1::after,.dot.st.p2::after,.legend.st i.p1::after,.legend.st i.p2::after{content:"";width:2px;height:7px;background:linear-gradient(var(--on) 4.5px,transparent 4.5px 5.5px,var(--on) 5.5px)}
 .pips.st i.pn,.dot.st.pn,.legend.st i.pn{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mut);opacity:.6}
+/* staff calendar: 3 stacked capsules (night / morning / evening), each split into 2 halves (first half on the right in RTL) */
+.day.dst{aspect-ratio:1/1.4;gap:4px;min-width:0}.day.dst b{width:24px;height:24px;font-size:.95rem}
+.pips.st{flex-direction:column;align-items:stretch;height:auto;gap:3px;width:72%;max-width:36px}
+.pips.st .cap{display:flex;gap:2px;height:10px}
+.pips.st .cap i{flex:1;width:auto;height:100%;border-radius:1.5px}
+.pips.st .cap i:first-child{border-start-start-radius:5px;border-end-start-radius:5px}
+.pips.st .cap i:last-child{border-start-end-radius:5px;border-end-end-radius:5px}
+.pips.st .cap i.pm::after{width:2.5px;height:5px;border-width:0 1.6px 1.6px 0}
+.pips.st .cap i.p1::after,.pips.st .cap i.p2::after{width:2px;height:6px;background:linear-gradient(var(--on) 3.5px,transparent 3.5px 4.5px,var(--on) 4.5px)}
 .sbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -3px;padding:0 3px calc(20px + env(safe-area-inset-bottom))}
 .spane{display:grid}.spanel{grid-area:1/1;min-width:0}.spanel.off{visibility:hidden}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:14px}.ph b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis}.ph .tm{color:var(--mut);font-size:.9rem;font-weight:600;flex:none}
@@ -905,6 +914,8 @@ if (!FIREBASE_CONFIG.projectId) {
   const hasVol = s => Object.keys(s.s || {}).length > 0;
   const staffPip = s => !s ? "pn" : !past(s) && shiftState(s) ? "p" + shiftState(s) : filledGap(s) ? "pm" : hasVol(s) ? "" : "pn";   // open shortage keeps amber/red; green = filled shortage; blue = volunteer on it; grey = nobody
   const hc = (e, x) => e && (e.h === "ab" || e.h === x) ? 1 : 0;   // does entry e cover half x
+  /* staff calendar, per half-shift (x = "a" | "b"): open shortage keeps amber/red; green = this half had a shortage and it is filled; blue = volunteer in this half; grey = nobody */
+  const staffHalf = (s, x) => !s ? "pn" : !past(s) && Math.max(0, (s.min?.[x] ?? 0) - (s.cnt?.[x] ?? 0)) > 0 ? "p" + shiftState(s) : (s.min?.[x] ?? 0) > 0 && (s.cnt?.[x] ?? 0) >= s.min[x] ? "pm" : Object.values(s.s || {}).some(e => hc(e, x)) ? "" : "pn";
   const isStaff = () => member?.role === "admin" || member?.role === "instructor";
   const isInst = () => member?.role === "instructor";   // instructors manage shifts but never register themselves
   /* instructor guide (plugs/nurse-guide.html): the ring on the home screen shows until the guide's "finish" sets this flag; the menu item "עזרה" is always there */
@@ -1443,9 +1454,9 @@ if (!FIREBASE_CONFIG.projectId) {
         const sh = [1, 2, 3].map(i => e.v?.shifts?.[`d${d}_s${i}`]), has = sh.some(Boolean), mine = sh.some(x => x?.s?.[user.uid]);
         const st = has ? Math.max(...sh.filter(Boolean).map(shiftState)) : 0, ms = sh.reduce((t, s) => t + (s ? miss(s) : 0), 0);
         const today = y === now.getFullYear() && m === now.getMonth() && d === now.getDate();
-        cells.push(h("button", { class: "day" + (st ? " s" + st : "") + (today ? " today" : "") + (mine ? " mine" : "") + (has && sh.filter(Boolean).every(past) ? " past" : ""), disabled: !has,
+        cells.push(h("button", { class: "day" + (st ? " s" + st : "") + (today ? " today" : "") + (mine ? " mine" : "") + (isStaff() ? " dst" : "") + (has && sh.filter(Boolean).every(past) ? " past" : ""), disabled: !has,
           "aria-label": `${d}${mine ? ", אני רשום" : ""}${ms ? `, חסרים ${ms}` : ""}`, onclick: () => openDay(y, m, d) },
-          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => h("i", { class: isStaff() ? staffPip(s) : s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
+          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => isStaff() ? h("span", { class: "cap" }, ["a", "b"].map(x => h("i", { class: staffHalf(s, x) }))) : h("i", { class: s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
       }
       grid.replaceChildren(...cells); paintHero();
       const fl = flat(e, y, m), mineN = fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
