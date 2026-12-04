@@ -894,6 +894,10 @@ if (!FIREBASE_CONFIG.projectId) {
   const past = s => startMs(s) + 8 * 36e5 < Date.now();
   const dlabel = (y, m, d) => new Date(y, m, d).toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" });
   const need = s => (s.min?.a ?? 0) + (s.min?.b ?? 0);            // volunteers requested (0 = regular shift, no shortage)
+  /* staff calendar dots: filledGap = had a shortage and it is now filled (also for past shifts); hasVol = at least one volunteer is on the shift */
+  const filledGap = s => need(s) > 0 && ["a", "b"].every(x => (s.cnt?.[x] ?? 0) >= (s.min?.[x] ?? 0));
+  const hasVol = s => Object.keys(s.s || {}).length > 0;
+  const staffPip = s => !s ? "pn" : !past(s) && shiftState(s) ? "p" + shiftState(s) : filledGap(s) ? "pm" : hasVol(s) ? "" : "pn";   // open shortage keeps amber/red; green = filled shortage; blue = volunteer on it; grey = nobody
   const hc = (e, x) => e && (e.h === "ab" || e.h === x) ? 1 : 0;   // does entry e cover half x
   const isStaff = () => member?.role === "admin" || member?.role === "instructor";
   const isInst = () => member?.role === "instructor";   // instructors manage shifts but never register themselves
@@ -1398,7 +1402,7 @@ if (!FIREBASE_CONFIG.projectId) {
     const hr = new Date().getHours(), gt = hr >= 5 && hr < 12 ? ["בוקר טוב", "sun"] : hr >= 12 && hr < 17 ? ["צהריים טובים", "sun"] : hr >= 17 && hr < 22 ? ["ערב טוב", "moon"] : ["לילה טוב", "moon"];
     main.append(...(first ? [h("div", { class: "greet" }, h("span", { class: "gi" }, ico(gt[1])), h("div", { style: "min-width:0" }, h("small", {}, gt[0] + ","), h("h1", {}, first)), ...(guideNew() ? [h("button", { class: "sty", "aria-label": "מדריך שימוש באפליקציה, חדש", onclick: openGuide }, h("i", {}, ico("play")))] : []))] : []), hero, h("h2", { class: "sec" }, "לוח שיבוצים"), h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: step(-1) }, ico("cr")), title,
         h("button", { "aria-label": "חודש הבא", onclick: step(1) }, ico("cl"))), grid,
-      h("div", { class: "legend" }, h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")),
+      h("div", { class: "legend" }, ...(isStaff() ? [h("span", {}, h("i", { class: "pm" }), "חוסר שהתמלא"), h("span", {}, h("i"), "מתנדב משובץ"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "אין מתנדבים")] : [h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")])),
       stats, h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-top:8px" }, info, btnRef));
 
     function paintHero() {
@@ -1410,7 +1414,7 @@ if (!FIREBASE_CONFIG.projectId) {
         const cnt = inst ? Object.keys(nx.s.s || {}).length : 0, go = () => { tab = "upcoming"; shell(); };
         hero.append(h("small", {}, inst ? (n >= nx.st ? "המשמרת הנוכחית" : "המשמרת הבאה") : "המשמרת הבאה שלך"), h("div", { class: "big" }, dlabel(nx.y, nx.m, nx.d)),
           h("div", {}, NAMES[nx.i], " · ", tr(nx.st, nx.st + 8 * 36e5), nx.i === 0 ? ` · מתחילה ב${new Date(nx.st).toLocaleDateString("he-IL", { weekday: "long" })} בלילה` : ""), h("span", { class: "when" }, ico("clock"), rel(nx.st)),
-          inst ? h("span", { class: "when", style: "margin-inline-start:6px" }, ico("list"), cnt === 1 ? "משובץ אחד" : `${cnt} משובצים`) : null);
+          ...(inst ? [h("span", { class: "when", style: "margin-inline-start:6px" }, ico("list"), cnt === 1 ? "משובץ אחד" : `${cnt} משובצים`)] : []));
         if (inst) {   // tap = the list of who is on the upcoming shifts, with their phones
           hero.setAttribute("role", "button"); hero.tabIndex = 0; hero.style.cursor = "pointer"; hero.onclick = go;
           hero.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
@@ -1435,7 +1439,7 @@ if (!FIREBASE_CONFIG.projectId) {
         const today = y === now.getFullYear() && m === now.getMonth() && d === now.getDate();
         cells.push(h("button", { class: "day" + (st ? " s" + st : "") + (today ? " today" : "") + (mine ? " mine" : "") + (has && sh.filter(Boolean).every(past) ? " past" : ""), disabled: !has,
           "aria-label": `${d}${mine ? ", אני רשום" : ""}${ms ? `, חסרים ${ms}` : ""}`, onclick: () => openDay(y, m, d) },
-          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" }, sh.map(s => h("i", { class: s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
+          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" }, sh.map(s => h("i", { class: isStaff() ? staffPip(s) : s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
       }
       grid.replaceChildren(...cells); paintHero();
       const fl = flat(e, y, m), mineN = fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
@@ -1843,7 +1847,8 @@ if (!FIREBASE_CONFIG.projectId) {
     const live = i => shifts[i] && !past(shifts[i]), mineAt = i => shifts[i]?.s?.[user.uid];
     // opening tab: the one asked for; else a shift with a shortage (one I am not on first, most urgent first); else my upcoming shift; else the first upcoming; else any
     const gapIdx = [0, 1, 2].filter(i => live(i) && shiftState(shifts[i]) > 0).sort((p, q) => !!mineAt(p) - !!mineAt(q) || shiftState(shifts[q]) - shiftState(shifts[p]) || p - q)[0];
-    let sel = shifts[sel0] ? sel0 : gapIdx ?? [0, 1, 2].find(i => live(i) && mineAt(i)) ?? [0, 1, 2].find(live) ?? [0, 1, 2].find(mineAt) ?? [0, 1, 2].find(i => shifts[i]) ?? 0;
+    const staffFirst = () => { const f = [0, 1, 2].filter(i => shifts[i]); return f.find(i => filledGap(shifts[i])) ?? f.find(i => hasVol(shifts[i])); };   // staff opening a day: first shift (night, morning, evening) with a filled shortage, else with any volunteer
+    let sel = shifts[sel0] ? sel0 : (isStaff() ? staffFirst() : undefined) ?? gapIdx ?? [0, 1, 2].find(i => live(i) && mineAt(i)) ?? [0, 1, 2].find(live) ?? [0, 1, 2].find(mineAt) ?? [0, 1, 2].find(i => shifts[i]) ?? 0;
     const tabs = [], panels = [null, null, null];
     const choose = (i, focus) => {
       sel = i;
@@ -1914,7 +1919,7 @@ if (!FIREBASE_CONFIG.projectId) {
           dyn.replaceChildren(
             h("div", { class: "dhero" }, h("div", { class: "hr1" }, h("b", {}, NAMES[i]), choose ? h("span", { class: "pill warn" }, "בחר חצי משמרת") : x === "ab" ? null : h("span", { class: "pill hf" }, HL[x])), h("div", { class: "hr2 mut" }, fday(a0))),
             h("div", { class: "tl" }, tb("התחלה", a0), h("span", { class: "ar" }, ico("arr")), tb("סיום", a1)),
-            i === 0 && x !== "b" ? h("p", { class: "lock" }, ico("alert"), h("span", {}, `שים לב: משמרת הלילה מתחילה ב-${tm(a0)} של ${fday(a0)}, שעה לפני שהיום מתחיל.`)) : null);
+            ...(i === 0 && x !== "b" ? [h("p", { class: "lock" }, ico("alert"), h("span", {}, `שים לב: משמרת הלילה מתחילה ב-${tm(a0)} של ${fday(a0)}, שעה לפני שהיום מתחיל.`))] : []));
           ok.disabled = choose;
         };
         const paintCtl = () => {
