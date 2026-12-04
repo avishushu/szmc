@@ -191,6 +191,12 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .stab .sn{display:flex;align-items:center;gap:6px;font-size:.95rem}.stab .tm{font-size:.72rem;font-weight:600}.stab .ico{width:15px;height:15px;color:var(--mn)}
 .stab.on{background:var(--sf);color:var(--tx);box-shadow:var(--sh)}.stab:disabled{opacity:.4}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--br);flex:none}.dot.p1{background:var(--am)}.dot.p2{background:var(--rd)}.dot.pn{background:var(--mut);opacity:.45}.dot.pm{background:var(--mn)}
+/* staff view: bigger dots that also carry a shape, so the state does not depend on color alone (check = shortage filled, ! = open shortage, solid = volunteer on it, ring = nobody) */
+.pips.st{height:12px;gap:4px}.pips.st i,.dot.st,.legend.st i{width:12px;height:12px;display:inline-grid;place-items:center;vertical-align:middle;flex:none}
+.legend.st i{margin-inline-end:6px}
+.pips.st i.pm::after,.dot.st.pm::after,.legend.st i.pm::after{content:"";width:3px;height:6px;border:solid var(--on);border-width:0 1.8px 1.8px 0;transform:translateY(-1px) rotate(45deg)}
+.pips.st i.p1::after,.pips.st i.p2::after,.dot.st.p1::after,.dot.st.p2::after,.legend.st i.p1::after,.legend.st i.p2::after{content:"";width:2px;height:7px;background:linear-gradient(var(--on) 4.5px,transparent 4.5px 5.5px,var(--on) 5.5px)}
+.pips.st i.pn,.dot.st.pn,.legend.st i.pn{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mut);opacity:.6}
 .sbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -3px;padding:0 3px calc(20px + env(safe-area-inset-bottom))}
 .spane{display:grid}.spanel{grid-area:1/1;min-width:0}.spanel.off{visibility:hidden}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:14px}.ph b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis}.ph .tm{color:var(--mut);font-size:.9rem;font-weight:600;flex:none}
@@ -1402,7 +1408,7 @@ if (!FIREBASE_CONFIG.projectId) {
     const hr = new Date().getHours(), gt = hr >= 5 && hr < 12 ? ["בוקר טוב", "sun"] : hr >= 12 && hr < 17 ? ["צהריים טובים", "sun"] : hr >= 17 && hr < 22 ? ["ערב טוב", "moon"] : ["לילה טוב", "moon"];
     main.append(...(first ? [h("div", { class: "greet" }, h("span", { class: "gi" }, ico(gt[1])), h("div", { style: "min-width:0" }, h("small", {}, gt[0] + ","), h("h1", {}, first)), ...(guideNew() ? [h("button", { class: "sty", "aria-label": "מדריך שימוש באפליקציה, חדש", onclick: openGuide }, h("i", {}, ico("play")))] : []))] : []), hero, h("h2", { class: "sec" }, "לוח שיבוצים"), h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: step(-1) }, ico("cr")), title,
         h("button", { "aria-label": "חודש הבא", onclick: step(1) }, ico("cl"))), grid,
-      h("div", { class: "legend" }, ...(isStaff() ? [h("span", {}, h("i", { class: "pm" }), "חוסר שהתמלא"), h("span", {}, h("i"), "מתנדב משובץ"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "אין מתנדבים")] : [h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")])),
+      h("div", { class: "legend" + (isStaff() ? " st" : "") }, ...(isStaff() ? [h("span", {}, h("i", { class: "pm" }), "חוסר שהתמלא"), h("span", {}, h("i"), "מתנדב משובץ"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ריק")] : [h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")])),
       stats, h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-top:8px" }, info, btnRef));
 
     function paintHero() {
@@ -1439,7 +1445,7 @@ if (!FIREBASE_CONFIG.projectId) {
         const today = y === now.getFullYear() && m === now.getMonth() && d === now.getDate();
         cells.push(h("button", { class: "day" + (st ? " s" + st : "") + (today ? " today" : "") + (mine ? " mine" : "") + (has && sh.filter(Boolean).every(past) ? " past" : ""), disabled: !has,
           "aria-label": `${d}${mine ? ", אני רשום" : ""}${ms ? `, חסרים ${ms}` : ""}`, onclick: () => openDay(y, m, d) },
-          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" }, sh.map(s => h("i", { class: isStaff() ? staffPip(s) : s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
+          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => h("i", { class: isStaff() ? staffPip(s) : s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
       }
       grid.replaceChildren(...cells); paintHero();
       const fl = flat(e, y, m), mineN = fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
@@ -1864,7 +1870,7 @@ if (!FIREBASE_CONFIG.projectId) {
           let j = i + dir; while (j >= 0 && j < 3 && !shifts[j]) j += dir;
           if (j >= 0 && j < 3) { e.preventDefault(); choose(j, true); }
         } },
-        h("span", { class: "sn" }, h("i", { class: "dot " + dot }), NAMES[i].replace(/^משמרת /, ""), s && mineAt(i) ? ico("check") : null),
+        h("span", { class: "sn" }, h("i", { class: "dot " + dot + (isStaff() ? " st" : "") }), NAMES[i].replace(/^משמרת /, ""), s && mineAt(i) ? ico("check") : null),
         s ? h("span", { class: "tm" }, tr(startMs(s), startMs(s) + 8 * 36e5)) : null));
     });
     const pane = h("div", { class: "spane" }), scroller = h("div", { class: "sbody" }, pane);
