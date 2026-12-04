@@ -204,6 +204,7 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .pips.st .cap i{flex:1;width:auto;height:100%;border-radius:1.5px}
 .pips.st .cap i:first-child{border-start-start-radius:5px;border-end-start-radius:5px}
 .pips.st .cap i:last-child{border-start-end-radius:5px;border-end-end-radius:5px}
+.pips.st .cap i:only-child{border-radius:5px}
 .pips.st .cap i.pm::after{width:2.5px;height:5px;border-width:0 1.6px 1.6px 0}
 .pips.st .cap i.p1::after,.pips.st .cap i.p2::after{width:2px;height:6px;background:linear-gradient(var(--on) 3.5px,transparent 3.5px 4.5px,var(--on) 4.5px)}
 .sbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -3px;padding:0 3px calc(20px + env(safe-area-inset-bottom))}
@@ -1456,7 +1457,7 @@ if (!FIREBASE_CONFIG.projectId) {
         const today = y === now.getFullYear() && m === now.getMonth() && d === now.getDate();
         cells.push(h("button", { class: "day" + (st ? " s" + st : "") + (today ? " today" : "") + (mine ? " mine" : "") + (isStaff() ? " dst" : "") + (has && sh.filter(Boolean).every(past) ? " past" : ""), disabled: !has,
           "aria-label": `${d}${mine ? ", אני רשום" : ""}${ms ? `, חסרים ${ms}` : ""}`, onclick: () => openDay(y, m, d) },
-          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => isStaff() ? h("span", { class: "cap" }, ["a", "b"].map(x => h("i", { class: staffHalf(s, x) }))) : h("i", { class: s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
+          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => isStaff() ? h("span", { class: "cap" }, staffHalf(s, "a") === staffHalf(s, "b") ? h("i", { class: staffHalf(s, "a") }) : ["a", "b"].map(x => h("i", { class: staffHalf(s, x) }))) : h("i", { class: s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
       }
       grid.replaceChildren(...cells); paintHero();
       const fl = flat(e, y, m), mineN = fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
