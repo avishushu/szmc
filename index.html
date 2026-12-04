@@ -190,7 +190,7 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .stab{border:0;background:none;border-radius:11px;min-height:52px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--mut);font-weight:700}
 .stab .sn{display:flex;align-items:center;gap:6px;font-size:.95rem}.stab .tm{font-size:.72rem;font-weight:600}.stab .ico{width:15px;height:15px;color:var(--mn)}
 .stab.on{background:var(--sf);color:var(--tx);box-shadow:var(--sh)}.stab:disabled{opacity:.4}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--br);flex:none}.dot.p1{background:var(--am)}.dot.p2{background:var(--rd)}.dot.pn{background:var(--mut);opacity:.45}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--br);flex:none}.dot.p1{background:var(--am)}.dot.p2{background:var(--rd)}.dot.pn{background:var(--mut);opacity:.45}.dot.pm{background:var(--mn)}
 .sbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -3px;padding:0 3px calc(20px + env(safe-area-inset-bottom))}
 .spane{display:grid}.spanel{grid-area:1/1;min-width:0}.spanel.off{visibility:hidden}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:14px}.ph b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis}.ph .tm{color:var(--mut);font-size:.9rem;font-weight:600;flex:none}
@@ -1857,7 +1857,7 @@ if (!FIREBASE_CONFIG.projectId) {
       scroller.scrollTop = 0; if (focus) tabs[i].focus();
     };
     [0, 1, 2].forEach(i => {
-      const s = shifts[i], dot = !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "";
+      const s = shifts[i], dot = isStaff() ? staffPip(s) : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "";
       tabs.push(h("button", { class: "stab", role: "tab", id: `${sid}t${i}`, "aria-controls": `${sid}p${i}`, disabled: !s, onclick: () => choose(i),
         onkeydown: e => {   // RTL: the first tab is on the right
           const dir = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (!dir) return;
