@@ -2045,7 +2045,17 @@ if (!FIREBASE_CONFIG.projectId) {
   addEventListener("pointerdown", () => { if (!nvFly && history.state?.sz === "base") { clearTimeout(nvArm); nvG(); } }, true);   // touched during the exit window: re-arm
 }
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+  /* updates: re-check sw.js whenever the app comes back to the foreground and every 30 min; when a new worker takes over, reload once (deferred while a sheet/dialog is open) */
+  let had = !!navigator.serviceWorker.controller, pend = false;
+  const reload = () => { if (document.querySelector(".back")) { pend = true; return; } location.reload(); };
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
+    const chk = () => reg.update().catch(() => {});
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { chk(); if (pend) reload(); } });
+    setInterval(chk, 30 * 60 * 1000);
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!had) { had = true; return; } reload(); });
+}
 </script>
 </body>
 </html>
