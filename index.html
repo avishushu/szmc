@@ -141,8 +141,14 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .steps b{display:block}.steps small{color:var(--mut)}
 /* board */
 .greet{display:flex;align-items:center;gap:14px;margin:10px 0 20px}.greet .gi{width:52px;height:52px;border-radius:50%;background:var(--tint);color:var(--br);display:grid;place-items:center;flex:none}.greet .gi .ico{width:28px;height:28px}.greet small{display:block;margin-bottom:2px;font-size:.95rem;font-weight:700;color:var(--mut)}.greet h1{overflow-wrap:anywhere}
-/* unread-story ring (instructor guide): gradient ring until the guide is finished once */
-.greet .sty{margin-inline-start:auto;flex:none;width:56px;height:56px;padding:3px;border:0;border-radius:50%;background:conic-gradient(from 200deg,#18669B,#2e9bd6,#e5484d,#f59e0b,#18669B);display:grid;place-items:center;cursor:pointer;animation:styp 2.4s ease-in-out infinite}.greet .sty i{width:100%;height:100%;border-radius:50%;background:var(--bg);border:3px solid var(--bg);display:grid;place-items:center;color:var(--br)}.greet .sty .ico{width:22px;height:22px}@keyframes styp{50%{transform:scale(1.07)}}
+/* unread-story pill (usage guide, per role): labelled gradient pill until the guide is finished once */
+@property --sa{syntax:"<angle>";inherits:false;initial-value:200deg}
+.greet .sty{margin-inline-start:auto;flex:none;position:relative;height:50px;padding:3px;border:0;border-radius:999px;background:conic-gradient(from var(--sa),#18669B,#2e9bd6,#e5484d,#f59e0b,#18669B);cursor:pointer;font:inherit;animation:styp 2.4s ease-in-out infinite}
+.greet .sty i{height:100%;display:flex;align-items:center;gap:8px;padding:0 12px 0 6px;border-radius:999px;background:var(--bg);color:var(--tx);font-style:normal}
+.greet .sty .pd{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--br),var(--br2));color:var(--on);display:grid;place-items:center;flex:none}.greet .sty .pd .ico{width:16px;height:16px}
+.greet .sty .pt{display:flex;flex-direction:column;line-height:1.2;text-align:start}.greet .sty .pt b{font-size:.84rem;font-weight:800}.greet .sty .pt small{font-size:.7rem;font-weight:600;color:var(--mut);margin:0}
+.greet .sty .nw{position:absolute;top:-7px;inset-inline-start:-4px;background:var(--rd);color:#fff;font-style:normal;font-size:.64rem;font-weight:800;padding:1px 7px;border-radius:99px;border:2px solid var(--bg)}
+@keyframes styp{50%{transform:scale(1.05)}}@keyframes styr{to{--sa:560deg}}@media(prefers-reduced-motion:no-preference){.greet .sty{animation:styp 2.4s ease-in-out infinite,styr 4s linear infinite}}
 .hero{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#18669B,#054775);box-shadow:var(--sh)}
 .hero small{opacity:.8;font-weight:600}.hero .big{font-size:1.5rem;font-weight:800;line-height:1.25;margin:4px 0}.hero .when{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px;font-weight:700;font-size:.85rem;margin-top:6px}
 .nav{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
@@ -934,10 +940,15 @@ if (!FIREBASE_CONFIG.projectId) {
   const staffHalf = (s, x) => !s ? "pn" : !past(s) && Math.max(0, (s.min?.[x] ?? 0) - (s.cnt?.[x] ?? 0)) > 0 ? "p" + shiftState(s) : (s.min?.[x] ?? 0) > 0 && (s.cnt?.[x] ?? 0) >= s.min[x] ? "pm" : Object.values(s.s || {}).some(e => hc(e, x)) ? "" : "pn";
   const isStaff = () => member?.role === "admin" || member?.role === "instructor";
   const isInst = () => member?.role === "instructor";   // instructors manage shifts but never register themselves
-  /* instructor guide (plugs/nurse-guide.html): the ring on the home screen shows until the guide's "finish" sets this flag; the menu item "עזרה" is always there */
-  const guideSeen = () => { try { return localStorage.getItem("nurseGuideDone") === "1"; } catch { return false; } };
-  const guideNew = () => isInst() && !guideSeen();
-  const openGuide = () => { location.href = "plugs/nurse-guide.html?return=" + encodeURIComponent(location.pathname + location.search); };
+  /* usage guide per role: instructor -> plugs/nurse-guide.html, everyone else (volunteer, admin) -> plugs/volunteer-guide.html. The home-screen pill shows until that guide's "finish" sets its flag; the drawer row is always there */
+  const guideKey = () => isInst() ? "nurseGuideDone" : "volGuideDone";
+  const guideSeen = () => { try { return localStorage.getItem(guideKey()) === "1"; } catch { return false; } };
+  const guideNew = () => !guideSeen();
+  /* update stories (plugs/updates.js): new entries play once as a short story queue via plugs/whats-new.html; the pill shows only after the main guide was seen */
+  const stP = import("./plugs/story-state.js").catch(() => null);
+  const roleKey = () => member?.role || "volunteer";
+  const openUpdates = all => { location.href = "plugs/whats-new.html?role=" + roleKey() + (all ? "&all=1" : "") + "&return=" + encodeURIComponent(location.pathname + location.search); };
+  const openGuide = () => { location.href = (isInst() ? "plugs/nurse-guide.html" : "plugs/volunteer-guide.html") + "?return=" + encodeURIComponent(location.pathname + location.search); };
   const NAMES = ["משמרת בוקר", "משמרת ערב", "משמרת לילה"];   // order of a calendar day: 0 morning 07:00, 1 evening 15:00, 2 night 23:00 (same day, ends 07:00 the next day)
   const pre = i => i === 2 ? " · מסתיימת למחרת" : "";   // the night shift starts on its own day and crosses midnight
   const shOf = (id, d, j) => { const v = mem.get(id)?.v; return v?.cfg?.v === 3 ? v.shifts?.[`d${d}_s${j}`] : undefined; };   // only the current layout (cfg.v 3) is read
@@ -1020,7 +1031,7 @@ if (!FIREBASE_CONFIG.projectId) {
   /* ---------- full logout: sign out + wipe everything cached on this device (Firestore cache, Cache Storage, service worker, storage), keeping only the theme and the setup flag ---------- */
   async function fullLogout(btn) {
     busy(btn, true);
-    const keep = ["szmc_theme", "vsw_setup_done", "nurseGuideDone", "szmc_push_off"].map(k => { try { return [k, localStorage.getItem(k)]; } catch { return [k, null]; } });
+    const keep = ["szmc_theme", "vsw_setup_done", "nurseGuideDone", "volGuideDone", "updSeen", "szmc_push_off"].map(k => { try { return [k, localStorage.getItem(k)]; } catch { return [k, null]; } });
     try { mem.clear(); } catch {}
     try { await pushDetach(); } catch {}
     try { await signOut(auth); } catch {}
@@ -1067,7 +1078,7 @@ if (!FIREBASE_CONFIG.projectId) {
       h("nav", { class: "dnav", "aria-label": "תפריט" },
         h("button", { class: "ditem", onclick: () => { close(); tab = "me"; shell(); } }, ico("gear"), h("span", {}, "הגדרות"), ico("cl")),
         h("button", { class: "ditem", onclick: () => { close(); openContact(); } }, ico("mail"), h("span", {}, "צור קשר"), ico("cl")),
-        ...(isInst() ? [h("button", { class: "ditem", onclick: () => { close(); openGuide(); } }, ico("help"), h("span", {}, "עזרה"), ico("cl"))] : []),
+        h("button", { class: "ditem", onclick: () => { close(); openGuide(); } }, ico("help"), h("span", {}, "מדריך שימוש"), ico("cl")),
         h("button", { class: "ditem", onclick: () => {   // already running as an installed app: nothing to do; otherwise go to the setup wizard
           const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
           if (installed) { close(); toast("האפליקציה כבר מותקנת במכשיר"); } else location.href = "plugs/setup-wizard.html";
@@ -1075,6 +1086,7 @@ if (!FIREBASE_CONFIG.projectId) {
         h("a", { class: "ditem", href: "/plugs/legal.html", target: "_blank", rel: "noopener" }, ico("shield"), h("span", {}, "מדיניות פרטיות"), ico("cl"))),
       h("div", { class: "dfoot" }, h("button", { class: "ditem out", onclick: () => { close(); confirmLogout(); } }, ico("out"), h("span", {}, "התנתקות"))));
     const back = h("div", { class: "back menu", onclick: e => e.target === back && close() }, body); document.body.append(back);
+    stP.then(m => { const nav = body.querySelector(".dnav"); if (m && nav && m.forRole(roleKey()).length) nav.insertBefore(h("button", { class: "ditem", onclick: () => { close(); openUpdates(true); } }, ico("play"), h("span", {}, "מה חדש"), ico("cl")), nav.children[3]); });
   }
   function shell() {
     authMode = null; devConsole(member?.role === "admin");
@@ -1695,10 +1707,14 @@ if (!FIREBASE_CONFIG.projectId) {
     const btnRef = h("button", { class: "lnk", onclick: () => canRefresh() ? paint(true) : toast("אפשר לרענן שוב בעוד מספר שניות") }, "רענן");
     const first = String(member?.n || "").trim().split(/\s+/)[0];
     const hr = new Date().getHours(), gt = hr >= 5 && hr < 12 ? ["בוקר טוב", "sun"] : hr >= 12 && hr < 17 ? ["צהריים טובים", "sun"] : hr >= 17 && hr < 22 ? ["ערב טוב", "moon"] : ["לילה טוב", "moon"];
-    main.append(...(first ? [h("div", { class: "greet" }, h("span", { class: "gi" }, ico(gt[1])), h("div", { style: "min-width:0" }, h("small", {}, gt[0] + ","), h("h1", {}, first)), ...(guideNew() ? [h("button", { class: "sty", "aria-label": "מדריך שימוש באפליקציה, חדש", onclick: openGuide }, h("i", {}, ico("play")))] : []))] : []), hero, h("h2", { class: "sec" }, "לוח שיבוצים"), h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: step(-1) }, ico("cr")), title,
+    main.append(...(first ? [h("div", { class: "greet" }, h("span", { class: "gi" }, ico(gt[1])), h("div", { style: "min-width:0" }, h("small", {}, gt[0] + ","), h("h1", {}, first)), ...(guideNew() ? [h("button", { class: "sty", "aria-label": "מדריך שימוש קצר באפליקציה, חדש. לחצו לצפייה", onclick: openGuide }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מדריך קצר"), h("small", {}, "לחצו לצפייה"))), h("em", { class: "nw" }, "חדש"))] : []))] : []), hero, h("h2", { class: "sec" }, "לוח שיבוצים"), h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: step(-1) }, ico("cr")), title,
         h("button", { "aria-label": "חודש הבא", onclick: step(1) }, ico("cl"))), grid,
       h("div", { class: "legend" + (isStaff() ? " st" : "") }, ...(isStaff() ? [h("span", {}, h("i", { class: "pm" }), "חוסר שהתמלא"), h("span", {}, h("i"), "מתנדב משובץ"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ריק")] : [h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")])),
       stats, h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-top:8px" }, info, btnRef));
+    if (!guideNew()) stP.then(m => {   // unseen update stories: same pill spot as the guide
+      const gr = main.querySelector(".greet"), n = m ? m.unseen(roleKey()).length : 0;
+      if (gr && n && !gr.querySelector(".sty")) gr.append(h("button", { class: "sty", "aria-label": `מה חדש באפליקציה, ${n} ${n === 1 ? "עדכון" : "עדכונים"}. לחצו לצפייה`, onclick: () => openUpdates(false) }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מה חדש"), h("small", {}, n === 1 ? "עדכון אחד" : n + " עדכונים"))), h("em", { class: "nw" }, "חדש")));
+    });
 
     function paintHero() {
       const t = new Date(), n = Date.now(), t2 = new Date(t.getFullYear(), t.getMonth() + 1, 1), inst = isStaff();
