@@ -169,7 +169,11 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .bar .mbtn{width:40px;height:40px;border-radius:13px;border:0;background:var(--tint);color:var(--br);display:grid;place-items:center;flex:none;transition:transform .15s}.bar .mbtn:active{transform:scale(.93)}
 .back.menu{align-items:stretch;justify-content:flex-end}
 /* notification center: bell in the header + the list sheet */
-.bar .bell{position:relative}.bell .bdg{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--rd);color:var(--bg);font-size:.7rem;font-weight:800;line-height:19px;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none}.bell .bdg[hidden]{display:none}
+.bar .bell{position:relative}.bell .bdg{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--rd);color:var(--bg);font-size:.7rem;font-weight:800;line-height:19px;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none}.bell .bdg[hidden]{display:none}.bell .bdg.dot{min-width:11px;width:11px;height:11px;padding:0;top:-2px;right:-2px}
+a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.pnb{margin-top:10px;padding:14px;border:1px solid color-mix(in srgb,var(--rd) 40%,var(--ln));background:var(--rdb);border-radius:16px;display:flex;flex-direction:column;gap:8px}.pnb[hidden]{display:none}
+.pnb h3{display:flex;align-items:center;gap:8px;font-size:1rem;margin:0}.pnb h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--rd);flex:none}
+.pnb p{margin:0;font-size:.9rem}.pnb ul{margin:0;padding-inline-start:20px;font-size:.9rem;display:flex;flex-direction:column;gap:3px}.pnb .btn{margin-top:4px}.pnb .sm{color:var(--mut)}
 .nlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}.nday{font-weight:800;font-size:.85rem;color:var(--mut);margin:14px 4px 0}.nday:first-child{margin-top:8px}
 .nit{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:start;padding:12px;border:1px solid var(--ln);border-radius:16px;background:var(--sf);color:inherit;position:relative}.nit:active{background:var(--tint)}
 .nit.un{border-color:color-mix(in srgb,var(--br) 45%,var(--ln));background:color-mix(in srgb,var(--br) 7%,var(--sf))}.nit.un::after{content:"";position:absolute;top:13px;left:12px;width:9px;height:9px;border-radius:50%;background:var(--br)}
@@ -766,14 +770,14 @@ if (!FIREBASE_CONFIG.projectId) {
       if (!V.phone(d.ph)) return void (msg.textContent = "מספר טלפון לא תקין.");
       if (!V.id(d.id)) return void (msg.textContent = "תעודת זהות לא תקינה.");
       if (!d.code || d.code.length > 40) return void (msg.textContent = "הזן קוד הצטרפות.");
-      if (!consent.checked) return void (msg.textContent = "יש לאשר הצגת שם וטלפון לחברי הקבוצה.");
+      if (!consent.checked) return void (msg.textContent = "יש לאשר את תנאי השימוש ומדיניות הפרטיות.");
       busy(btn, true); msg.textContent = "";
       try { await setDoc(doc(db, NS + "_requests", user.uid), { ...d, consent: true, ts: serverTimestamp() }); screenPending(); }
       catch { msg.textContent = "השליחה נכשלה. בדוק את קוד ההצטרפות ונסה שוב."; busy(btn, false); }
     } },
       fld("שם מלא", null, f.n), fld("טלפון", "יוצג לחברי הקבוצה", f.ph), fld("תעודת זהות", "לאימות זהות בלבד, לא מוצגת לאחרים", f.id),
       fld("קוד הצטרפות", "מקבלים מהמנהל", f.code),
-      h("label", {}, consent, "אני מאשר שהשם והטלפון שלי יוצגו לחברי הקבוצה"), msg, btn);
+      h("label", {}, consent, "אני מסכים ל", h("a", { class: "legal", href: "/plugs/legal.html", target: "_blank", rel: "noopener" }, "תנאי השימוש ומדיניות הפרטיות")), msg, btn);
     authBox(logo(), h("h1", {}, "כמעט שם"), h("p", { class: "sub" }, "מלא את הפרטים כדי להצטרף לקבוצה"),
       h("div", { class: "panel" }, form), h("button", { class: "lnk", onclick: () => signOut(auth) }, "יציאה"));
   }
@@ -1372,17 +1376,26 @@ if (!FIREBASE_CONFIG.projectId) {
   }
     /* ---------- notification center: the bell in the header opens the list of notifications sent to me (written by SzmcPusher.gs into szmc/{gid}/inbox/{uid}.items).
      The app only ever writes `seen` (last time I looked) and `clr` (cleared up to); the Rules forbid touching `items`. One doc, one listener = about one read per new notification. ---------- */
+  let pushRefreshing = false;
+  const isIOSdev = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  function pushNeeds() {   // why push does not work on this device: "off" | "denied" | "ios" (needs installing first); "" = it works, or there is nothing this person can do
+    if (!user) return "";
+    if (!pushSupported()) return isIOSdev && !isStandalone() ? "ios" : "";
+    if (pushOn() || (pushRefreshing && Notification.permission === "granted" && !offHas(user.uid))) return "";
+    return Notification.permission === "denied" ? "denied" : "off";
+  }
   const NT = { rem: ["clock", "nb"], add: ["check", "ng"], rm: ["x", "nr"], gap: ["alert", "na"], reg: ["user", "ng"], cancel: ["x", "nr"], chg: ["list", "nb"], sum: ["list", "nb"], vsum: ["list", "nb"], fill: ["check", "ng"] };
   let inbox = { items: [], seen: 0, clr: 0 }, inboxUnsub = null, inboxDraw = null;
   const inboxRef = () => doc(db, NS, GROUP, "inbox", user.uid);
   const inboxVisible = () => inbox.items.filter(x => x.t > inbox.clr);
   const inboxUnread = () => inboxVisible().filter(x => x.t > inbox.seen).length;
-  function bellSync(one) {
-    const n = inboxUnread();
+  function bellSync(one) {   // number = unread; no unread but push is off = red dot
+    const n = inboxUnread(), need = pushNeeds();
     (one ? [one] : document.querySelectorAll(".bell")).forEach(b => {
       const g = b.querySelector(".bdg"); if (!g) return;
-      g.hidden = !n; g.textContent = n > 9 ? "9+" : String(n);
-      b.setAttribute("aria-label", n ? `התראות, ${n} חדשות` : "התראות");
+      g.hidden = !n && !need; g.classList.toggle("dot", !n); g.textContent = n ? (n > 9 ? "9+" : String(n)) : "";
+      b.setAttribute("aria-label", (n ? `התראות, ${n} חדשות` : "התראות") + (need ? ". התראות פוש כבויות" : ""));
     });
   }
   const bellBtn = () => { const b = h("button", { class: "mbtn bell", "aria-haspopup": "dialog", onclick: openInbox }, ico("bell"), h("i", { class: "bdg", hidden: true })); bellSync(b); return b; };
@@ -1428,12 +1441,45 @@ if (!FIREBASE_CONFIG.projectId) {
       clearTimeout(armed); armed = 0; const m = inboxStamp(); inbox.clr = m; inbox.seen = m; bellSync(); draw();
       setDoc(inboxRef(), { seen: m, clr: m }, { merge: true }).catch(() => toast("הניקוי לא נשמר. אפשר לנסות שוב"));
     } }, "ניקוי כל ההתראות");
-    const setPush = h("button", { class: "btn ghost", onclick: () => { close(); tab = "me"; shell(); } }, "הפעלת התראות גם כשהאפליקציה סגורה");
+    const banner = h("div", { class: "pnb", hidden: true });
+    const missing = () => {   // the push types this person would get, by role and by their own switches
+      const p = pushPrefsOf(pushDoc || {}), out = [];
+      if (member.role !== "instructor") {
+        if (p.shiftReminder.enabled) out.push("תזכורות לפני משמרות");
+        if (p.staffAlerts.enabled) out.push("עדכוני שיבוץ, כשמוסיפים או מסירים אתכם ממשמרת");
+        if (p.gapAlert.enabled) out.push("חוסרים במשמרות שצריכים מתנדבים");
+      }
+      if (isStaff() && p.volChanges.enabled) out.push(member.role === "instructor" ? "הרשמות, ביטולים ואיוש חוסרים" : "הרשמות וביטולים של מתנדבים");
+      return out;
+    };
+    const drawBanner = () => {
+      const need = pushNeeds(); banner.hidden = !need; if (!need) return;
+      if (!pushDoc) pushLoad().then(drawBanner, () => { pushDoc = {}; drawBanner(); });
+      const list = missing(), kids = [h("h3", {}, "התראות פוש כבויות")];
+      if (need === "denied") kids.push(h("p", {}, "ההתראות חסומות בהגדרות המכשיר או הדפדפן. כדי להפעיל: הגדרות המכשיר ← האפליקציה או הדפדפן ← התראות ← אפשרו."));
+      else if (need === "ios") kids.push(h("p", {}, "באייפון התראות פוש זמינות רק אחרי הוספת האפליקציה למסך הבית ופתיחתה משם."));
+      else kids.push(h("p", {}, "בלי פוש לא תקבלו התראה כשהאפליקציה סגורה."));
+      if (list.length) kids.push(h("p", { class: "sm" }, "כרגע לא יגיעו אליכם:"), h("ul", {}, ...list.map(x => h("li", {}, x))));
+      else kids.push(h("p", {}, "כל סוגי ההתראות כבויים בהגדרות."));
+      if (need === "off" || need === "denied") {
+        const b = h("button", { class: "btn", onclick: async () => {
+          if (need === "denied") { bellSync(); drawBanner(); return; }
+          if (!list.length) { close(); tab = "me"; shell(); return; }
+          b.disabled = true;
+          try { await pushEnable(); toast("ההתראות הופעלו"); }
+          catch (er) { toast(er?.message === "denied" ? "ההרשאה לא ניתנה. אפשר לאשר אותה בהגדרות המכשיר." : er?.message === "unsupported" ? "המכשיר הזה לא תומך בהתראות." : er?.code === "permission-denied" ? "אין הרשאה לשמור" : "הפעולה נכשלה. אפשר לנסות שוב.", 3600); }
+          b.disabled = false; bellSync(); drawBanner();
+        } }, need === "denied" ? "בדיקה מחדש" : !list.length ? "להגדרות התראות" : "הפעלת כל ההתראות");
+        kids.push(b);
+      }
+      kids.push(h("p", { class: "sm" }, "אפשר לכבות כל סוג התראה בכל שלב: הגדרות ← התראות."));
+      banner.replaceChildren(...kids);
+    };
     const dayLbl = ms => { const d = new Date(ms), t0 = new Date(); t0.setHours(0, 0, 0, 0); const diff = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
       return diff <= 0 ? "היום" : diff === 1 ? "אתמול" : d.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" }); };
     const draw = () => {
       const items = inboxVisible().slice().sort((a, b) => b.t - a.t);
-      clr.hidden = !items.length; setPush.hidden = !(pushSupported() && !pushOn());
+      clr.hidden = !items.length; drawBanner();
       if (!items.length) { list.replaceChildren(h("div", { class: "empty" }, ico("bell"), h("b", {}, "אין התראות"), h("p", { class: "mut sm" }, "כאן יופיעו עדכוני שיבוץ, חוסרים ותזכורות למשמרות."))); return; }
       let last = "", out = [];
       items.forEach(x => {
@@ -1447,7 +1493,7 @@ if (!FIREBASE_CONFIG.projectId) {
     };
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "התראות" }, h("div", { class: "grab" }),
       h("div", { class: "row" }, h("h2", {}, "התראות"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
-      list, h("div", { class: "nfoot" }, setPush, clr));
+      banner, list, h("div", { class: "nfoot" }, clr));
     const back = h("div", { class: "back inb", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     let tm = 0; inboxDraw = () => { draw(); clearTimeout(tm); tm = setTimeout(inboxMarkSeen, 600); };
     draw(); tm = setTimeout(inboxMarkSeen, 600);   // everything I am looking at counts as read after a moment; items that were new stay highlighted until I close the screen
@@ -1540,13 +1586,13 @@ if (!FIREBASE_CONFIG.projectId) {
     await pushWrite({ fcmTokens: arrayUnion(t), ...(d.notifPrefs ? {} : { notifPrefs: pushDefaults }) });
     if (old && old !== t) pushWrite({ fcmTokens: arrayRemove(old) }).catch(() => {});
     pushDoc = { ...d, notifPrefs: d.notifPrefs || pushDefaults };
-    lss(PK.tok, t); lss(PK.ts, String(Date.now())); lss(PK.sw, SW_V); offSet(user.uid, false);
+    lss(PK.tok, t); lss(PK.ts, String(Date.now())); lss(PK.sw, SW_V); offSet(user.uid, false); bellSync();
   }
   async function pushDisable() {   // remove this device's token from my doc, then burn the token itself
     const t = lsg(PK.tok);
     if (t) await pushWrite({ fcmTokens: arrayRemove(t) });
     try { const m = await pushMessaging(); if (m) { await pushGetToken(); await fcmMod.deleteToken(m); } } catch {}
-    lss(PK.tok, null); lss(PK.ts, null); offSet(user.uid, true);
+    lss(PK.tok, null); lss(PK.ts, null); offSet(user.uid, true); bellSync();
   }
   async function pushDetach() {   // on logout: this device must stop receiving this user's pushes (never blocks the logout for more than 3s)
     try {
@@ -1556,6 +1602,7 @@ if (!FIREBASE_CONFIG.projectId) {
     } catch {}
   }
   async function pushRefresh() {   // silent, once per login: registers a device that already granted permission, and heals a token the server dropped (at most once a day)
+    pushRefreshing = true;
     try {
       if (!pushSupported() || Notification.permission !== "granted" || offHas(user.uid)) return;
       const cached = lsg(PK.tok);
@@ -1567,6 +1614,7 @@ if (!FIREBASE_CONFIG.projectId) {
       if (cached && cached !== t) pushWrite({ fcmTokens: arrayRemove(cached) }).catch(() => {});
       lss(PK.tok, t); lss(PK.ts, String(Date.now())); lss(PK.sw, SW_V);
     } catch (e) { console.warn("push refresh failed", e); }
+    finally { pushRefreshing = false; bellSync(); }
   }
   function pushSettings() {
     const box = h("div"), swt = (title, sub, on, onchg, dis) => { const i = h("input", { type: "checkbox", role: "switch" }); i.checked = !!on; i.disabled = !!dis; i.addEventListener("change", () => onchg(i)); return h("label", { class: "swt", style: "margin-top:10px" }, h("span", { class: "stx" }, h("b", {}, title), h("small", {}, sub)), i, h("i", { class: "trk" })); };
