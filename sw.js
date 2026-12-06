@@ -1,9 +1,10 @@
-const V = "szmc-shell-v3.2.0";
+const V = "szmc-shell-v3.3.0";
 const CORE = ["./", "./index.html", "./manifest.json"];
 const ICONS = ["./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/notif-icon.png", "./icons/notif-badge.png"];
+const PLUGS = ["./plugs/volunteer-guide.html", "./plugs/nurse-guide.html", "./plugs/whats-new.html", "./plugs/updates.js", "./plugs/story-state.js"];   // guides + update stories: best-effort precache (work offline)
 const fresh = u => new Request(u, { cache: "reload" });   // עוקף את מטמון ה-HTTP (ב-GitHub Pages הוא עד 10 דקות)
 // CORE must succeed (install fails otherwise); icons are best-effort so a missing icon never breaks install.
-self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(async c => { await Promise.all(CORE.map(u => c.add(fresh(u)))); await Promise.allSettled(ICONS.map(u => c.add(fresh(u)))); })); self.skipWaiting(); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(async c => { await Promise.all(CORE.map(u => c.add(fresh(u)))); await Promise.allSettled([...ICONS, ...PLUGS].map(u => c.add(fresh(u)))); })); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => clients.claim()));
 });
@@ -37,11 +38,13 @@ self.addEventListener("notificationclick", e => {
 });
 
 const isDoc = r => r.mode === "navigate" || r.destination === "document";
+// The update list must always be fresh (cache-first would show a new update one visit late): treat it like the HTML pages.
+const isLive = u => /\/plugs\/(updates|story-state)\.js$/.test(u.pathname);
 // Shell + Firebase SDK modules only. Never Firestore/Auth API traffic, never user data.
 self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || !(u.origin === location.origin || u.hostname === "www.gstatic.com")) return;
-  if (isDoc(r)) {
+  if (isDoc(r) || isLive(u)) {
     // HTML (the app itself): network first, so every open is the latest version.
     // If the network is offline or slower than 3s, fall back to the cached copy (the cache is still filled in the background).
     const key = u.origin + u.pathname;   // one entry per page, ignoring ?query / #hash
@@ -66,4 +69,3 @@ self.addEventListener("fetch", e => {
     return hit || net;
   }));
 });
-              
