@@ -1,12 +1,41 @@
-const V = "szmc-shell-v3.1.7";
+const V = "szmc-shell-v3.2.0";
 const CORE = ["./", "./index.html", "./manifest.json"];
-const ICONS = ["./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
+const ICONS = ["./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/notif-icon.png", "./icons/notif-badge.png"];
 const fresh = u => new Request(u, { cache: "reload" });   // עוקף את מטמון ה-HTTP (ב-GitHub Pages הוא עד 10 דקות)
 // CORE must succeed (install fails otherwise); icons are best-effort so a missing icon never breaks install.
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(async c => { await Promise.all(CORE.map(u => c.add(fresh(u)))); await Promise.allSettled(ICONS.map(u => c.add(fresh(u)))); })); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => clients.claim()));
 });
+
+/* ---------- push notifications (sent by SzmcPusher.gs through FCM) ---------- */
+// The payload is { notification: {title, body}, data: {tag, url} }. Shown always, also while the app is open.
+self.addEventListener("push", e => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch (_) { p = { notification: { body: e.data ? e.data.text() : "" } }; }
+  const n = p.notification || {}, d = p.data || {};
+  e.waitUntil(self.registration.showNotification(n.title || d.title || "התראה", {
+    body: n.body || d.body || "",
+    icon: "./icons/notif-icon.png",     // the logo on a transparent background (color)
+    badge: "./icons/notif-badge.png",   // white silhouette of the logo (Android status bar)
+    ...(d.tag ? { tag: d.tag, renotify: true } : {}),
+    dir: "rtl", lang: "he",
+    data: { url: d.url || "./" }
+  }));
+});
+// Tap: the app opens on its notification center. Window already open -> focus it and ask it to show the center; otherwise open the app at ./#notifs.
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const u = e.notification.data && e.notification.data.url, target = new URL(u && u !== "./" ? u : "./#notifs", self.registration.scope);
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of all) {
+      if (new URL(c.url).origin === target.origin) { try { await c.focus(); c.postMessage({ t: "szmc-open-notifs" }); return; } catch (_) {} }
+    }
+    await self.clients.openWindow(target.href);
+  })());
+});
+
 const isDoc = r => r.mode === "navigate" || r.destination === "document";
 // Shell + Firebase SDK modules only. Never Firestore/Auth API traffic, never user data.
 self.addEventListener("fetch", e => {
