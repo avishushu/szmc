@@ -1,4 +1,4 @@
-const V = "szmc-shell-v3.3.1";
+const V = "szmc-shell-v3.3.2";
 const CORE = ["./", "./index.html", "./manifest.json"];
 const ICONS = ["./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/notif-icon.png", "./icons/notif-badge.png"];
 const PLUGS = ["./plugs/volunteer-guide.html", "./plugs/nurse-guide.html", "./plugs/whats-new.html", "./plugs/updates.js", "./plugs/story-state.js"];   // guides + update stories: best-effort precache (work offline)
