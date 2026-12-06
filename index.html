@@ -168,6 +168,16 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 /* hamburger button + side drawer (a div.back, so the phone back button closes it like any sheet) */
 .bar .mbtn{width:40px;height:40px;border-radius:13px;border:0;background:var(--tint);color:var(--br);display:grid;place-items:center;flex:none;transition:transform .15s}.bar .mbtn:active{transform:scale(.93)}
 .back.menu{align-items:stretch;justify-content:flex-end}
+/* notification center: bell in the header + the list sheet */
+.bar .bell{position:relative}.bell .bdg{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--rd);color:var(--bg);font-size:.7rem;font-weight:800;line-height:19px;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none}.bell .bdg[hidden]{display:none}
+.nlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}.nday{font-weight:800;font-size:.85rem;color:var(--mut);margin:14px 4px 0}.nday:first-child{margin-top:8px}
+.nit{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:start;padding:12px;border:1px solid var(--ln);border-radius:16px;background:var(--sf);color:inherit;position:relative}.nit:active{background:var(--tint)}
+.nit.un{border-color:color-mix(in srgb,var(--br) 45%,var(--ln));background:color-mix(in srgb,var(--br) 7%,var(--sf))}.nit.un::after{content:"";position:absolute;top:13px;left:12px;width:9px;height:9px;border-radius:50%;background:var(--br)}
+.nic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none}.nic .ico{width:21px;height:21px}
+.nic.nb{background:var(--tint);color:var(--br)}.nic.ng{background:var(--mnb);color:var(--mn)}.nic.nr{background:var(--rdb);color:var(--rd)}.nic.na{background:var(--amb);color:var(--am)}
+.ntx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ntx b{font-size:.98rem}.ntx span{color:var(--mut);font-size:.9rem;line-height:1.45}.ntm{color:var(--mut);font-size:.75rem;flex:none;margin-top:3px;padding-inline-end:16px}
+.nlist .empty .ico{display:block;margin:0 auto 10px}.nlist .empty b{display:block;margin-bottom:4px}
+.nfoot{display:flex;flex-direction:column;gap:2px;margin-top:6px}.nfoot .btn.ghost[hidden]{display:none}
 .drawer{background:var(--bg);width:min(82vw,300px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:calc(16px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));border-radius:0 20px 20px 0;box-shadow:0 0 40px rgba(0,0,0,.3);animation:dslide .22s ease-out}
 @keyframes dslide{from{transform:translateX(-32px);opacity:.6}}@media(prefers-reduced-motion:reduce){.drawer{animation:none}}
 .dtop{display:flex;align-items:center;gap:12px;padding:0 6px 16px;margin-bottom:4px;border-bottom:1px solid var(--ln)}.dtop .av{width:46px;height:46px;font-size:1rem;background:linear-gradient(135deg,var(--br),var(--br2));color:var(--on)}
@@ -541,7 +551,7 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, serverTimestamp, runTransaction, deleteField, collection, getDocs, query, limit, where, writeBatch, Timestamp, arrayUnion, arrayRemove, terminate, clearIndexedDbPersistence }
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, serverTimestamp, runTransaction, deleteField, collection, getDocs, query, limit, where, writeBatch, Timestamp, arrayUnion, arrayRemove, onSnapshot, terminate, clearIndexedDbPersistence }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ---------- config (single place) ---------- */
@@ -610,6 +620,7 @@ const IC = {
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42",
   moon: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z",
   menu: "M3 6h18M3 12h18M3 18h18",
+  bell: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0",
   out: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
   install: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
   mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"
@@ -678,7 +689,7 @@ if (!FIREBASE_CONFIG.projectId) {
   const now0 = new Date();
   let cur = { y: now0.getFullYear(), m: now0.getMonth() };
 
-  onAuthStateChanged(auth, u => { user = u; member = null; if (!u) devConsole(false); Promise.resolve(u ? route() : screenLogin("in")).finally(splashReady); });
+  onAuthStateChanged(auth, u => { user = u; member = null; if (!u) { devConsole(false); inboxStop(); } Promise.resolve(u ? route() : screenLogin("in")).finally(splashReady); });
 
   async function route() {
     show(h("div", { class: "auth" }, logo(), loading()));
@@ -689,7 +700,7 @@ if (!FIREBASE_CONFIG.projectId) {
       const m = hit >= 0 ? snaps[hit] : snaps[0];
       if (m.exists()) {
         member = m.data();
-        return member.status === "active" ? shell() : screenMsg("החשבון אינו פעיל", "פנה למנהל המערכת.");
+        return member.status === "active" ? (pushRefresh(), inboxWatch(), shell(), inboxFromHash()) : screenMsg("החשבון אינו פעיל", "פנה למנהל המערכת.");
       }
       const r = await getDoc(doc(db, NS + "_requests", user.uid));
       return r.exists() ? screenPending() : screenRegister();
@@ -1005,8 +1016,9 @@ if (!FIREBASE_CONFIG.projectId) {
   /* ---------- full logout: sign out + wipe everything cached on this device (Firestore cache, Cache Storage, service worker, storage), keeping only the theme and the setup flag ---------- */
   async function fullLogout(btn) {
     busy(btn, true);
-    const keep = ["szmc_theme", "vsw_setup_done", "nurseGuideDone"].map(k => { try { return [k, localStorage.getItem(k)]; } catch { return [k, null]; } });
+    const keep = ["szmc_theme", "vsw_setup_done", "nurseGuideDone", "szmc_push_off"].map(k => { try { return [k, localStorage.getItem(k)]; } catch { return [k, null]; } });
     try { mem.clear(); } catch {}
+    try { await pushDetach(); } catch {}
     try { await signOut(auth); } catch {}
     try { await terminate(db); await clearIndexedDbPersistence(db); } catch {}
     try { for (const k of await caches.keys()) await caches.delete(k); } catch {}
@@ -1067,7 +1079,7 @@ if (!FIREBASE_CONFIG.projectId) {
     const main = h("main", { class: "main" });
     const first = String(member?.n || "").trim().split(/\s+/)[0];
     show(h("header", { class: "bar" }, logo(), h("div", { class: "bt" }, h("b", {}, "שיבוץ מתנדבים"), h("small", {}, "לוקחי דמים | מיון שע״צ")),
-        h("button", { class: "mbtn", "aria-label": "תפריט", "aria-haspopup": "dialog", onclick: openMenu }, ico("menu"))),
+        bellBtn(), h("button", { class: "mbtn", "aria-label": "תפריט", "aria-haspopup": "dialog", onclick: openMenu }, ico("menu"))),
       main, h("nav", { class: "tabs", "aria-label": "ניווט ראשי" }, h("div", { class: "dock" }, h("span", { class: "disc", "aria-hidden": "true" }, ""), ...tabsFor().map(([k, l, i]) =>
         h("button", { class: "tab" + (k === tab ? " on" : ""), "data-k": k, "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; shell(); } }, ico(i), l)))));
     placeDisc();
@@ -1145,25 +1157,49 @@ if (!FIREBASE_CONFIG.projectId) {
       ...(mode === "ok" ? [] : open).map(o => h("div", { class: "gseg" + (urg ? " u" : "") }, ico("alert"), h("div", {}, h("b", {}, "חסר מתנדב"), o === "ab" ? null : h("small", {}, hf(o), " · ", span(o))))),
       ...(mode === "open" ? [] : done).map(p => h("div", { class: "gseg f" }, ico("check"), h("div", {}, h("b", {}, p.n), (p.h !== "ab" || p.p) ? h("small", {}, hf(p.h), p.p ? ` (${p.p.from}–${p.p.to})` : null) : null))));
   }
+  /* "send a push" switch shared by the shortage dialogs */
+  const pushSwitch = (on, onchg) => { const i = h("input", { type: "checkbox", role: "switch" }); i.checked = !!on; i.addEventListener("change", () => onchg(i.checked)); return h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "שלח התראת פוש למתנדבים"), h("small", {}, "אפשר גם לשמור את החוסר בלי להתריע")), i, h("i", { class: "trk" })); };
+  /* shortages tab (staff): a push goes out only when someone asks for it (switch when raising a shortage, or this button). Shows when the last one was requested; sending again is always a deliberate tap + confirmation */
+  function gapPushBar(x) {
+    const id = idOf(x.y, x.m), k = `d${x.d}_s${x.i + 1}`, closed = !!mem.get(id)?.v?.cfg?.closed;
+    if (!gapSlots(x.s).open.length || x.s.lk || closed || x.st <= Date.now()) return null;
+    const info = h("span", { class: "mut sm" }), btn = h("button", { class: "b2" });
+    const paint = () => { const g = mem.get(id)?.v?.shifts?.[k]?.gp ?? x.s.gp; info.textContent = g ? "התראה נשלחה ב-" + new Date(g).toLocaleString("he-IL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "עוד לא נשלחה התראה"; btn.textContent = g ? "שלח התראה נוספת" : "שלח התראת פוש"; };
+    btn.onclick = () => {
+      const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
+      const go = h("button", { class: "btn", onclick: async () => {
+        busy(go, true); no.disabled = true;
+        try { const ts = Date.now(); await staffEdit(id, k, s0 => ({ upd: { gp: ts }, ns: { ...s0, gp: ts }, act: "gp", p: true })); cf.remove(); paint(); toast("ההתראה תישלח תוך כמה דקות", 3200); }
+        catch (er) { cf.remove(); toast(er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "השליחה נכשלה. נסה שוב.", 3200); }
+      } }, "שלח");
+      const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", tabindex: "-1" },
+        h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("alert")), h("h2", {}, "שליחת התראת פוש")),
+        h("p", { class: "mut sm" }, `לשלוח התראה למתנדבים על החוסר ב${NAMES[x.i]} · ${dlabel(x.y, x.m, x.d)}?`), h("div", { class: "dact" }, go, no));
+      const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg); document.body.append(cf); dlg.focus();
+    };
+    paint();
+    return h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 2px 12px" }, info, btn);
+  }
   /* "+" in the shortages tab: add a new shortage by date + shift. Whole shift is the default; halves are the secondary choice */
   function openAddGap() {
     const H = 36e5, now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), last = new Date(now.getFullYear(), now.getMonth() + 2, 0);
     const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    let Y = today.getFullYear(), M = today.getMonth(), D = today.getDate(), shifts = [null, null, null], sel = -1, type = "ab", count = 1;
+    let Y = today.getFullYear(), M = today.getMonth(), D = today.getDate(), shifts = [null, null, null], sel = -1, type = "ab", count = 1, push = true;
     const live = i => !!shifts[i] && startMs(shifts[i]) > Date.now();
     const err = h("p", { class: "msg", role: "alert" }), dyn = h("div", {}, loading());
     const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
     const ok = h("button", { class: "btn ok", disabled: true, onclick: async e => {
       if (!live(sel)) return;
-      const btn = e.currentTarget, n = count, t = type, k = `d${D}_s${sel + 1}`; err.textContent = ""; no.disabled = true; busy(btn, true);
+      const btn = e.currentTarget, n = count, t = type, pu = push, k = `d${D}_s${sel + 1}`; err.textContent = ""; no.disabled = true; busy(btn, true);
       try {
         await staffEdit(idOf(Y, M), k, s1 => {
           const c1 = s1.cnt || {}, ga = Math.max(0, (s1.min?.a ?? 0) - (c1.a ?? 0)) + (t === "b" ? 0 : n), gb = Math.max(0, (s1.min?.b ?? 0) - (c1.b ?? 0)) + (t === "a" ? 0 : n);
           const mn = { a: ga > 0 ? (c1.a ?? 0) + ga : 0, b: gb > 0 ? (c1.b ?? 0) + gb : 0 };
           const cp = { a: Math.max(s1.cap?.a ?? 4, c1.a ?? 0, mn.a), b: Math.max(s1.cap?.b ?? 4, c1.b ?? 0, mn.b) };
-          return { upd: { "min.a": mn.a, "min.b": mn.b, "cap.a": cp.a, "cap.b": cp.b }, ns: { ...s1, min: mn, cap: cp }, act: "need" };
+          const ts = Date.now();
+          return { upd: { "min.a": mn.a, "min.b": mn.b, "cap.a": cp.a, "cap.b": cp.b, ...(pu ? { gp: ts } : {}) }, ns: { ...s1, min: mn, cap: cp, ...(pu ? { gp: ts } : {}) }, act: "need", p: pu };
         });
-        cf.remove(); toast("החוסר נוסף"); shell();
+        cf.remove(); toast(pu ? "החוסר נוסף, והתראה תישלח למתנדבים" : "החוסר נוסף", pu ? 3200 : 2400); shell();
       } catch (er) { err.textContent = ERR[er.message] || (er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. רענן ונסה שוב."); busy(btn, false); no.disabled = false; }
     } }, "הוסף חוסר");
     const di = h("input", { type: "date", min: ymd(today), max: ymd(last), value: ymd(today), onchange: () => onDate() });
@@ -1185,7 +1221,8 @@ if (!FIREBASE_CONFIG.projectId) {
         h("div", { class: "kv2", style: "border-top:0;margin-top:6px" }, h("b", {}, "כמה מתנדבים חסרים"), h("div", { class: "step" },
           h("button", { "aria-label": "הפחת", "data-f": "cm", disabled: count <= 1, onclick: () => { count--; paint("cm"); } }, "−"), h("b", {}, String(count)),
           h("button", { "aria-label": "הוסף", "data-f": "cp", disabled: count >= 20, onclick: () => { count++; paint("cp"); } }, "+"))),
-        h("p", { class: "mut sm", style: "margin:0" }, `יתווסף: ${count} ${count === 1 ? "חוסר" : "חוסרים"}`, type === "ab" ? null : [" · ", hf(type)])].filter(c => c != null && c !== false));
+        h("p", { class: "mut sm", style: "margin:0" }, `יתווסף: ${count} ${count === 1 ? "חוסר" : "חוסרים"}`, type === "ab" ? null : [" · ", hf(type)]),
+        pushSwitch(push, v => { push = v; })].filter(c => c != null && c !== false));
       if (fid) dyn.querySelector(`[data-f="${fid}"]`)?.focus();
     };
     const onDate = async () => {
@@ -1243,6 +1280,7 @@ if (!FIREBASE_CONFIG.projectId) {
             const key = `${x.y}-${x.m}-${x.d}`;
             if (key !== last) { last = key; const dd = Math.round((new Date(x.y, x.m, x.d) - today) / 864e5); out.push(h("div", { class: "gday" }, (dd === 0 ? "היום · " : dd === 1 ? "מחר · " : "") + dlabel(x.y, x.m, x.d))); }
             out.push(gapCard(x, mode));
+            if (isStaff() && mode !== "ok") { const pb = gapPushBar(x); if (pb) out.push(pb); }
           }
           if (!show.length) out.push(h("p", { class: "mut sm", style: "text-align:center;margin-top:24px" }, "אין כרטיסים להצגה בסינון הזה."));
           list.replaceChildren(...swaps, ...out);
@@ -1332,6 +1370,85 @@ if (!FIREBASE_CONFIG.projectId) {
       list.replaceChildren(...out);
     })();
   }
+    /* ---------- notification center: the bell in the header opens the list of notifications sent to me (written by SzmcPusher.gs into szmc/{gid}/inbox/{uid}.items).
+     The app only ever writes `seen` (last time I looked) and `clr` (cleared up to); the Rules forbid touching `items`. One doc, one listener = about one read per new notification. ---------- */
+  const NT = { rem: ["clock", "nb"], add: ["check", "ng"], rm: ["x", "nr"], gap: ["alert", "na"], reg: ["user", "ng"], cancel: ["x", "nr"], chg: ["list", "nb"], sum: ["list", "nb"], vsum: ["list", "nb"] };
+  let inbox = { items: [], seen: 0, clr: 0 }, inboxUnsub = null, inboxDraw = null;
+  const inboxRef = () => doc(db, NS, GROUP, "inbox", user.uid);
+  const inboxVisible = () => inbox.items.filter(x => x.t > inbox.clr);
+  const inboxUnread = () => inboxVisible().filter(x => x.t > inbox.seen).length;
+  function bellSync(one) {
+    const n = inboxUnread();
+    (one ? [one] : document.querySelectorAll(".bell")).forEach(b => {
+      const g = b.querySelector(".bdg"); if (!g) return;
+      g.hidden = !n; g.textContent = n > 9 ? "9+" : String(n);
+      b.setAttribute("aria-label", n ? `התראות, ${n} חדשות` : "התראות");
+    });
+  }
+  const bellBtn = () => { const b = h("button", { class: "mbtn bell", "aria-haspopup": "dialog", onclick: openInbox }, ico("bell"), h("i", { class: "bdg", hidden: true })); bellSync(b); return b; };
+  function inboxStop() { try { inboxUnsub?.(); } catch {} inboxUnsub = null; inbox = { items: [], seen: 0, clr: 0 }; inboxDraw = null; bellSync(); }
+  function inboxWatch() {
+    inboxStop();
+    inboxUnsub = onSnapshot(inboxRef(), s => {
+      const d = s.exists() ? s.data() : {};
+      inbox = { items: (Array.isArray(d.items) ? d.items : []).filter(x => x && typeof x.t === "number"), seen: +d.seen || 0, clr: +d.clr || 0 };
+      bellSync(); inboxDraw?.();
+    }, e => console.warn("inbox listener", e));
+  }
+  const inboxStamp = () => Math.max(Date.now(), ...inbox.items.map(x => x.t));   // server clock may run ahead of this phone
+  function inboxMarkSeen() {
+    const m = inboxStamp(); if (m <= inbox.seen) return;
+    inbox.seen = m; bellSync();
+    setDoc(inboxRef(), { seen: m }, { merge: true }).catch(e => console.warn("inbox seen", e));
+  }
+  function inboxFromHash() {   // a tapped push opens the app at ./#notifs
+    if (location.hash !== "#notifs") return;
+    try { history.replaceState(history.state, "", location.pathname + location.search); } catch {}
+    setTimeout(openInbox, 400);
+  }
+  async function inboxGo(x) {   // open the day sheet of the shift the notification is about
+    const mt = /^(\d{4})-(\d{2})$/.exec(x.m || ""), kt = /^d(\d+)_s([1-3])$/.exec(x.k || ""); if (!mt || !kt) return;
+    const y = +mt[1], m0 = +mt[2] - 1, d = +kt[1], j = +kt[2];
+    try { await getMonth(x.m, y * 12 + m0); } catch {}
+    if (!shOf(x.m, d, j)) { toast("המשמרת כבר לא קיימת"); return; }
+    openDay(y, m0, d, j - 1);
+  }
+  function openInbox() {
+    if (!user || !member) return;
+    document.querySelector(".back.inb")?.remove();
+    const close = () => { inboxDraw = null; back.remove(); }, prev = inbox.seen, list = h("div", { class: "nlist" });
+    let armed = 0;
+    const clr = h("button", { class: "btn ghost", onclick: () => {
+      if (!armed) { armed = setTimeout(() => { armed = 0; clr.textContent = "ניקוי כל ההתראות"; }, 4000); clr.textContent = "לאישור: לחיצה נוספת"; return; }
+      clearTimeout(armed); armed = 0; const m = inboxStamp(); inbox.clr = m; inbox.seen = m; bellSync(); draw();
+      setDoc(inboxRef(), { seen: m, clr: m }, { merge: true }).catch(() => toast("הניקוי לא נשמר. אפשר לנסות שוב"));
+    } }, "ניקוי כל ההתראות");
+    const setPush = h("button", { class: "btn ghost", onclick: () => { close(); tab = "me"; shell(); } }, "הפעלת התראות גם כשהאפליקציה סגורה");
+    const dayLbl = ms => { const d = new Date(ms), t0 = new Date(); t0.setHours(0, 0, 0, 0); const diff = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+      return diff <= 0 ? "היום" : diff === 1 ? "אתמול" : d.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" }); };
+    const draw = () => {
+      const items = inboxVisible().slice().sort((a, b) => b.t - a.t);
+      clr.hidden = !items.length; setPush.hidden = !(pushSupported() && !pushOn());
+      if (!items.length) { list.replaceChildren(h("div", { class: "empty" }, ico("bell"), h("b", {}, "אין התראות"), h("p", { class: "mut sm" }, "כאן יופיעו עדכוני שיבוץ, חוסרים ותזכורות למשמרות."))); return; }
+      let last = "", out = [];
+      items.forEach(x => {
+        const lb = dayLbl(x.t); if (lb !== last) { last = lb; out.push(h("div", { class: "nday" }, lb)); }
+        const [ic, cl] = NT[x.y] || NT.sum, go = !!(x.m && x.k);
+        out.push(h("button", { class: "nit" + (x.t > prev ? " un" : ""), onclick: () => go && inboxGo(x), "aria-label": `${x.a}. ${x.b}` },
+          h("span", { class: "nic " + cl }, ico(ic)), h("div", { class: "ntx" }, h("b", {}, x.a || ""), h("span", {}, x.b || "")),
+          h("small", { class: "ntm" }, new Date(x.t).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }))));
+      });
+      list.replaceChildren(...out);
+    };
+    const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "התראות" }, h("div", { class: "grab" }),
+      h("div", { class: "row" }, h("h2", {}, "התראות"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      list, h("div", { class: "nfoot" }, setPush, clr));
+    const back = h("div", { class: "back inb", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
+    let tm = 0; inboxDraw = () => { draw(); clearTimeout(tm); tm = setTimeout(inboxMarkSeen, 600); };
+    draw(); tm = setTimeout(inboxMarkSeen, 600);   // everything I am looking at counts as read after a moment; items that were new stay highlighted until I close the screen
+  }
+  navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.t === "szmc-open-notifs") openInbox(); });   // a tapped push while the app is open
+
   /* ---------- settings: a header + titled sections. To add a setting later: add one sect("title", row(...) or any node) call below ---------- */
   async function savePhone(ph) {
     await setDoc(doc(db, NS, GROUP, "members", user.uid), { ph }, { merge: true });   // the Rules let a member change only n / ph of their own doc
@@ -1371,6 +1488,109 @@ if (!FIREBASE_CONFIG.projectId) {
     const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     setTimeout(() => inp.focus(), 50);
   }
+  /* ---------- push notifications (FCM). Per device: token in szmc/{gid}/pushTargets/{uid}.fcmTokens. Per user: notifPrefs. Read by SzmcPusher.gs (Apps Script).
+     Firestore cost: 1 read when the settings screen opens on a device that has push on (once per session), 1 read at first registration, writes only on change + a daily token heal. ---------- */
+  const FCM_VAPID_KEY = "BLrjqY4CtfYs4TGE8iD0xz2b7gy8sz59b4ds4eiq8y7ro8VZKiW2L8jB2D4lGN2PVAD1KfrCrYkyzPcLrcUGZUw";
+  // push runs inside the app's own service worker (./sw.js), so there is one worker only. SW_V "2" = token created on that worker.
+  const PUSH_LEADS = [[1440, "יום"], [720, "12 שעות"], [180, "3 שעות"], [60, "שעה"]];   // keep in sync with REMINDER_OFFSETS_MIN in SzmcPusher.gs and the Rules
+  const PK = { tok: "szmc_push_tok", ts: "szmc_push_ts", off: "szmc_push_off", sw: "szmc_push_sw" }, SW_V = "2";   // off = comma-separated uids that switched push off on THIS device
+  const lsg = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const lss = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+  const offGet = () => (lsg(PK.off) || "").split(",").filter(Boolean), offHas = u => !!u && offGet().includes(u);
+  const offSet = (u, on) => { const s = new Set(offGet()); on ? s.add(u) : s.delete(u); lss(PK.off, s.size ? [...s].join(",") : null); };
+  const pushSupported = () => "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+  const pushDefaults = { shiftReminder: { enabled: true, minutesBefore: 180 }, gapAlert: { enabled: true }, staffAlerts: { enabled: true }, volChanges: { enabled: true } };
+  const pushPrefsOf = d => ({ shiftReminder: { ...pushDefaults.shiftReminder, ...(d?.notifPrefs?.shiftReminder || {}) }, gapAlert: { ...pushDefaults.gapAlert, ...(d?.notifPrefs?.gapAlert || {}) }, staffAlerts: { ...pushDefaults.staffAlerts, ...(d?.notifPrefs?.staffAlerts || {}) }, volChanges: { ...pushDefaults.volChanges, ...(d?.notifPrefs?.volChanges || {}) } });
+  const pushOn = () => pushSupported() && Notification.permission === "granted" && !!lsg(PK.tok) && !offHas(user?.uid);
+  let fcmMod = null, fcmMsg = null, pushDoc = null;
+  const pushRef = () => doc(db, NS, GROUP, "pushTargets", user.uid);
+  const pushWrite = data => setDoc(pushRef(), data, { merge: true });
+  async function pushMessaging() {
+    if (!fcmMod) fcmMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js");
+    if (!(await fcmMod.isSupported())) return null;
+    return fcmMsg || (fcmMsg = fcmMod.getMessaging(app));
+  }
+  async function pushSwReg() {   // the app's own worker; also retires the old push-only worker (scope ./push/) from the earlier version
+    try { const old = await navigator.serviceWorker.getRegistration("./push/"); if (old && /\/push\/$/.test(old.scope)) await old.unregister(); } catch {}
+    let reg = await navigator.serviceWorker.getRegistration("./") || await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+    if (!reg.active) reg = await navigator.serviceWorker.ready;
+    return reg;
+  }
+  async function pushGetToken() {
+    const m = await pushMessaging(); if (!m) return null;
+    const reg = await pushSwReg();
+    return fcmMod.getToken(m, { vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg });
+  }
+  async function pushLoad(force) {   // my pushTargets doc: one read per session
+    if (pushDoc && !force) return pushDoc;
+    const sn = await getDoc(pushRef());
+    return (pushDoc = sn.exists() ? sn.data() : {});
+  }
+  async function pushEnable() {
+    if (!pushSupported()) throw new Error("unsupported");
+    const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    if (perm !== "granted") throw new Error("denied");
+    const t = await pushGetToken(); if (!t) throw new Error("unsupported");
+    const d = await pushLoad(true), old = lsg(PK.tok);
+    await pushWrite({ fcmTokens: arrayUnion(t), ...(d.notifPrefs ? {} : { notifPrefs: pushDefaults }) });
+    if (old && old !== t) pushWrite({ fcmTokens: arrayRemove(old) }).catch(() => {});
+    pushDoc = { ...d, notifPrefs: d.notifPrefs || pushDefaults };
+    lss(PK.tok, t); lss(PK.ts, String(Date.now())); lss(PK.sw, SW_V); offSet(user.uid, false);
+  }
+  async function pushDisable() {   // remove this device's token from my doc, then burn the token itself
+    const t = lsg(PK.tok);
+    if (t) await pushWrite({ fcmTokens: arrayRemove(t) });
+    try { const m = await pushMessaging(); if (m) { await pushGetToken(); await fcmMod.deleteToken(m); } } catch {}
+    lss(PK.tok, null); lss(PK.ts, null); offSet(user.uid, true);
+  }
+  async function pushDetach() {   // on logout: this device must stop receiving this user's pushes (never blocks the logout for more than 3s)
+    try {
+      const t = lsg(PK.tok); if (!t || !user) return;
+      await Promise.race([pushWrite({ fcmTokens: arrayRemove(t) }), new Promise(r => setTimeout(r, 3000))]);
+      lss(PK.tok, null); lss(PK.ts, null);
+    } catch {}
+  }
+  async function pushRefresh() {   // silent, once per login: registers a device that already granted permission, and heals a token the server dropped (at most once a day)
+    try {
+      if (!pushSupported() || Notification.permission !== "granted" || offHas(user.uid)) return;
+      const cached = lsg(PK.tok);
+      if (cached && Date.now() - (+lsg(PK.ts) || 0) < 864e5 && lsg(PK.sw) === SW_V) return;   // a device that still holds a token from the old push worker re-registers once
+      const t = await pushGetToken(); if (!t) return;
+      let seed = {};
+      if (!cached) { const d = await pushLoad(); if (!d.notifPrefs) seed = { notifPrefs: pushDefaults }; }
+      await pushWrite({ fcmTokens: arrayUnion(t), ...seed });
+      if (cached && cached !== t) pushWrite({ fcmTokens: arrayRemove(cached) }).catch(() => {});
+      lss(PK.tok, t); lss(PK.ts, String(Date.now())); lss(PK.sw, SW_V);
+    } catch (e) { console.warn("push refresh failed", e); }
+  }
+  function pushSettings() {
+    const box = h("div"), swt = (title, sub, on, onchg, dis) => { const i = h("input", { type: "checkbox", role: "switch" }); i.checked = !!on; i.disabled = !!dis; i.addEventListener("change", () => onchg(i)); return h("label", { class: "swt", style: "margin-top:10px" }, h("span", { class: "stx" }, h("b", {}, title), h("small", {}, sub)), i, h("i", { class: "trk" })); };
+    const savePrefs = async np => { try { await pushWrite({ notifPrefs: np }); pushDoc = { ...(pushDoc || {}), notifPrefs: np }; toast("נשמר"); } catch (er) { toast(er?.code === "permission-denied" ? "אין הרשאה לשמור" : "השמירה נכשלה. אפשר לנסות שוב.", 3200); } paint(); };
+    const paint = () => {
+      if (!pushSupported()) return void box.replaceChildren(h("p", { class: "mut sm", style: "margin:0" }, "הדפדפן הזה לא תומך בהתראות. באייפון צריך קודם להוסיף את האפליקציה למסך הבית ולפתוח אותה משם."));
+      const denied = Notification.permission === "denied", on = pushOn(), kids = [];
+      kids.push(h("p", { class: "mut sm", style: "margin:0 0 4px" }, "תזכורות לפני משמרות ועדכונים מהצוות. ההפעלה נשמרת לכל מכשיר בנפרד, והבחירות למטה חלות על כל המכשירים שלך."));
+      kids.push(swt("התראות במכשיר הזה", denied ? "חסום בהגדרות המכשיר או הדפדפן" : on ? "פעיל" : "כבוי", on, async i => {
+        i.disabled = true;
+        try { if (i.checked) await pushEnable(); else await pushDisable(); toast(i.checked ? "ההתראות הופעלו" : "ההתראות כובו"); }
+        catch (er) { i.checked = !i.checked; toast(er?.message === "denied" ? "ההרשאה לא ניתנה. אפשר לאשר אותה בהגדרות המכשיר." : er?.message === "unsupported" ? "המכשיר הזה לא תומך בהתראות." : er?.code === "permission-denied" ? "אין הרשאה לשמור" : "הפעולה נכשלה. אפשר לנסות שוב.", 3600); }
+        paint();
+      }, denied));
+      if (on && !pushDoc) { kids.push(h("p", { class: "mut sm" }, "טוען העדפות…")); pushLoad().then(paint).catch(() => { pushDoc = {}; paint(); }); }
+      else if (on) {
+        const p = pushPrefsOf(pushDoc), sr = p.shiftReminder, up = o => savePrefs({ shiftReminder: { ...sr, ...(o.shiftReminder || {}) }, gapAlert: { ...p.gapAlert, ...(o.gapAlert || {}) }, staffAlerts: { ...p.staffAlerts, ...(o.staffAlerts || {}) }, volChanges: { ...p.volChanges, ...(o.volChanges || {}) } });
+        if (member?.role !== "instructor") {
+          kids.push(swt("עדכוני שיבוץ", "כשהצוות מסיר אותי ממשמרת או משבץ אותי", p.staffAlerts.enabled, i => up({ staffAlerts: { enabled: i.checked } })));
+          kids.push(swt("תזכורת לפני משמרת", "למשמרות שאני רשום אליהן", sr.enabled, i => up({ shiftReminder: { enabled: i.checked } })));
+          if (sr.enabled) kids.push(h("div", { class: "seg", role: "radiogroup", "aria-label": "כמה זמן לפני המשמרת" }, ...PUSH_LEADS.map(([m, l]) => h("button", { class: "so", role: "radio", "aria-checked": String(sr.minutesBefore === m), onclick: () => sr.minutesBefore !== m && up({ shiftReminder: { minutesBefore: m } }) }, l, h("small", {}, "לפני המשמרת")))));
+        }
+        if (member?.role !== "instructor") kids.push(swt("התראות על חוסרים", "כשמדריך שולח התראה על משמרת שחסרים בה מתנדבים", p.gapAlert.enabled, i => up({ gapAlert: { enabled: i.checked } })));
+        if (isStaff()) kids.push(swt("הרשמות וביטולים של מתנדבים", "כשמתנדב נרשם למשמרת, מבטל או משנה הרשמה", p.volChanges.enabled, i => up({ volChanges: { enabled: i.checked } })));
+      }
+      box.replaceChildren(...kids);
+    };
+    paint(); return box;
+  }
   function tMe(main) {
     const ROLE = { admin: "מנהל", instructor: "אחות אחראית", volunteer: "מתנדב" };
     const sect = (title, ...kids) => [h("h2", { class: "sec" }, title), h("div", { class: "panel setp" }, ...kids)];
@@ -1392,6 +1612,9 @@ if (!FIREBASE_CONFIG.projectId) {
     paintTheme();
     main.append(...sect("תצוגה", h("p", { class: "mut sm", style: "margin:0 0 10px" }, "בהיר, כהה, או לפי הגדרת המכשיר. הבחירה נשמרת במכשיר הזה."), seg));
 
+    /* push notifications */
+    main.append(...sect("התראות", pushSettings()));
+
     /* admin */
     if (member?.role === "admin") {
       let val = 4;
@@ -1409,7 +1632,7 @@ if (!FIREBASE_CONFIG.projectId) {
     }
 
     /* account */
-    main.append(...sect("חשבון", h("button", { class: "btn ghost", style: "margin:0", onclick: () => { mem.clear(); signOut(auth); } }, "יציאה מהחשבון")));
+    main.append(...sect("חשבון", h("button", { class: "btn ghost", style: "margin:0", onclick: async () => { mem.clear(); await pushDetach(); signOut(auth); } }, "יציאה מהחשבון")));
   }
 
   function tBoard(main) {
@@ -1460,8 +1683,8 @@ if (!FIREBASE_CONFIG.projectId) {
           h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => isStaff() ? h("span", { class: "cap" }, staffHalf(s, "a") === staffHalf(s, "b") ? h("i", { class: staffHalf(s, "a") }) : ["a", "b"].map(x => h("i", { class: staffHalf(s, x) }))) : h("i", { class: s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
       }
       grid.replaceChildren(...cells); paintHero();
-      const fl = flat(e, y, m), mineN = fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
-      stats.replaceChildren(h("div", { class: "stat" }, h("b", {}, String(mineN)), h("span", {}, "המשמרות הקרובות שלי")),
+      const fl = flat(e, y, m), mineN = isInst() ? fl.filter(x => !past(x.s)).reduce((t, x) => t + Object.keys(x.s.s || {}).length, 0) : fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
+      stats.replaceChildren(h("div", { class: "stat" }, h("b", {}, String(mineN)), h("span", {}, isInst() ? "משובצים למשמרות הבאות" : "המשמרות הקרובות שלי")),
         h("button", { class: "stat", onclick: () => { tab = "gaps"; shell(); } }, h("b", {}, String(gapN)), h("span", {}, "משמרות עם חוסר")));
     }
     paint();
@@ -1701,7 +1924,7 @@ if (!FIREBASE_CONFIG.projectId) {
       tx.update(ref, { ...upd, lw: k });   // lw names the one shift touched (required by the Rules for instructors)
       if (r.hist) tx.set(doc(db, NS, GROUP, "history", r.hist.uid), { m: { [id]: (r.hist.add ? arrayUnion : arrayRemove)(r.hist.code) } }, { merge: true });
       hu = r.hist?.uid ?? null;
-      tx.set(lref, { e: arrayUnion({ u: user.uid, t: Date.now(), a: r.act, s: k, tg: r.tg || null }) }, { merge: true });
+      tx.set(lref, { e: arrayUnion({ u: user.uid, t: Date.now(), a: r.act, s: k, tg: r.tg || null, ...(r.p ? { p: 1 } : {}) }) }, { merge: true });   // p: 1 = "send a push about this shortage" (read by SzmcPusher.gs)
       return r.ns;
     });
     const e = mem.get(id); if (e?.v?.shifts) { e.v.shifts[k] = ns; e.t = Date.now(); }
@@ -1779,19 +2002,20 @@ if (!FIREBASE_CONFIG.projectId) {
       const s0 = cur(); if (!s0) return;
       const c0 = s0.cnt || {}, a0 = Math.max(0, (s0.min?.a ?? 0) - (c0.a ?? 0)), b0 = Math.max(0, (s0.min?.b ?? 0) - (c0.b ?? 0)), f0 = Math.min(a0, b0), st0 = startMs(s0), H = 36e5;
       const dr = { f: f0, a: a0 - f0, b: b0 - f0 }, orig = JSON.stringify(dr);
-      let partial = dr.a > 0 || dr.b > 0;
+      let partial = dr.a > 0 || dr.b > 0, push = true;
       const err = h("p", { class: "msg", role: "alert" }), dyn = h("div");
       const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
       const ok = h("button", { class: "btn ok", onclick: async e => {
-        const btn = e.currentTarget, t = { ...dr }; err.textContent = ""; no.disabled = true; busy(btn, true);
+        const btn = e.currentTarget, t = { ...dr }, pu = push && (t.f + t.a > a0 || t.f + t.b > b0); err.textContent = ""; no.disabled = true; busy(btn, true);
         try {
           await staffEdit(id, k, s1 => {
             const c1 = s1.cnt || {}, ga = t.f + t.a, gb = t.f + t.b;
             const mn = { a: ga > 0 ? (c1.a ?? 0) + ga : 0, b: gb > 0 ? (c1.b ?? 0) + gb : 0 };   // "missing N" = N more than are registered now
             const cp = { a: Math.max(s1.cap?.a ?? 4, c1.a ?? 0, mn.a), b: Math.max(s1.cap?.b ?? 4, c1.b ?? 0, mn.b) };   // capacity (set in Settings) is only raised when the requirement exceeds it
-            return { upd: { "min.a": mn.a, "min.b": mn.b, "cap.a": cp.a, "cap.b": cp.b }, ns: { ...s1, min: mn, cap: cp }, act: "need" };
+            const ts = Date.now();
+            return { upd: { "min.a": mn.a, "min.b": mn.b, "cap.a": cp.a, "cap.b": cp.b, ...(pu ? { gp: ts } : {}) }, ns: { ...s1, min: mn, cap: cp, ...(pu ? { gp: ts } : {}) }, act: "need", p: pu };   // a push only when the shortage grew AND the switch is on
           });
-          cf.remove(); toast("נשמר"); render();
+          cf.remove(); toast(pu ? "נשמר, והתראה תישלח למתנדבים" : "נשמר", pu ? 3200 : 2400); render();
         } catch (er) { err.textContent = ERR[er.message] || (er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. רענן ונסה שוב."); busy(btn, false); no.disabled = false; }
       } }, "שמור");
       const can = key => key === "f" ? dr.f + Math.max(dr.a, dr.b) < 20 : dr.f + dr[key] < 20;
@@ -1806,7 +2030,8 @@ if (!FIREBASE_CONFIG.projectId) {
           h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "חוסר חלקי"), h("small", {}, "חסר רק בחצי משמרת")),
             h("input", { type: "checkbox", role: "switch", "data-f": "sw", checked: partial, onchange: e => { partial = e.target.checked; if (!partial) { dr.a = 0; dr.b = 0; } paint("sw"); } }), h("i", { class: "trk" })),
           partial ? h("div", {}, row("חצי ראשון", tr(st0, st0 + 4 * H), "a"), row("חצי שני", tr(st0 + 4 * H, st0 + 8 * H), "b")) : null,
-          h("p", { class: "mut sm", style: "margin:8px 0 0" }, partial ? ["סה\"כ: משמרת מלאה " + dr.f + " · ", hf("a"), " " + dr.a + " · ", hf("b"), " " + dr.b] : `סה"כ: ${dr.f} ${dr.f === 1 ? "חוסר" : "חוסרים"}`)].filter(c => c != null && c !== false));
+          h("p", { class: "mut sm", style: "margin:8px 0 0" }, partial ? ["סה\"כ: משמרת מלאה " + dr.f + " · ", hf("a"), " " + dr.a + " · ", hf("b"), " " + dr.b] : `סה"כ: ${dr.f} ${dr.f === 1 ? "חוסר" : "חוסרים"}`),
+          (dr.f + dr.a > a0 || dr.f + dr.b > b0) ? pushSwitch(push, v => { push = v; }) : null].filter(c => c != null && c !== false));
         if (fid) dyn.querySelector(`[data-f="${fid}"]`)?.focus();
       };
       const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", tabindex: "-1" },
