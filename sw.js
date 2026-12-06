@@ -23,14 +23,14 @@ self.addEventListener("push", e => {
     data: { url: d.url || "./" }
   }));
 });
-// Tap: the app opens on its notification center. Window already open -> focus it and ask it to show the center; otherwise open the app at ./#notifs.
+// Tap: the app opens on the shift the notification is about (./#shift=...) or on its notification center (./#notifs). Window already open -> focus it and tell it where to go.
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const u = e.notification.data && e.notification.data.url, target = new URL(u && u !== "./" ? u : "./#notifs", self.registration.scope);
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const c of all) {
-      if (new URL(c.url).origin === target.origin) { try { await c.focus(); c.postMessage({ t: "szmc-open-notifs" }); return; } catch (_) {} }
+      if (new URL(c.url).origin === target.origin) { try { await c.focus(); c.postMessage({ t: "szmc-open", hash: target.hash || "#notifs" }); return; } catch (_) {} }
     }
     await self.clients.openWindow(target.href);
   })());
@@ -66,3 +66,4 @@ self.addEventListener("fetch", e => {
     return hit || net;
   }));
 });
+              
