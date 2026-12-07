@@ -277,7 +277,7 @@ svg.ok{width:84px;height:84px;flex:none}.oc{stroke-dasharray:214;stroke-dashoffs
 .cap{min-height:100px;padding:14px;font-size:1rem}.cap b{display:block;margin:0 0 4px}}
 @media(min-width:720px) and (max-height:640px){.sl{display:none}.cap{min-height:70px;padding:8px 12px;font-size:.9rem}}
 .gp .gb{min-height:40px;padding:6px 14px;flex:none}.reg{display:flex;align-items:center;gap:10px;background:var(--mnb);color:var(--mn);border-radius:14px;padding:10px 12px;font-weight:700}.reg .ico{width:22px;height:22px}.reg .rt{flex:1;min-width:0}.reg .b2{min-height:40px;padding:6px 16px;border-color:currentColor;color:inherit;flex:none}.reg{flex-wrap:wrap}.reg .ra{display:flex;gap:8px;flex:0 0 100%}.reg .ra .b2{flex:1;min-width:0;padding:6px 8px}.reg .b2.fill{background:var(--mn);color:var(--on)}
-</style></head><body>
+html.embed #head{display:none}</style></head><body>
 <div id="app">
 <div id="head"><div id="hrow"><div id="ttl"></div><button id="rh" aria-label="רשימת שלבים"></button></div><nav id="prog" aria-label="התקדמות"></nav></div>
 <main id="stage"><div id="rail"><div id="rp" role="dialog" aria-label="שלבי המדריך"><div class="rt"><span>שלבי המדריך</span><button id="rx" aria-label="סגירה"></button></div><div id="rl"></div></div></div><div class="bezel" id="bz"><div class="phone" id="ph"><div class="sbr"><span>09:41</span><span>▮▮▮</span></div><div id="ps"></div><nav class="tabs" id="tabs"></nav><div id="ov"></div><div id="cur"></div><div id="slide"></div></div></div><div id="pz"></div></main>
@@ -472,6 +472,7 @@ say('עכשיו היא מופיעה בלשונית “שלי”, לצד שאר �
 say('אפשר לקחת גם מתוך פירוט היום: ליד שם המוסר מופיע כפתור “קח”.');await sleep(3400)}
 
 const STEPS=[['ברוכים הבאים',sIntro,'intro',13],['איך מנווטים',sNav,'nav',15],['מסך הבית והלוח',v1,'home',20],['הכרטיס ביומן והצבעים',v2,'card',24],['פתיחת יום ומשמרת',v3,'day',20],['שיבוץ למשמרת',v4,'signup',36],['זיהוי חוסרים',v5,'gaps',26],['הסרה ממשמרת',v6,'remove',24],['מסירת משמרת להחלפה',v7,'swap',32],['לקיחת משמרת שנמסרה',v8,'take',26],['סיום',sEnd,'end',6]];
+const EMBED=new URLSearchParams(location.search).get('embed')==='1'&&parent!==window;if(EMBED)document.documentElement.classList.add('embed');
 const ONLY=new URLSearchParams(location.search).get('only');if(ONLY){const ks=STEPS.filter(s=>ONLY.split(',').includes(s[2]));if(ks.length)STEPS.splice(0,STEPS.length,...ks)}
 const clean=full=>{slideOff();camOff();untip();unhl();$$('.toast').forEach(x=>x.remove());cu.classList.remove('tp');if(full){ov.innerHTML='';cu.style.transform=`translate(195px,${HC-44}px)`}};
 let mark=()=>{$$('#sl button').forEach((b,i)=>{b.classList.toggle('on',i==cur);b.classList.toggle('dn',i<cur)});$('.cap b').textContent=`שלב ${cur+1}: ${STEPS[cur][0]}`};
@@ -489,7 +490,7 @@ const setPause=v=>{paused=v;PG.classList.toggle('paused',v);$('#app').classList.
 $('#rl').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" aria-label="שלב ${i+1}: ${s[0]}"><b>${i+1}</b><span>${s[0]}</span></button>`).join('');
 const rail=$('#rail');$('#rh').onclick=()=>rail.classList.add('open');$('#rx').onclick=()=>rail.classList.remove('open');rail.onclick=e=>{if(e.target===rail)rail.classList.remove('open')};
 $('#rl').onclick=e=>{const b=e.target.closest('button');if(b){$('#rail').classList.remove('open');jump(+b.dataset.i)}};
-const jump=n=>{setPause(false);go(Math.max(0,Math.min(STEPS.length-1,n)))};
+const jump=n=>{if(ONLY){if(n>=STEPS.length){finish();return}if(n<0&&EMBED){parent.postMessage({vsw:'prev'},location.origin);return}}setPause(false);go(Math.max(0,Math.min(STEPS.length-1,n)))};
 $('#sl').innerHTML=STEPS.map((s,i)=>`<li><button data-i="${i}"><b class="n">${i+1}</b>${s[0]}</button></li>`).join('');
 $('#sl').onclick=e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i)};
 PG.onclick=e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i)};
@@ -519,7 +520,7 @@ async function sNav(){const N=(i,ic,b,s)=>`<div class="nr" style="--i:${i}">${SI
 showSlide(`${BG}<div class="sin"><h2 class="sh">מנווטים כמו בסטוריז<small>בלי כפתורים, רק במגע</small></h2><div class="nv"><div class="nc"><div class="ng"><i class="p1"></i><i class="p2"></i><i></i></div><div class="pn n1">1</div><div class="pn n2">2</div><div class="zn zl"></div><div class="zn zr"></div>${SI('<path d="M110 12H12M26 3L12 12l14 9"/>').replace('class="i"','class="i sw"').replace('viewBox="0 0 24 24"','viewBox="0 0 120 24"')}<div class="hd">${SI('<path d="M9 5v14M15 5v14"/>')}</div><div class="fg"></div></div><div class="nrs">${N(0,'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/>','הקשה בצד שמאל','לשלב הבא')}${N(1,'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/>','הקשה בצד ימין','לשלב הקודם')}${N(2,'<path d="M20 12H5M10 6l-6 6 6 6"/>','החלקה','קדימה ואחורה')}${N(3,'<path d="M9 5v14M15 5v14"/>','החזקה לחוצה','עצירה לקריאה')}</div></div><p class="sp">השלבים מתקדמים לבד, ואפשר לעצור, לחזור או לדלג בכל רגע</p>${SKIP}</div>`);wireSkip();
 say('נסו עכשיו: הקשה בצד שמאל עוברת לשלב הבא');await sleep(14000)}
 function finish(){finish0()}
-function finish0(){if(!ONLY)try{localStorage.setItem('volGuideDone','1')}catch(e){}let r=null;try{const q=new URLSearchParams(location.search).get('return')||document.referrer;if(q){const u=new URL(q,location.href);if(u.origin===location.origin&&u.pathname!==location.pathname)r=u.href}}catch(e){}
+function finish0(){if(EMBED){parent.postMessage({vsw:'next'},location.origin);return}if(!ONLY)try{localStorage.setItem('volGuideDone','1')}catch(e){}let r=null;try{const q=new URLSearchParams(location.search).get('return')||document.referrer;if(q){const u=new URL(q,location.href);if(u.origin===location.origin&&u.pathname!==location.pathname)r=u.href}}catch(e){}
 if(r)location.replace(r);else if(history.length>1)history.back();else location.replace('../')}
 async function sEnd(){const M=(h)=>h?`<div class="mi hh">${SI('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>')}מדריך שימוש</div>`:'<div class="mi"><s></s></div>';
 showSlide(`${BG}<div class="sin"><svg class="ok" viewBox="0 0 80 80" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle class="oc" cx="40" cy="40" r="34"/><path class="op" d="M25 41l11 11 20-23"/></svg><h2 class="sh">זהו, הכול מוכן</h2><p class="sp">ההסבר תמיד זמין באפליקציה, בשורה <b>מדריך שימוש</b> בתפריט הנפתח</p><div class="hm"><div class="hb"><span class="hbtn">${SI('<path d="M4 7h16M4 12h16M4 17h16"/>')}</span><span class="hbar"></span></div><div class="hmenu">${M(0)}${M(1)}${M(0)}</div></div><button class="sbtn fin" id="sfin">סיום</button></div>`);
