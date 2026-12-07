@@ -149,6 +149,11 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .greet .sty .pt{display:flex;flex-direction:column;line-height:1.2;text-align:start}.greet .sty .pt b{font-size:.84rem;font-weight:800}.greet .sty .pt small{font-size:.7rem;font-weight:600;color:var(--mut);margin:0}
 .greet .sty .nw{position:absolute;top:-7px;inset-inline-start:-4px;background:var(--rd);color:#fff;font-style:normal;font-size:.64rem;font-weight:800;padding:1px 7px;border-radius:99px;border:2px solid var(--bg)}
 @keyframes styp{50%{transform:scale(1.05)}}@keyframes styr{to{--sa:560deg}}@media(prefers-reduced-motion:no-preference){.greet .sty{animation:styp 2.4s ease-in-out infinite,styr 4s linear infinite}}
+.mbtn{position:relative}.mbtn.hasdot::after{content:"";position:absolute;top:4px;inset-inline-end:4px;width:11px;height:11px;border-radius:50%;background:var(--rd);border:2px solid var(--bg)}
+.ditem i.dwrap{position:relative;display:grid;flex:none;font-style:normal}.ditem em.rdot{position:absolute;top:-3px;inset-inline-end:-4px;width:10px;height:10px;border-radius:50%;background:var(--rd);border:2px solid var(--bg)}
+.ditem .dsub{display:block;font-size:.72rem;font-weight:600;color:var(--mut);margin-top:1px}.ditem .dsub.ok{color:var(--mn)}
+.updchk{display:block;margin:6px auto 0}
+.audit h3{margin:16px 2px 0;font-size:.95rem}.audit .ar{padding:10px 12px;border-radius:12px;background:var(--tint);margin-top:8px}.audit .ar b{display:block}.audit .ar small{color:var(--mut)}.audit .ar.dead{background:var(--rdb)}
 .hero{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#18669B,#054775);box-shadow:var(--sh)}
 .hero small{opacity:.8;font-weight:600}.hero .big{font-size:1.5rem;font-weight:800;line-height:1.25;margin:4px 0}.hero .when{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px;font-weight:700;font-size:.85rem;margin-top:6px}
 .nav{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
@@ -851,6 +856,7 @@ if (!FIREBASE_CONFIG.projectId) {
     const e = mem.get(id);                       // update local state, no re-read
     if (e?.v?.shifts) { e.v.shifts[k] = ns; e.t = Date.now(); }
     if (histC) { const a = histC.m[id] || (histC.m[id] = []); histC.m[id] = half ? [...a, `m3:${k}:${half}`] : a.filter(c => c !== `m3:${k}:${oldH}`); }
+    bumpAct();
   }
   const ERR = { full: "החצי הזה כבר מלא.", locked: "אי אפשר לבטל פחות מ-24 שעות לפני המשמרת.", started: "המשמרת כבר התחילה.", closed: "ההרשמה סגורה כרגע.", registered: "כבר נרשמת למשמרת הזו.", gone: "המשמרת לא נמצאה.", blk: "המשמרת חסומה להרשמה." };
   const HL = { a: "חצי ראשון", b: "חצי שני", ab: "משמרת מלאה" };
@@ -897,6 +903,7 @@ if (!FIREBASE_CONFIG.projectId) {
     });
     cacheShift(id, k, ns);
     if (histC) { const a = histC.m[id] || (histC.m[id] = []); if (!a.includes(code)) histC.m[id] = [...a, code]; }
+    bumpAct();
   }
   /* confirmation window for taking a handed-over shift. x = { id, k, y, m, d, i, st }, lo = giver uid, p = giver's entry, done = refresh callback */
   function confirmTake(x, lo, p, done) {
@@ -948,6 +955,31 @@ if (!FIREBASE_CONFIG.projectId) {
   const stP = import("./plugs/story-state.js").catch(() => null);
   const roleKey = () => member?.role || "volunteer";
   const openUpdates = all => { location.href = "plugs/whats-new.html?role=" + roleKey() + (all ? "&all=1" : "") + "&return=" + encodeURIComponent(location.pathname + location.search); };
+  /* progress for the home-screen guide button, stored on the device only (zero Firestore calls): after 14 days AND 5 actions the guide pill leaves the home screen */
+  const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } }, lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const progAll = () => { try { return JSON.parse(lsGet("vsw_prog") || "{}"); } catch { return {}; } };
+  const progSet = fn => { if (!user) return; const all = progAll(), me = all[user.uid] || { f: 0, a: 0 }, before = JSON.stringify(me); fn(me); if (JSON.stringify(me) !== before) { all[user.uid] = me; lsSet("vsw_prog", JSON.stringify(all)); } };
+  const noteFirst = () => progSet(me => { if (!me.f) me.f = Date.now(); });
+  const bumpAct = () => progSet(me => { if (!me.f) me.f = Date.now(); me.a = (me.a || 0) + 1; });   // one successful sign-up / removal / take / staff edit
+  const graduated = () => { const me = (user && progAll()[user.uid]) || {}; return !!me.f && Date.now() - me.f >= 14 * 864e5 && (me.a || 0) >= 5; };
+  const guidePill = () => guideNew() && !graduated();
+  let updN = 0;
+  const refreshDots = () => document.querySelector(".mbtn:not(.bell)")?.classList.toggle("hasdot", guideNew() || updN > 0);   // red dot on the hamburger while the guide or an update wasn't fully viewed
+  const loadUpd = () => stP.then(m => { updN = m ? m.unseen(roleKey()).length : 0; refreshDots(); });
+  /* admin check (home screen): which update stories are still live and which expired (older than TTL), so expired ones can be folded into the guide */
+  const openUpdAudit = () => stP.then(m => {
+    if (!m) return toast("רשימת העדכונים לא נטענה");
+    const a = m.audit(), close = () => back.remove(), roles = u => u.roles ? u.roles.join("/") : "כולם";
+    const row = (u, dead) => h("div", { class: "ar" + (dead ? " dead" : "") }, h("b", {}, u.title || u.id), h("small", {}, [u.on ? "מתאריך " + u.on : "ללא תאריך", roles(u), u.demo ? "עם אנימציה" : "טקסט", dead ? "פג לפני " + (u.age - a.ttl) + " ימים" : u.left == null ? "ללא תפוגה" : "נשארו " + u.left + " ימים"].join(" · ")));
+    const txt = a.dead.map(u => [u.id, u.title, u.on || "", roles(u)].join(" | ")).join("\n");
+    const body = h("div", { class: "sheet audit", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
+      h("div", { class: "row" }, h("h2", {}, "בדיקת עדכונים"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      h("p", { class: "mut sm" }, `עדכון מוצג ${a.ttl} ימים מתאריכו, גם למי שהצטרף אחריו. פעילים: ${a.live.length} · פגי תוקף: ${a.dead.length}`),
+      h("h3", {}, "פגי תוקף (כבר לא מוצגים)"), ...(a.dead.length ? a.dead.map(u => row(u, true)) : [h("p", { class: "mut sm" }, "אין")]),
+      a.dead.length ? h("button", { class: "btn ghost", onclick: () => navigator.clipboard?.writeText(txt).then(() => toast("הועתק"), () => toast("ההעתקה נכשלה")) }, "העתקת רשימת פגי התוקף") : null,
+      h("h3", {}, "פעילים"), ...(a.live.length ? a.live.map(u => row(u, false)) : [h("p", { class: "mut sm" }, "אין")]));
+    const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back);
+  });
   const openGuide = () => { location.href = (isInst() ? "plugs/nurse-guide.html" : "plugs/volunteer-guide.html") + "?return=" + encodeURIComponent(location.pathname + location.search); };
   const NAMES = ["משמרת בוקר", "משמרת ערב", "משמרת לילה"];   // order of a calendar day: 0 morning 07:00, 1 evening 15:00, 2 night 23:00 (same day, ends 07:00 the next day)
   const pre = i => i === 2 ? " · מסתיימת למחרת" : "";   // the night shift starts on its own day and crosses midnight
@@ -1031,7 +1063,7 @@ if (!FIREBASE_CONFIG.projectId) {
   /* ---------- full logout: sign out + wipe everything cached on this device (Firestore cache, Cache Storage, service worker, storage), keeping only the theme and the setup flag ---------- */
   async function fullLogout(btn) {
     busy(btn, true);
-    const keep = ["szmc_theme", "vsw_setup_done", "nurseGuideDone", "volGuideDone", "updSeen", "szmc_push_off"].map(k => { try { return [k, localStorage.getItem(k)]; } catch { return [k, null]; } });
+    const keep = ["szmc_theme", "vsw_setup_done", "nurseGuideDone", "volGuideDone", "updSeen", "vsw_prog", "szmc_push_off"].map(k => { try { return [k, localStorage.getItem(k)]; } catch { return [k, null]; } });
     try { mem.clear(); } catch {}
     try { await pushDetach(); } catch {}
     try { await signOut(auth); } catch {}
@@ -1078,7 +1110,7 @@ if (!FIREBASE_CONFIG.projectId) {
       h("nav", { class: "dnav", "aria-label": "תפריט" },
         h("button", { class: "ditem", onclick: () => { close(); tab = "me"; shell(); } }, ico("gear"), h("span", {}, "הגדרות"), ico("cl")),
         h("button", { class: "ditem", onclick: () => { close(); openContact(); } }, ico("mail"), h("span", {}, "צור קשר"), ico("cl")),
-        h("button", { class: "ditem", onclick: () => { close(); openGuide(); } }, ico("help"), h("span", {}, "מדריך שימוש"), ico("cl")),
+        h("button", { class: "ditem", onclick: () => { close(); openGuide(); } }, h("i", { class: "dwrap" }, ico("help"), guideNew() ? h("em", { class: "rdot" }) : null), h("span", {}, "מדריך שימוש", guideNew() ? null : h("small", { class: "dsub ok" }, "כבר צפית · לצפייה חוזרת")), ico("cl")),
         h("button", { class: "ditem", onclick: () => {   // already running as an installed app: nothing to do; otherwise go to the setup wizard
           const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
           if (installed) { close(); toast("האפליקציה כבר מותקנת במכשיר"); } else location.href = "plugs/setup-wizard.html";
@@ -1086,10 +1118,14 @@ if (!FIREBASE_CONFIG.projectId) {
         h("a", { class: "ditem", href: "/plugs/legal.html", target: "_blank", rel: "noopener" }, ico("shield"), h("span", {}, "מדיניות פרטיות"), ico("cl"))),
       h("div", { class: "dfoot" }, h("button", { class: "ditem out", onclick: () => { close(); confirmLogout(); } }, ico("out"), h("span", {}, "התנתקות"))));
     const back = h("div", { class: "back menu", onclick: e => e.target === back && close() }, body); document.body.append(back);
-    stP.then(m => { const nav = body.querySelector(".dnav"); if (m && nav && m.forRole(roleKey()).length) nav.insertBefore(h("button", { class: "ditem", onclick: () => { close(); openUpdates(true); } }, ico("play"), h("span", {}, "מה חדש"), ico("cl")), nav.children[3]); });
+    stP.then(m => {   // "what's new" row: red dot while something is unseen; otherwise "already viewed" + replay of everything still live
+      const nav = body.querySelector(".dnav"), role = roleKey(); if (!m || !nav || !m.forRole(role).length) return;
+      const n = m.unseen(role).length;
+      nav.insertBefore(h("button", { class: "ditem", onclick: () => { close(); openUpdates(!n); } }, h("i", { class: "dwrap" }, ico("play"), n ? h("em", { class: "rdot" }) : null), h("span", {}, "מה חדש", h("small", { class: "dsub" + (n ? "" : " ok") }, n ? n + (n === 1 ? " עדכון חדש" : " עדכונים חדשים") : "כבר צפית · לצפייה חוזרת")), ico("cl")), nav.children[3]);
+    });
   }
   function shell() {
-    authMode = null; devConsole(member?.role === "admin");
+    authMode = null; devConsole(member?.role === "admin"); noteFirst();
     if (!tabsFor().some(t => t[0] === tab) && !(tab === "upcoming" && isStaff())) tab = "board";   // "upcoming" is also reachable by the admin from the home banner (no tab in the admin bar)   // the open tab always exists in this role's bar
     if (!$app.querySelector("nav.tabs")) discPrev = null;
     const main = h("main", { class: "main" });
@@ -1098,7 +1134,7 @@ if (!FIREBASE_CONFIG.projectId) {
         bellBtn(), h("button", { class: "mbtn", "aria-label": "תפריט", "aria-haspopup": "dialog", onclick: openMenu }, ico("menu"))),
       main, h("nav", { class: "tabs", "aria-label": "ניווט ראשי" }, h("div", { class: "dock" }, h("span", { class: "disc", "aria-hidden": "true" }, ""), ...tabsFor().map(([k, l, i]) =>
         h("button", { class: "tab" + (k === tab ? " on" : ""), "data-k": k, "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; shell(); } }, ico(i), l)))));
-    placeDisc();
+    placeDisc(); refreshDots(); loadUpd();
     window.scrollTo(0, 0);
     ({ board: tBoard, mine: tMine, upcoming: tUpcoming, gaps: tGaps, me: tMe, admin: tAdmin })[tab](main);
   }
@@ -1707,11 +1743,12 @@ if (!FIREBASE_CONFIG.projectId) {
     const btnRef = h("button", { class: "lnk", onclick: () => canRefresh() ? paint(true) : toast("אפשר לרענן שוב בעוד מספר שניות") }, "רענן");
     const first = String(member?.n || "").trim().split(/\s+/)[0];
     const hr = new Date().getHours(), gt = hr >= 5 && hr < 12 ? ["בוקר טוב", "sun"] : hr >= 12 && hr < 17 ? ["צהריים טובים", "sun"] : hr >= 17 && hr < 22 ? ["ערב טוב", "moon"] : ["לילה טוב", "moon"];
-    main.append(...(first ? [h("div", { class: "greet" }, h("span", { class: "gi" }, ico(gt[1])), h("div", { style: "min-width:0" }, h("small", {}, gt[0] + ","), h("h1", {}, first)), ...(guideNew() ? [h("button", { class: "sty", "aria-label": "מדריך שימוש קצר באפליקציה, חדש. לחצו לצפייה", onclick: openGuide }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מדריך קצר"), h("small", {}, "לחצו לצפייה"))), h("em", { class: "nw" }, "חדש"))] : []))] : []), hero, h("h2", { class: "sec" }, "לוח שיבוצים"), h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: step(-1) }, ico("cr")), title,
+    main.append(...(first ? [h("div", { class: "greet" }, h("span", { class: "gi" }, ico(gt[1])), h("div", { style: "min-width:0" }, h("small", {}, gt[0] + ","), h("h1", {}, first)), ...(guidePill() ? [h("button", { class: "sty", "aria-label": "מדריך שימוש קצר באפליקציה, חדש. לחצו לצפייה", onclick: openGuide }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מדריך קצר"), h("small", {}, "לחצו לצפייה"))), h("em", { class: "nw" }, "חדש"))] : []))] : []), hero, h("h2", { class: "sec" }, "לוח שיבוצים"), h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: step(-1) }, ico("cr")), title,
         h("button", { "aria-label": "חודש הבא", onclick: step(1) }, ico("cl"))), grid,
       h("div", { class: "legend" + (isStaff() ? " st" : "") }, ...(isStaff() ? [h("span", {}, h("i", { class: "pm" }), "חוסר שהתמלא"), h("span", {}, h("i"), "מתנדב משובץ"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ריק")] : [h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")])),
       stats, h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-top:8px" }, info, btnRef));
-    if (!guideNew()) stP.then(m => {   // unseen update stories: same pill spot as the guide
+    if (member?.role === "admin") main.append(h("button", { class: "lnk updchk", onclick: openUpdAudit }, "בדיקת עדכונים"));
+    if (!guidePill()) stP.then(m => {   // unseen update stories: same pill spot as the guide
       const gr = main.querySelector(".greet"), n = m ? m.unseen(roleKey()).length : 0;
       if (gr && n && !gr.querySelector(".sty")) gr.append(h("button", { class: "sty", "aria-label": `מה חדש באפליקציה, ${n} ${n === 1 ? "עדכון" : "עדכונים"}. לחצו לצפייה`, onclick: () => openUpdates(false) }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מה חדש"), h("small", {}, n === 1 ? "עדכון אחד" : n + " עדכונים"))), h("em", { class: "nw" }, "חדש")));
     });
@@ -1999,6 +2036,7 @@ if (!FIREBASE_CONFIG.projectId) {
     });
     const e = mem.get(id); if (e?.v?.shifts) { e.v.shifts[k] = ns; e.t = Date.now(); }
     if (hu === user.uid) histC = null;   // my own history changed: reload on next view
+    bumpAct();
   }
   const needChip = s => !need(s) ? h("span", { class: "chip gray" }, "ללא דרישה")
     : miss(s) ? h("span", { class: "chip " + (urgent(s) ? "red" : "amber") }, "חסר " + miss(s)) : h("span", { class: "chip" }, "הדרישה מולאה");
