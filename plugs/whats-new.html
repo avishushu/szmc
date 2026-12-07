@@ -38,7 +38,7 @@ const paint = () => {
   const u = S[i]; markSeen([u.id]);
   document.getElementById('prog').innerHTML = S.map((_, j) => `<i class="${j < i ? 'dn' : j == i ? 'on' : ''}"></i>`).join('');
   document.getElementById('cnt').textContent = `מה חדש · ${i + 1}/${S.length}`;
-  document.getElementById('st').innerHTML = `<div class="ic"><svg viewBox="0 0 24 24"><path d="${IC[u.icon] || IC.star}"/></svg></div>${u.date ? `<span class="tag">${esc(u.date)}</span>` : ''}<h1>${esc(u.title)}</h1><p>${esc(u.text)}</p>${u.points?.length ? `<div class="pts">${u.points.map(p => `<div><i></i><span>${esc(p)}</span></div>`).join('')}</div>` : ''}`;
+  document.getElementById('st').innerHTML = `<div class="ic"><svg viewBox="0 0 24 24"><path d="${IC[u.icon] || IC.star}"/></svg></div>${(u.date || u.on) ? `<span class="tag">${esc(u.date || new Date(u.on + 'T12:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'long' }))}</span>` : ''}<h1>${esc(u.title)}</h1><p>${esc(u.text)}</p>${u.points?.length ? `<div class="pts">${u.points.map(p => `<div><i></i><span>${esc(p)}</span></div>`).join('')}</div>` : ''}`;
   document.getElementById('nx').textContent = i == S.length - 1 ? 'סיום' : 'הבא';
 };
 const go = n => { if (n < 0) return; if (n >= S.length) return done(); i = n; if (S[n].demo) return demo(n); paint(); };
