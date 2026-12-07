@@ -183,7 +183,7 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 
 /* guide shell: fixed 390x844 canvas scaled to fit; mobile = full screen, >=720px = framed phone + side panel */
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"prog" "stage" "side"}
+#app{height:100vh;height:100dvh;height:var(--appH,100dvh);display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"prog" "stage" "side"}
 #head{grid-area:prog;padding:calc(6px + env(safe-area-inset-top)) 12px 0;width:100%;max-width:1000px;margin:0 auto}
 #ttl{display:flex;align-items:baseline;gap:8px;min-height:24px;padding:0 2px;font-weight:800;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ttl small{color:var(--br);font-weight:800;font-size:.8rem}
 #prog{display:flex;gap:4px}
@@ -277,7 +277,7 @@ svg.ok{width:84px;height:84px;flex:none}.oc{stroke-dasharray:214;stroke-dashoffs
 .cap{min-height:100px;padding:14px;font-size:1rem}.cap b{display:block;margin:0 0 4px}}
 @media(min-width:720px) and (max-height:640px){.sl{display:none}.cap{min-height:70px;padding:8px 12px;font-size:.9rem}}
 .gp .gb{min-height:40px;padding:6px 14px;flex:none}.reg{display:flex;align-items:center;gap:10px;background:var(--mnb);color:var(--mn);border-radius:14px;padding:10px 12px;font-weight:700}.reg .ico{width:22px;height:22px}.reg .rt{flex:1;min-width:0}.reg .b2{min-height:40px;padding:6px 16px;border-color:currentColor;color:inherit;flex:none}.reg{flex-wrap:wrap}.reg .ra{display:flex;gap:8px;flex:0 0 100%}.reg .ra .b2{flex:1;min-width:0;padding:6px 8px}.reg .b2.fill{background:var(--mn);color:var(--on)}
-html.embed #head{display:none}</style></head><body>
+html.embed #head{display:none}.cap{font-size:clamp(.8rem,3.7vw,.95rem)}#side{overflow-y:auto}@media(max-width:719px){#side{max-height:46%}}.cap{flex:none;height:auto;min-height:calc(4.2em + 18px)}#side{overflow:visible;max-height:none}@media(max-width:719px){#side{max-height:none}}</style></head><body>
 <div id="app">
 <div id="head"><div id="hrow"><div id="ttl"></div><button id="rh" aria-label="רשימת שלבים"></button></div><nav id="prog" aria-label="התקדמות"></nav></div>
 <main id="stage"><div id="rail"><div id="rp" role="dialog" aria-label="שלבי המדריך"><div class="rt"><span>שלבי המדריך</span><button id="rx" aria-label="סגירה"></button></div><div id="rl"></div></div></div><div class="bezel" id="bz"><div class="phone" id="ph"><div class="sbr"><span>09:41</span><span>▮▮▮</span></div><div id="ps"></div><nav class="tabs" id="tabs"></nav><div id="ov"></div><div id="cur"></div><div id="slide"></div></div></div><div id="pz"></div></main>
@@ -472,11 +472,16 @@ say('עכשיו היא מופיעה בלשונית “שלי”, לצד שאר �
 say('אפשר לקחת גם מתוך פירוט היום: ליד שם המוסר מופיע כפתור “קח”.');await sleep(3400)}
 
 const STEPS=[['ברוכים הבאים',sIntro,'intro',13],['איך מנווטים',sNav,'nav',15],['מסך הבית והלוח',v1,'home',20],['הכרטיס ביומן והצבעים',v2,'card',24],['פתיחת יום ומשמרת',v3,'day',20],['שיבוץ למשמרת',v4,'signup',36],['זיהוי חוסרים',v5,'gaps',26],['הסרה ממשמרת',v6,'remove',24],['מסירת משמרת להחלפה',v7,'swap',32],['לקיחת משמרת שנמסרה',v8,'take',26],['סיום',sEnd,'end',6]];
+/* the closing step ('end') always stays last, even if update steps are appended after it in STEPS */
+{const e=STEPS.findIndex(s=>s[2]==='end');if(e>=0&&e<STEPS.length-1)STEPS.push(...STEPS.splice(e,1))}
+const setH=()=>document.documentElement.style.setProperty('--appH',innerHeight+'px');setH();addEventListener('resize',setH);addEventListener('orientationchange',()=>setTimeout(setH,200));
 const EMBED=new URLSearchParams(location.search).get('embed')==='1'&&parent!==window;if(EMBED)document.documentElement.classList.add('embed');
 const ONLY=new URLSearchParams(location.search).get('only');if(ONLY){const ks=STEPS.filter(s=>ONLY.split(',').includes(s[2]));if(ks.length)STEPS.splice(0,STEPS.length,...ks)}
+if('ResizeObserver' in window)new ResizeObserver(()=>{try{fit()}catch(e){}}).observe($('#stage'));   // the caption may grow with long text: re-fit the phone to the space left
+if(EMBED){parent.postMessage({vsw:'dur',ms:STEPS.reduce((a,s)=>a+(s[3]||20),0)*1000},location.origin);new MutationObserver(()=>parent.postMessage({vsw:'pause',v:$('#app').classList.contains('paused')},location.origin)).observe($('#app'),{attributes:true,attributeFilter:['class']})}
 const clean=full=>{slideOff();camOff();untip();unhl();$$('.toast').forEach(x=>x.remove());cu.classList.remove('tp');if(full){ov.innerHTML='';cu.style.transform=`translate(195px,${HC-44}px)`}};
 let mark=()=>{$$('#sl button').forEach((b,i)=>{b.classList.toggle('on',i==cur);b.classList.toggle('dn',i<cur)});$('.cap b').textContent=`שלב ${cur+1}: ${STEPS[cur][0]}`};
-async function go(n,chain){done=false;run++;const my=run;cur=n;reset();clean(!chain);mark();try{await STEPS[n][1]();if(my!==run)return;await sleep(1600);if(n<STEPS.length-1)go(n+1,true);else{done=true;$$('#prog button').forEach(b=>b.className='dn');if(ONLY)setTimeout(finish,1200)}}catch(e){if(my===run&&e)console.error(e)}}
+async function go(n,chain){if(EMBED&&STEPS[n])parent.postMessage({vsw:'dur',ms:(STEPS[n][3]||20)*1000},location.origin);done=false;run++;const my=run;cur=n;reset();clean(!chain);mark();try{await STEPS[n][1]();if(my!==run)return;await sleep(1600);if(n<STEPS.length-1)go(n+1,true);else{done=true;$$('#prog button').forEach(b=>b.className='dn');if(ONLY)setTimeout(finish,1200)}}catch(e){if(my===run&&e)console.error(e)}}
 let done=false,zf=1;
 const PG=$('#prog'),EST=STEPS.map(s=>s[3]||20);
 PG.innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" aria-label="שלב ${i+1}: ${s[0]}"><i><u></u></i></button>`).join('');

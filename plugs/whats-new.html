@@ -4,11 +4,12 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%}
 body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#fff;background:linear-gradient(160deg,#18669B,#054775);overflow:hidden;touch-action:pan-y;user-select:none}
 #bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}.bl{position:absolute;border-radius:50%;background:#fff;opacity:.14}.b1{width:240px;height:240px;top:-70px;inset-inline-end:-80px}.b2{width:170px;height:170px;bottom:90px;inset-inline-start:-60px;background:#ff8f7a}
-#app{position:relative;height:100%;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
-#prog{display:flex;gap:4px}#prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}#prog i.on,#prog i.dn{background:#fff}#prog i.dn{opacity:.85}
+#app{position:relative;height:100%;height:var(--appH,100%);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+#prog{display:flex;gap:4px}#prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}#prog i b{position:absolute;inset:0;background:#fff;transform-origin:right;transform:scaleX(0)}#prog i.dn b{transform:scaleX(1)}#prog i.on b{animation:fill var(--d,6s) linear forwards}@keyframes fill{to{transform:scaleX(1)}}body.paused #prog i.on b{animation-play-state:paused}
 #top{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:.85rem;font-weight:700;opacity:.9}
 #x{background:none;border:0;color:#fff;font:inherit;font-weight:700;opacity:.85;padding:8px;cursor:pointer;text-decoration:underline}
-#st{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;animation:in .45s}
+#st{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;animation:in .45s}
+#st>:first-child{margin-top:auto}#st>:last-child{margin-bottom:auto}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
 .ic{width:84px;height:84px;border-radius:26px;background:#fff;color:#0f4c81;display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.25)}.ic svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tag{font-size:.78rem;font-weight:800;background:rgba(255,255,255,.2);padding:3px 12px;border-radius:99px}
@@ -33,7 +34,8 @@ const done = () => {
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const paint = () => {
   const u = S[i]; markSeen([u.id]);
-  document.getElementById('prog').innerHTML = S.map((_, j) => `<i class="${j < i ? 'dn' : j == i ? 'on' : ''}"></i>`).join('');
+  const dur = u.demo ? 20000 : Math.min(15000, 5000 + (String(u.title || '').length + String(u.text || '').length) * 45 + (u.points?.length || 0) * 1500);
+  document.getElementById('prog').innerHTML = S.map((_, j) => `<i class="${j < i ? 'dn' : j == i ? 'on' : ''}"${j == i ? ` style="--d:${dur}ms"` : ''}><b></b></i>`).join('');
   document.getElementById('cnt').textContent = `מה חדש · ${i + 1}/${S.length}`;
   const fr = document.getElementById('fr'), isDemo = !!u.demo;
   document.getElementById('st').hidden = isDemo; document.getElementById('nx').hidden = isDemo; fr.hidden = !isDemo;
@@ -47,11 +49,16 @@ if (!S.length || i >= S.length) done(); else {
   go(i);
   document.getElementById('nx').onclick = () => go(i + 1);
   document.getElementById('x').onclick = done;
-  addEventListener('message', e => { if (e.origin === location.origin && e.data && (e.data.vsw === 'next' || e.data.vsw === 'prev')) go(i + (e.data.vsw === 'next' ? 1 : -1)); });
+  document.getElementById('prog').addEventListener('animationend', e => { if (e.target.parentElement?.classList.contains('on') && !S[i].demo) go(i + 1); });   // text slides advance by themselves when their bar fills
+  document.addEventListener('visibilitychange', () => document.body.classList.toggle('paused', document.hidden));
+  addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.vsw === 'next' || e.data.vsw === 'prev') go(i + (e.data.vsw === 'next' ? 1 : -1)); else if (e.data.vsw === 'pause') document.body.classList.toggle('paused', !!e.data.v); else if (e.data.vsw === 'dur') { const b = document.querySelector('#prog i.on'); if (b) b.style.setProperty('--d', Math.max(4000, +e.data.ms || 20000) + 'ms'); } });
   addEventListener('keydown', e => { if (e.key == 'ArrowLeft') go(i + 1); else if (e.key == 'ArrowRight') go(i - 1); else if (e.key == 'Escape') done(); });
-  let g = null;
-  addEventListener('pointerdown', e => { if (e.target.closest('button')) return; g = { x: e.clientX, y: e.clientY }; });
-  addEventListener('pointerup', e => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null;
+  let g = null, hold = null, held = false;
+  const setH = () => document.documentElement.style.setProperty('--appH', innerHeight + 'px'); setH(); addEventListener('resize', setH);
+  addEventListener('pointerdown', e => { if (e.target.closest('button')) return; g = { x: e.clientX, y: e.clientY }; held = false; hold = setTimeout(() => { held = true; document.body.classList.add('paused'); }, 250); });   // press and hold = pause, like a real story
+  const rel = () => { clearTimeout(hold); if (held) { held = false; document.body.classList.remove('paused'); g = null; return true; } return false; };
+  addEventListener('pointercancel', rel);
+  addEventListener('pointerup', e => { if (rel() || !g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(i + (dx < 0 ? 1 : -1));
     else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) { const f = e.clientX / innerWidth; if (f < .3) go(i + 1); else if (f > .7) go(i - 1); } });
 }
