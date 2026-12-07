@@ -151,7 +151,7 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 @keyframes styp{50%{transform:scale(1.05)}}@keyframes styr{to{--sa:560deg}}@media(prefers-reduced-motion:no-preference){.greet .sty{animation:styp 2.4s ease-in-out infinite,styr 4s linear infinite}}
 .mbtn{position:relative}.mbtn.hasdot::after{content:"";position:absolute;top:4px;inset-inline-end:4px;width:11px;height:11px;border-radius:50%;background:var(--rd);border:2px solid var(--bg)}
 .ditem i.dwrap{position:relative;display:grid;flex:none;font-style:normal}.ditem em.rdot{position:absolute;top:-3px;inset-inline-end:-4px;width:10px;height:10px;border-radius:50%;background:var(--rd);border:2px solid var(--bg)}
-.ditem .dsub{display:block;font-size:.72rem;font-weight:600;color:var(--mut);margin-top:1px}.ditem .dsub.ok{color:var(--mn)}
+.ditem i.dwrap>.ico{width:22px;height:22px;color:var(--br);flex:none;opacity:1}.ditem span.dtt{line-height:1.2}.ditem .dsub{display:block;font-size:.72rem;font-weight:500;color:inherit;opacity:.85;line-height:1.1;margin-top:1px}
 .updchk{display:block;margin:6px auto 0}
 .audit h3{margin:16px 2px 0;font-size:.95rem}.audit .ar{padding:10px 12px;border-radius:12px;background:var(--tint);margin-top:8px}.audit .ar b{display:block}.audit .ar small{color:var(--mut)}.audit .ar.dead{background:var(--rdb)}
 .hero{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#18669B,#054775);box-shadow:var(--sh)}
@@ -1110,7 +1110,7 @@ if (!FIREBASE_CONFIG.projectId) {
       h("nav", { class: "dnav", "aria-label": "תפריט" },
         h("button", { class: "ditem", onclick: () => { close(); tab = "me"; shell(); } }, ico("gear"), h("span", {}, "הגדרות"), ico("cl")),
         h("button", { class: "ditem", onclick: () => { close(); openContact(); } }, ico("mail"), h("span", {}, "צור קשר"), ico("cl")),
-        h("button", { class: "ditem", onclick: () => { close(); openGuide(); } }, h("i", { class: "dwrap" }, ico("help"), guideNew() ? h("em", { class: "rdot" }) : null), h("span", {}, "מדריך שימוש", guideNew() ? null : h("small", { class: "dsub ok" }, "כבר צפית · לצפייה חוזרת")), ico("cl")),
+        h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwrap" }, ico("help"), guideNew() ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מדריך שימוש", guideNew() ? null : h("small", { class: "dsub" }, "כבר צפית · לצפייה חוזרת")), ico("cl")),
         h("button", { class: "ditem", onclick: () => {   // already running as an installed app: nothing to do; otherwise go to the setup wizard
           const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
           if (installed) { close(); toast("האפליקציה כבר מותקנת במכשיר"); } else location.href = "plugs/setup-wizard.html";
@@ -1121,7 +1121,7 @@ if (!FIREBASE_CONFIG.projectId) {
     stP.then(m => {   // "what's new" row: red dot while something is unseen; otherwise "already viewed" + replay of everything still live
       const nav = body.querySelector(".dnav"), role = roleKey(); if (!m || !nav || !m.forRole(role).length) return;
       const n = m.unseen(role).length;
-      nav.insertBefore(h("button", { class: "ditem", onclick: () => { close(); openUpdates(!n); } }, h("i", { class: "dwrap" }, ico("play"), n ? h("em", { class: "rdot" }) : null), h("span", {}, "מה חדש", h("small", { class: "dsub" + (n ? "" : " ok") }, n ? n + (n === 1 ? " עדכון חדש" : " עדכונים חדשים") : "כבר צפית · לצפייה חוזרת")), ico("cl")), nav.children[3]);
+      nav.insertBefore(h("button", { class: "ditem", onclick: () => openUpdates(!n) }, h("i", { class: "dwrap" }, ico("play"), n ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מה חדש", h("small", { class: "dsub" }, n ? n + (n === 1 ? " עדכון חדש" : " עדכונים חדשים") : "כבר צפית · לצפייה חוזרת")), ico("cl")), nav.children[3]);
     });
   }
   function shell() {
