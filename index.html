@@ -291,6 +291,35 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .seg.s3{grid-template-columns:repeat(3,1fr)}.step button:disabled{opacity:.35}.chip .ico{width:14px;height:14px}
 .ppl{margin-top:12px;border-top:1px solid var(--ln)}.ppl summary{padding:12px 0;font-weight:700;cursor:pointer}
 </style>
+<style id="chat-ui">
+/* chat UI v1 */
+.sheet.csh{display:flex;flex-direction:column;height:min(88vh,700px);max-height:90vh;overflow:hidden;padding-bottom:0}
+.chead{display:flex;align-items:center;gap:12px;padding:0 0 10px;border-bottom:1px solid var(--ln);flex:none}
+.cav{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:var(--on);background:linear-gradient(135deg,var(--br),var(--br2));box-shadow:0 3px 10px color-mix(in srgb,var(--br) 35%,transparent)}.cav .ico{width:22px;height:22px}
+.ctt{flex:1;min-width:0}.ctt b{display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctt small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.78rem;margin-top:2px}.ctt small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mn);flex:none}.ctt small.wait::before{background:var(--am)}.ctt small.off::before{background:var(--mut)}
+.chead .cts{margin-inline-start:auto}
+.cbox{flex:1;min-height:0;display:flex;flex-direction:column}.cbox>.chat,.cbox>.cempty,.cbox>.ld{flex:1}
+.sheet.csh .chat{max-height:none;margin:0;padding:12px 2px 8px;gap:3px;min-height:0;overscroll-behavior:contain}
+.csh .bub{max-width:80%;padding:8px 12px 5px;border-radius:18px;background:var(--sf);border:1px solid var(--ln);box-shadow:var(--sh);line-height:1.45;align-self:flex-end;border-end-end-radius:6px}
+.csh .bub.f{margin-top:8px}
+.csh .bub.me{align-self:flex-start;background:linear-gradient(135deg,var(--br),var(--br2));color:var(--on);border-color:transparent;border-end-end-radius:18px;border-end-start-radius:6px}
+.csh .bub small{text-align:end;opacity:.65;margin-top:1px}
+.bwho{display:block;font-size:.72rem;font-weight:800;color:var(--br);margin-bottom:1px}
+.cday{align-self:center;font-size:.72rem;font-weight:700;color:var(--mut);background:var(--tint);padding:2px 12px;border-radius:99px;margin:10px 0 4px}.cday.cls{margin-top:14px}
+.cempty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:16px 8px}.cempty b{font-size:1.05rem}.cempty p{margin:0;color:var(--mut);font-size:.9rem;max-width:280px}
+.cei{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:var(--tint);color:var(--br);font-style:normal;margin-bottom:4px}.cei .ico{width:30px;height:30px}
+.cchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.cchip{border:1.5px solid var(--ln);background:var(--sf);color:var(--br);font:inherit;font-weight:700;font-size:.85rem;padding:7px 14px;border-radius:99px}.cchip:active{background:var(--tint)}
+.csh .cnote{flex:none;margin:4px 0 0;text-align:center}.csh>.msg{flex:none;margin:6px 0 0}
+.cmp{flex:none;position:relative;display:flex;align-items:flex-end;gap:8px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);margin-top:8px;background:var(--bg)}
+.cmp textarea{flex:1;margin:0;min-height:44px;max-height:120px;height:44px;border-radius:22px;padding:10px 16px;line-height:1.4;resize:none}
+.ccnt{position:absolute;inset-inline-end:62px;top:-18px;font-size:.72rem;color:var(--mut)}.ccnt:empty{display:none}
+.csend{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--br),var(--br2));color:var(--on);box-shadow:0 3px 10px color-mix(in srgb,var(--br) 35%,transparent)}
+.csend .ico{width:20px;height:20px;transform:scaleX(-1)}.csend:disabled{opacity:.55}.csend[aria-busy=true] .ico{display:none}.csend .bsy{width:24px;height:24px}
+.cacts{flex:none;margin:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.csh .cmp+.cacts{margin-top:-4px}
+.csh .cmp:has(+.cacts){padding-bottom:4px}
+.supc{display:flex;flex-direction:column;gap:4px}.supc .supt{margin:0;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.supc .tag{align-self:flex-start;background:var(--rdb);padding:1px 10px;border-radius:99px}
+</style>
 </head>
 <body>
 <!-- ספלאש "Im Here" — קומפוננטה עצמאית.
@@ -638,6 +667,7 @@ const IC = {
   bell: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0",
   out: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
   install: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
+  send: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
   mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"
 };
 const ico = n => {
@@ -964,7 +994,19 @@ if (!FIREBASE_CONFIG.projectId) {
   const graduated = () => { const me = (user && progAll()[user.uid]) || {}; return !!me.f && Date.now() - me.f >= 14 * 864e5 && (me.a || 0) >= 5; };
   const guidePill = () => guideNew() && !graduated();
   let updN = 0;
-  const refreshDots = () => document.querySelector(".mbtn:not(.bell)")?.classList.toggle("hasdot", guideNew() || updN > 0);   // red dot on the hamburger while the guide or an update wasn't fully viewed
+  /* ---------- alerts: ONE general field on the member card: members/{uid}.al = { key: ms-timestamp }, written by staff when something is waiting for that member.
+     The card is already read at every app start, so a dot costs 0 extra reads and needs no listener. "Seen" is kept per device in localStorage.
+     New alert type = one line in ALERTS below + its key in szAlOk (Rules). dots: where the red dot shows ("menu" = hamburger button, "sup" row etc. are read by the UI). ---------- */
+  const ALERTS = { sup: { dots: ["menu", "contact"] } };   // sup = a staff reply is waiting in the support chat
+  const alMem = {}, alKey = k => "al:" + (user?.uid || "") + ":" + k;
+  const alTs = k => { const v = member?.al?.[k]; return typeof v === "number" ? v : 0; };
+  const alGet = k => { try { return +localStorage.getItem(alKey(k)) || 0; } catch { return alMem[k] || 0; } };
+  const alOn = k => alTs(k) > alGet(k);
+  const alAny = w => Object.keys(ALERTS).some(k => ALERTS[k].dots.includes(w) && alOn(k));
+  const alSeen = (k, ts = 0) => { const t = Math.max(alTs(k), ts);   // ts = newest message actually shown, so a stale card can never bring the dot back
+    try { localStorage.setItem(alKey(k), String(t)); } catch { alMem[k] = t; } refreshDots(); };
+  const alPut = (g, uid, k, ts = Date.now()) => setDoc(doc(db, NS, g, "members", uid), { al: { [k]: ts } }, { merge: true });   // staff side: 1 write, only when an alert is created
+  const refreshDots = () => document.querySelector(".mbtn:not(.bell)")?.classList.toggle("hasdot", guideNew() || updN > 0 || alAny("menu"));   // red dot on the hamburger while the guide or an update wasn't fully viewed
   const loadUpd = () => stP.then(m => { updN = m ? m.unseen(roleKey()).length : 0; refreshDots(); });
   /* admin check (home screen): which update stories are still live and which expired (older than TTL), so expired ones can be folded into the guide */
   const openUpdAudit = () => stP.then(m => {
@@ -1026,15 +1068,36 @@ if (!FIREBASE_CONFIG.projectId) {
   /* ---------- contact: chat with technical support. One thread doc per member: szmc/{gid}/support/{uid} = {n, st: "open"|"closed", ts, msgs: [{f: "u"|"a", t, ts}]}.
      Read once when the window opens (1 read); each message = 1 write. A message to a closed thread starts a new conversation. ---------- */
   const fmtT = ts => new Date(ts).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
-  const chatBox = (msgs, mine) => { const c = h("div", { class: "chat" }, ...(msgs || []).map(m => h("div", { class: "bub" + (m.f === mine ? " me" : "") }, m.t, h("small", {}, fmtT(m.ts))))); setTimeout(() => { c.scrollTop = c.scrollHeight; }); return c; };
+  const fmtH = ts => new Date(ts).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+  const dayLbl = ts => { const d = new Date(ts), n = new Date(), k = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), df = Math.round((k(n) - k(d)) / 864e5);
+    return df === 0 ? "היום" : df === 1 ? "אתמול" : d.toLocaleDateString("he-IL", { day: "numeric", month: "long", ...(d.getFullYear() !== n.getFullYear() ? { year: "numeric" } : {}) }); };
+  const chatBox = (msgs, mine, o = {}) => {
+    const c = h("div", { class: "chat", role: "log", "aria-live": "polite" }); let pf = null, pd = "";
+    (msgs || []).forEach(m => {
+      const dk = new Date(m.ts).toDateString();
+      if (dk !== pd) { c.append(h("div", { class: "cday" }, dayLbl(m.ts))); pd = dk; pf = null; }
+      const first = m.f !== pf; pf = m.f;
+      c.append(h("div", { class: "bub" + (m.f === mine ? " me" : "") + (first ? " f" : "") },
+        first && o.peer && m.f !== mine ? h("b", { class: "bwho" }, o.peer) : null, m.t, h("small", {}, fmtH(m.ts))));
+    });
+    if (o.closed) c.append(h("div", { class: "cday cls" }, "השיחה נסגרה"));
+    setTimeout(() => { c.scrollTop = c.scrollHeight; }); return c;
+  };
+  const chatEmpty = (t, sub, chips) => h("div", { class: "cempty" }, h("i", { class: "cei" }, ico("help")), h("b", {}, t), h("p", {}, sub), chips ? h("div", { class: "cchips" }, ...chips) : null);
+  const growTA = ta => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 120) + "px"; };
   function openContact() {
     const close = () => back.remove(), MAX = 500, ref = doc(db, NS, GROUP, "support", user.uid);
     let th = null, loaded = false;
-    const tI = h("textarea", { rows: "3", maxlength: String(MAX), placeholder: "ההודעה שלך לתמיכה הטכנית" }), msg = h("p", { class: "msg", role: "alert" }, ""), box = h("div", {}, loading()), note = h("p", { class: "mut sm" }, "");
-    const draw = () => { box.replaceChildren(th?.msgs?.length ? chatBox(th.msgs, "u") : h("p", { class: "mut sm" }, "אפשר לכתוב כאן לתמיכה הטכנית. התשובה תופיע כאן.")); note.textContent = th?.st === "closed" ? "השיחה נסגרה. שליחת הודעה תפתח שיחה חדשה." : ""; };
-    const reload = () => getDoc(ref).then(s => { th = s.exists() ? s.data() : null; loaded = true; draw(); }).catch(() => { box.replaceChildren(h("p", { class: "msg" }, "לא ניתן לטעון את השיחה")); });
+    const tI = h("textarea", { rows: "1", maxlength: String(MAX), placeholder: "כתבו הודעה…", "aria-label": "הודעה לתמיכה הטכנית" }), msg = h("p", { class: "msg", role: "alert" }, ""), box = h("div", { class: "cbox" }, loading()), note = h("p", { class: "mut sm cnote" }, ""), sub = h("small", {}, "תמיכה טכנית והצעות ייעול"), cnt = h("span", { class: "ccnt" }, "");
+    tI.addEventListener("input", () => { growTA(tI); const r = MAX - tI.value.length; cnt.textContent = r <= 100 ? String(r) : ""; });
+    tI.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send.click(); } });
+    const draw = () => { const ms = th?.msgs, cl = th?.st === "closed", last = ms?.length ? ms[ms.length - 1] : null;
+      box.replaceChildren(ms?.length ? chatBox(ms, "u", { peer: "תמיכה", closed: cl }) : chatEmpty("איך אפשר לעזור?", "כתבו לנו על תקלה, שאלה או הצעה לשיפור. התשובה תופיע כאן.", ["תקלה", "שאלה", "הצעה לשיפור"].map(t => h("button", { class: "cchip", type: "button", onclick: () => { tI.value = t + ": "; tI.focus(); growTA(tI); } }, t))));
+      note.textContent = cl ? "השיחה נסגרה. שליחת הודעה תפתח שיחה חדשה." : "";
+      sub.textContent = cl ? "השיחה נסגרה" : last?.f === "u" ? "ממתינים לתשובה" : "תמיכה טכנית והצעות ייעול"; sub.className = cl ? "off" : last?.f === "u" ? "wait" : ""; };
+    const reload = () => getDoc(ref).then(s => { th = s.exists() ? s.data() : null; loaded = true; draw(); alSeen("sup", ((th?.msgs || []).filter(m => m.f === "a").pop() || {}).ts || 0); })   // the thread loaded and is on screen = the reply was seen: clears the dot (no extra read).catch(() => { box.replaceChildren(h("p", { class: "msg" }, "לא ניתן לטעון את השיחה")); });
     reload();
-    const send = h("button", { class: "btn", onclick: async () => {
+    const send = h("button", { class: "csend", "aria-label": "שליחה", onclick: async () => {
       const t = tI.value.trim(); msg.textContent = "";
       if (!loaded) { msg.textContent = "השיחה עדיין נטענת"; return; }
       if (t.length < 2) { msg.textContent = "יש להזין הודעה"; return; }
@@ -1048,15 +1111,15 @@ if (!FIREBASE_CONFIG.projectId) {
         const ok = await Promise.race([w.then(() => 1), new Promise(r => setTimeout(r, 8000))]);   // offline: the write stays queued and goes out when the connection returns
         try { localStorage.setItem("supT", String(Date.now())); } catch {}
         th = fresh ? { n, st: "open", ts: m.ts, msgs: [m] } : { ...th, st: "open", ts: m.ts, msgs: [...th.msgs, m] };
-        tI.value = ""; draw(); if (!ok) { toast("אין חיבור. ההודעה תישלח כשהחיבור יחזור", 4000); w.catch(() => {}); }
+        tI.value = ""; growTA(tI); cnt.textContent = ""; draw(); if (!ok) { toast("אין חיבור. ההודעה תישלח כשהחיבור יחזור", 4000); w.catch(() => {}); }
       } catch (e) {
         if (e?.code === "permission-denied") { msg.textContent = "השיחה התעדכנה. אפשר לשלוח שוב."; reload(); } else msg.textContent = "השליחה נכשלה. אפשר לנסות שוב.";
       }
       busy(send, false);
-    } }, "שליחה");
-    const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "צור קשר"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
-      h("p", { class: "mut sm" }, "שיחה עם התמיכה הטכנית"), box, note, h("label", {}, "הודעה", tI), msg, send);
+    } }, ico("send"));
+    const body = h("div", { class: "sheet csh", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
+      h("div", { class: "chead" }, h("span", { class: "cav" }, ico("help")), h("div", { class: "ctt" }, h("b", {}, "תמיכה טכנית"), sub), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      box, note, msg, h("div", { class: "cmp" }, tI, cnt, send));
     const back = h("div", { class: "back", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
   }
   /* ---------- hamburger menu: side drawer. Top = who I am; below = the items (for now only settings: add more .ditem buttons to the nav) ---------- */
@@ -1109,19 +1172,19 @@ if (!FIREBASE_CONFIG.projectId) {
         h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       h("nav", { class: "dnav", "aria-label": "תפריט" },
         h("button", { class: "ditem", onclick: () => { close(); tab = "me"; shell(); } }, ico("gear"), h("span", {}, "הגדרות"), ico("cl")),
-        h("button", { class: "ditem", onclick: () => { close(); openContact(); } }, ico("mail"), h("span", {}, "צור קשר"), ico("cl")),
-        h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwrap" }, ico("help"), guideNew() ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מדריך שימוש", guideNew() ? null : h("small", { class: "dsub" }, "כבר צפית · לצפייה חוזרת")), ico("cl")),
+        h("button", { class: "ditem", onclick: () => { close(); openContact(); } }, h("i", { class: "dwrap" }, ico("mail"), alOn("sup") ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "צור קשר", h("small", { class: "dsub" }, "תמיכה טכנית והצעות ייעול")), ico("cl")),
+        h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwrap" }, ico("help"), guideNew() ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מדריך שימוש", guideNew() ? null : h("small", { class: "dsub" }, "נצפה • לחץ לצפיה חוזרת")), ico("cl")),
         h("button", { class: "ditem", onclick: () => {   // already running as an installed app: nothing to do; otherwise go to the setup wizard
           const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
           if (installed) { close(); toast("האפליקציה כבר מותקנת במכשיר"); } else location.href = "plugs/setup-wizard.html";
-        } }, ico("install"), h("span", {}, "התקנה כאפליקציה"), ico("cl")),
-        h("a", { class: "ditem", href: "/plugs/legal.html", target: "_blank", rel: "noopener" }, ico("shield"), h("span", {}, "מדיניות פרטיות"), ico("cl"))),
+        } }, ico("install"), h("span", { class: "dtt" }, "התקנה", h("small", { class: "dsub" }, (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) ? "האפליקציה מותקנת" : "התקנה כאפליקציה")), ico("cl")),
+        h("a", { class: "ditem", href: "/plugs/legal.html", target: "_blank", rel: "noopener" }, ico("shield"), h("span", { class: "dtt" }, "מדיניות פרטיות", h("small", { class: "dsub" }, "תנאי שימוש")), ico("cl"))),
       h("div", { class: "dfoot" }, h("button", { class: "ditem out", onclick: () => { close(); confirmLogout(); } }, ico("out"), h("span", {}, "התנתקות"))));
     const back = h("div", { class: "back menu", onclick: e => e.target === back && close() }, body); document.body.append(back);
     stP.then(m => {   // "what's new" row: red dot while something is unseen; otherwise "already viewed" + replay of everything still live
       const nav = body.querySelector(".dnav"), role = roleKey(); if (!m || !nav || !m.forRole(role).length) return;
       const n = m.unseen(role).length;
-      nav.insertBefore(h("button", { class: "ditem", onclick: () => openUpdates(!n) }, h("i", { class: "dwrap" }, ico("play"), n ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מה חדש", h("small", { class: "dsub" }, n ? n + (n === 1 ? " עדכון חדש" : " עדכונים חדשים") : "כבר צפית · לצפייה חוזרת")), ico("cl")), nav.children[3]);
+      nav.insertBefore(h("button", { class: "ditem", onclick: () => openUpdates(!n) }, h("i", { class: "dwrap" }, ico("play"), n ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מה חדש", h("small", { class: "dsub" }, n ? n + (n === 1 ? " עדכון חדש" : " עדכונים חדשים") : "נצפה • לחץ לצפיה חוזרת")), ico("cl")), nav.children[3]);
     });
   }
   function shell() {
@@ -1820,7 +1883,9 @@ if (!FIREBASE_CONFIG.projectId) {
       h("p", { class: "supt" }, (l.f === "a" ? "תשובה: " : "") + l.t.slice(0, 120)), l.f === "u" ? h("span", { class: "tag" }, "ממתין לתשובה") : null); }) : [empty("check", "אין שיחות פתוחות", "שיחות חדשות יופיעו כאן אחרי טעינה.")]));
     function openThread(x) {
       const close = () => back.remove(), e = dir[x.uid] || {}, nm = e.n || x.n || "משתמש", ref = doc(db, NS, x.g, "support", x.uid);
-      const tI = h("textarea", { rows: "3", maxlength: "500", placeholder: "תשובה" }), msg = h("p", { class: "msg", role: "alert" }, ""), box = h("div", {});
+      const tI = h("textarea", { rows: "1", maxlength: "500", placeholder: "כתבו תשובה…", "aria-label": "תשובה" }), msg = h("p", { class: "msg", role: "alert" }, ""), box = h("div", { class: "cbox" });
+      tI.addEventListener("input", () => growTA(tI));
+      tI.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendB.click(); } });
       const draw = () => box.replaceChildren(chatBox(x.msgs, "a"));
       const act = async (reply, closeIt, btn) => {
         const t = tI.value.trim(); msg.textContent = "";
@@ -1830,17 +1895,18 @@ if (!FIREBASE_CONFIG.projectId) {
           const ts = Date.now(), m = { f: "a", t, ts }, patch = { ts: reply ? ts : x.ts, st: closeIt ? "closed" : "open" };
           if (reply) patch.msgs = arrayUnion(m);
           await setDoc(ref, patch, { merge: true });
+          if (reply) alPut(x.g, x.uid, "sup", ts).catch(() => {});   // raises the red dot on the member's card (1 extra write per reply; a failure never blocks the reply)
           if (reply) { x.msgs = [...x.msgs, m]; x.ts = ts; }
           if (closeIt) { sup = sup.filter(y => y !== x); close(); supRender(); toast("השיחה נסגרה"); }
-          else { tI.value = ""; draw(); supRender(); toast("התשובה נשלחה"); }
+          else { tI.value = ""; growTA(tI); draw(); supRender(); toast("התשובה נשלחה"); }
         } catch (er) { msg.textContent = er?.code === "permission-denied" ? "אין הרשאה. אפשר לרענן את הרשימה ולנסות שוב" : "הפעולה נכשלה"; }
         busy(btn, false);
       };
-      const sendB = h("button", { class: "b2 fill", onclick: () => act(true, false, sendB) }, "שלח"), sendCB = h("button", { class: "b2", onclick: () => act(true, true, sendCB) }, "שלח וסגור"), closeB = h("button", { class: "b2", onclick: () => act(false, true, closeB) }, "סגור שיחה");
+      const sendB = h("button", { class: "csend", "aria-label": "שלח", onclick: () => act(true, false, sendB) }, ico("send")), sendCB = h("button", { class: "b2", onclick: () => act(true, true, sendCB) }, "שלח וסגור"), closeB = h("button", { class: "b2", onclick: () => act(false, true, closeB) }, "סגור שיחה");
       draw();
-      const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-        h("div", { class: "row" }, h("h2", {}, nm), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
-        e.ph ? contactBtns(e.ph, nm) : null, box, h("label", {}, "תשובה", tI), msg, h("div", { class: "acts2" }, sendB, sendCB, closeB));
+      const body = h("div", { class: "sheet csh", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
+        h("div", { class: "chead" }, h("span", { class: "cav" }, ini(nm)), h("div", { class: "ctt" }, h("b", {}, nm), h("small", {}, "פנייה לתמיכה")), e.ph ? contactBtns(e.ph, nm) : null, h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+        box, msg, h("div", { class: "cmp" }, tI, sendB), h("div", { class: "acts2 cacts" }, sendCB, closeB));
       const back = h("div", { class: "back", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     }
     supBtn.onclick = async () => {
