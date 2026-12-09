@@ -1121,14 +1121,17 @@ if (!FIREBASE_CONFIG.projectId) {
   const growTA = ta => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 120) + "px"; };
   let supHook = null;   // set while the user's support chat is open: re-reads the thread (1 read, only when a reply actually arrives)
   const supClearNotifs = async () => { try { const r = await navigator.serviceWorker?.getRegistration("./"); ((await r?.getNotifications({ tag: "sup" })) || []).forEach(n => n.close()); } catch {} };   // opening the chat removes the support push from the screen
-  /* local notification (no server, works offline): shown whenever an automatic support line arrives, also while the chat is open (then silently), and removed by itself after 2 seconds so the user sees that the app sends notifications. Needs notification permission (asked once, on the first topic tap). */
+  let supCT = 0;
+  const supSchedClose = () => { if (document.visibilityState !== "visible") return; clearTimeout(supCT); supCT = setTimeout(supClearNotifs, 5000); };   // the support notification is removed 5 seconds after its message was on screen in the open chat
+  document.addEventListener("visibilitychange", () => { if (document.querySelector(".supu")) supSchedClose(); });
+  /* local notification (no server, works offline): shown whenever an automatic support line arrives, also while the chat is open (then silently), and removed 5 seconds after the message was seen in the chat (see supSchedClose). Needs notification permission (asked once, on the first topic tap). */
   const supLocalPush = async (text, open) => {
     try {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       const sw = navigator.serviceWorker; if (!sw) return;
       const r = (await sw.getRegistration("./")) || await Promise.race([sw.ready, new Promise(x => setTimeout(x, 1500))]); if (!r?.showNotification) return;
       await r.showNotification("יש לך הודעה חדשה מהתמיכה הטכנית", { body: text, icon: "./icons/notif-icon.png", badge: "./icons/notif-badge.png", tag: "sup", renotify: true, silent: !!open, dir: "rtl", lang: "he", data: { url: "./#support" } });
-      setTimeout(() => { r.getNotifications({ tag: "sup" }).then(a => a.forEach(n => n.close())).catch(() => {}); }, 2000);   // disappears by itself after 2 seconds
+      if (open) supSchedClose();   // seen in the open chat: it goes away 5 seconds later; otherwise it stays until the chat is opened (+5 s)
       if (!open && member) { member.al = { ...(member.al || {}), sup: Date.now() }; refreshDots(); }   // chat closed: the red dot stays until it is opened
     } catch {}
   };
@@ -1144,7 +1147,7 @@ if (!FIREBASE_CONFIG.projectId) {
       const cur = clr ? null : th, cl = cur?.st === "closed", fl = cur ? (FLOWS[cur.fl] ? cur.fl : null) : flow;
       const ms = cur ? flowMsgs(cur, fl) : fl ? flowMsgs(null, fl) : [], last = cur?.msgs?.length ? cur.msgs[cur.msgs.length - 1] : null, aw = !!ms.length && !!ms[ms.length - 1].aw;
       const hold = typing && ms.length && ms[ms.length - 1].auto;
-      if (hold) { clearTimeout(tt); const line = ms[ms.length - 1].t; tt = setTimeout(() => { typing = false; draw(); supLocalPush(line, !!document.querySelector(".supu")); }, Math.min(2200, 900 + line.length * 12)); } else typing = false;
+      if (hold) { clearTimeout(tt); const line = ms[ms.length - 1].t; tt = setTimeout(() => { typing = false; draw(); supLocalPush(line, !!document.querySelector(".supu") && document.visibilityState === "visible"); }, Math.min(2200, 900 + line.length * 12)); } else typing = false;
       const view = cur || fl ? chatBox(hold ? ms.slice(0, -1) : ms, "u", { peer: "תמיכה", closed: cl }) : null;
       if (view && hold) view.append(h("div", { class: "bub typ f", role: "status", "aria-label": "התמיכה מקלידה" }, h("i"), h("i"), h("i")));
       box.replaceChildren(view || chatEmpty("איך אפשר לעזור?", "בחרו נושא ונתחיל. התשובה תופיע כאן.", Object.keys(FLOWS).map(k => h("button", { class: "cchip", type: "button", onclick: () => { flow = k; typing = true; draw(); tI.focus(); try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch {} } }, FLOWS[k].chip))));
@@ -1152,7 +1155,7 @@ if (!FIREBASE_CONFIG.projectId) {
       tI.placeholder = aw ? "כתבו את התשובה…" : "כתבו הודעה…";
       const wait = !cl && last?.f === "u" && !aw;
       sub.textContent = cl ? "השיחה נסגרה" : wait ? "ממתינים לתשובה" : "תמיכה טכנית והצעות ייעול"; sub.className = cl ? "off" : wait ? "wait" : ""; };
-    const reload = () => getDoc(ref).then(s => { th = s.exists() ? s.data() : null; loaded = true; clr = false; typing = false; draw(); alSeen("sup", ((th?.msgs || []).filter(m => m.f === "a").pop() || {}).ts || 0); }).catch(() => { box.replaceChildren(h("p", { class: "msg" }, "לא ניתן לטעון את השיחה")); });   // the thread loaded and is on screen = the reply was seen: clears the dot (no extra read)
+    const reload = () => getDoc(ref).then(s => { th = s.exists() ? s.data() : null; loaded = true; clr = false; typing = false; draw(); supSchedClose(); alSeen("sup", ((th?.msgs || []).filter(m => m.f === "a").pop() || {}).ts || 0); }).catch(() => { box.replaceChildren(h("p", { class: "msg" }, "לא ניתן לטעון את השיחה")); });   // the thread loaded and is on screen = the reply was seen: clears the dot (no extra read)
     const send = h("button", { class: "csend", "aria-label": "שליחה", onclick: async () => {
       const t = tI.value.trim(); msg.textContent = "";
       if (!loaded) { msg.textContent = "השיחה עדיין נטענת"; return; }
@@ -1180,7 +1183,7 @@ if (!FIREBASE_CONFIG.projectId) {
       h("div", { class: "chead" }, h("span", { class: "cav" }, ico("help")), h("div", { class: "ctt" }, h("b", {}, "תמיכה טכנית"), sub), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       box, swp, msg, nb, cmp);
     const back = h("div", { class: "back", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
-    supHook = () => reload(); supClearNotifs();
+    supHook = () => reload();
     reload();
   }
   /* ---------- hamburger menu: side drawer. Top = who I am; below = the items (for now only settings: add more .ditem buttons to the nav) ---------- */
@@ -1589,7 +1592,7 @@ if (!FIREBASE_CONFIG.projectId) {
   function inboxOpenHash(h) {   // #notifs = the list, #shift=2026-12:d28_s1 = that shift's day sheet (a tapped push)
     if (!user || !member) return;
     if (h === "#notifs") return openInbox();
-    if (h === "#support") { if (document.querySelector(".supu")) { supClearNotifs(); supHook?.(); return; } return openContact(); }   // a tapped support push: open the chat (already open = refresh it)
+    if (h === "#support") { if (document.querySelector(".supu")) { supSchedClose(); supHook?.(); return; } return openContact(); }   // a tapped support push: open the chat (already open = refresh it)
     const m = /^#shift=(\d{4}-\d{2}):(d\d+_s[1-3])$/.exec(h || ""); if (m) inboxGo({ m: m[1], k: m[2] });
   }
   function inboxFromHash() {   // a tapped push opens the app at ./#notifs or ./#shift=...
