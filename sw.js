@@ -1,4 +1,4 @@
-const V = "szmc-shell-v3.3.2";
+const V = "szmc-shell-v3.3.4";
 const CORE = ["./", "./index.html", "./manifest.json"];
 const ICONS = ["./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/notif-icon.png", "./icons/notif-badge.png"];
 const PLUGS = ["./plugs/volunteer-guide.html", "./plugs/nurse-guide.html", "./plugs/whats-new.html", "./plugs/updates.js", "./plugs/story-state.js"];   // guides + update stories: best-effort precache (work offline)
@@ -24,7 +24,7 @@ self.addEventListener("push", e => {
     data: { url: d.url || "./" }
   }));
 });
-// Tap: the app opens on the shift the notification is about (./#shift=...) or on its notification center (./#notifs). Window already open -> focus it and tell it where to go.
+// Tap: the app opens on the shift the notification is about (./#shift=...), on its notification center (./#notifs) or on the support chat (./#support). Window already open -> focus it and tell it where to go.
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const u = e.notification.data && e.notification.data.url, target = new URL(u && u !== "./" ? u : "./#notifs", self.registration.scope);
@@ -69,3 +69,4 @@ self.addEventListener("fetch", e => {
     return hit || net;
   }));
 });
+  
