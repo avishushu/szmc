@@ -1132,7 +1132,7 @@ if (!FIREBASE_CONFIG.projectId) {
     } catch {}
   };
   function openContact() {
-    const close = () => { supHook = null; back.remove(); }   // tt is NOT cleared: if the dots are still "typing" when the user leaves, the line arrives as a local notification, MAX = 500, ref = doc(db, NS, GROUP, "support", user.uid);
+    const close = () => { supHook = null; back.remove(); }, MAX = 500, ref = doc(db, NS, GROUP, "support", user.uid);   // tt is NOT cleared on close: if the dots are still "typing" when the user leaves, the line arrives as a local notification
     let th = null, loaded = false, flow = null, clr = false, tt = 0, typing = false;   // typing = the newest automatic line is held back behind the "typing…" dots for a moment   // flow = topic picked before the first send; clr = "new inquiry" tapped on a closed chat (view only: nothing is written until the first send)
     const tI = h("textarea", { rows: "1", maxlength: String(MAX), placeholder: "כתבו הודעה…", "aria-label": "הודעה לתמיכה הטכנית" }), msg = h("p", { class: "msg", role: "alert" }, ""), box = h("div", { class: "cbox" }, loading()), sub = h("small", {}, "תמיכה טכנית והצעות ייעול"), cnt = h("span", { class: "ccnt" }, "");
     tI.addEventListener("input", () => { growTA(tI); const r = MAX - tI.value.length; cnt.textContent = r <= 100 ? String(r) : ""; });
