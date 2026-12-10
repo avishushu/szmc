@@ -295,6 +295,17 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;font-weight:800}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-inline-end:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}.fold[open]>summary::after{transform:rotate(-135deg)}
 .fold.tools{margin-top:26px;border-top:1px solid var(--ln)}.fold.sub>summary{font-weight:700;color:var(--mut);font-size:.9rem}.fold .panel{margin-top:10px}.tool>b{display:block;margin-bottom:4px}.tool .btn{margin-top:10px}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.atile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start;min-height:116px;padding:14px;border-radius:16px;border:1px solid var(--ln);background:var(--sf);box-shadow:var(--sh);color:inherit;font:inherit}.atile:active{transform:scale(.98)}
+.atile .ti{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--br);display:grid;place-items:center;margin-bottom:4px}.atile .ti .ico{width:22px;height:22px}
+.atile b{font-size:1rem}.atile .ts{color:var(--mut);font-size:.8rem;line-height:1.35}.atile .chip{position:absolute;inset-block-start:10px;inset-inline-end:10px}
+.vhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}.vhead h1{flex:1;margin:0}.vback{width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--br);display:grid;place-items:center;flex:none}.vback .ico{width:22px;height:22px}
+.flts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.flt{border:1.5px solid var(--ln);background:var(--sf);color:inherit;border-radius:99px;padding:6px 12px;font-size:.84rem;font-weight:700;min-height:36px}.flt[aria-pressed=true]{background:var(--br);border-color:var(--br);color:var(--on)}
+.uid{display:block;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}.item .tx{min-width:0}
+.idrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}.idrow small{display:block}.idrow b{overflow-wrap:anywhere}
+.atile.r{border-color:var(--rd);box-shadow:0 0 0 1px var(--rd)}.atile.a{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
+nav.tabs .tab{position:relative}nav.tabs .tab.adot::after{content:"";position:absolute;top:6px;inset-inline-end:calc(50% - 20px);width:10px;height:10px;border-radius:50%;border:2px solid var(--sf);background:var(--am)}nav.tabs .tab.adot.ar::after{background:var(--rd)}
+.lgr{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.lgt{color:var(--mut);font-size:.8rem;min-width:42px;padding-top:2px}.lgx{flex:1;min-width:0;overflow-wrap:anywhere}.lgm{text-align:center}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -758,7 +769,7 @@ if (!FIREBASE_CONFIG.projectId) {
       GROUP = hit >= 0 ? gids[hit] : "main";   // the group is whichever one holds my member doc; new registrations always go to main
       const m = hit >= 0 ? snaps[hit] : snaps[0];
       if (m.exists()) {
-        member = m.data(); tab = homeTab();
+        member = m.data(); tab = homeTab(); adminLv = {};
         return member.status === "active" ? (pushRefresh(), inboxWatch(), shell(), inboxFromHash()) : screenMsg("החשבון אינו פעיל", "פנה למנהל המערכת.");
       }
       const r = await getDoc(doc(db, NS + "_requests", user.uid));
@@ -868,10 +879,24 @@ if (!FIREBASE_CONFIG.projectId) {
 
   /* register / change / cancel on ONE shift. half: "a" | "b" | "ab" | null (cancel).
      Mirrors the Rules: one shift per write, cnt moves with the entry, lw names the shift. */
+  /* ---------- change log. Shift events (volunteer + staff) live INSIDE the shift (shifts.<k>.lg, ring buffer of the last 30), written in the same transaction as the action:
+     0 extra writes and 0 extra reads (the month is already read). Everything else (members, months, settings, support) goes to log/{YYYY-MM}.x by logAct (best effort). ---------- */
+  const lgEntry = (a, x = {}) => ({ t: Date.now(), u: user.uid, un: String(member.n).slice(0, 40), a, ...x });
+  const lgPush = (old, en) => { const a = Array.isArray(old) ? old : []; return a.length >= 30 ? [...a.slice(1), en] : [...a, en]; };
+  let lgOff = false;   // set for the session if the Rules refuse the log field (an older Rules version): actions keep working, just unlogged
+  const lgTry = async f => { if (lgOff) return f(false); try { return await f(true); } catch (e) { if (e?.code !== "permission-denied") throw e; const r = await f(false); lgOff = true; return r; } };
+  function logAct(a, x = {}) {   // admin only, best effort: never blocks or fails the action
+    try {
+      const en = { t: Date.now(), u: user.uid, un: String(member.n).slice(0, 40), a };
+      for (const k of ["tg", "tn", "b", "v"]) if (x[k] != null) en[k] = String(x[k]).slice(0, k === "tg" ? 128 : k === "tn" ? 40 : 80);
+      const d = new Date();
+      return setDoc(doc(db, NS, GROUP, "log", idOf(d.getFullYear(), d.getMonth())), { x: arrayUnion(en) }, { merge: true }).catch(() => {});
+    } catch {}
+  }
   async function mutate(id, k, half) {
     const ref = doc(db, NS, GROUP, "months", id), uid = user.uid;
     let oldH = null;
-    const ns = await runTransaction(db, async tx => {
+    const ns = await lgTry(lg => runTransaction(db, async tx => {
       const m = (await tx.get(ref)).data(), s = m?.shifts?.[k];
       if (!s) throw new Error("gone");
       if (m.cfg?.closed) throw new Error("closed");
@@ -891,12 +916,13 @@ if (!FIREBASE_CONFIG.projectId) {
       const leaving = !!old && (!half || shrink || old.sw === true);   // same rule as the Firestore Rules
       if (leaving ? lockT <= nowT : startT <= nowT) throw new Error(leaving ? "locked" : "started");
       const entry = half ? { n: member.n, ph: member.ph, h: half, sw: false } : null;
+      const lgn = lg ? lgPush(s.lg, lgEntry(entry ? "add" : "rm", { h: entry ? half : old.h })) : s.lg;
       tx.update(ref, { lw: k, [`shifts.${k}.cnt.a`]: c.a, [`shifts.${k}.cnt.b`]: c.b,
-        [`shifts.${k}.s.${uid}`]: entry || deleteField() });
+        [`shifts.${k}.s.${uid}`]: entry || deleteField(), ...(lg ? { [`shifts.${k}.lg`]: lgn } : {}) });
       tx.set(doc(db, NS, GROUP, "history", uid), { m: { [id]: half ? arrayUnion(`m3:${k}:${half}`) : arrayRemove(`m3:${k}:${old.h}`) } }, { merge: true });
       const sm = { ...(s.s || {}) }; entry ? (sm[uid] = entry) : delete sm[uid];
-      return { ...s, cnt: c, s: sm };
-    });
+      return { ...s, cnt: c, s: sm, ...(lg ? { lg: lgn } : {}) };
+    }));
     const e = mem.get(id);                       // update local state, no re-read
     if (e?.v?.shifts) { e.v.shifts[k] = ns; e.t = Date.now(); }
     if (histC) { const a = histC.m[id] || (histC.m[id] = []); histC.m[id] = half ? [...a, `m3:${k}:${half}`] : a.filter(c => c !== `m3:${k}:${oldH}`); }
@@ -911,22 +937,23 @@ if (!FIREBASE_CONFIG.projectId) {
   const cacheShift = (id, k, ns) => { const e = mem.get(id); if (e?.v?.shifts) { e.v.shifts[k] = ns; e.t = Date.now(); } };
   async function setSwap(id, k, on) {   // on = true: put my shift up for handover; false: withdraw the offer. Only before the lock window, like cancelling
     const ref = doc(db, NS, GROUP, "months", id), uid = user.uid;
-    const ns = await runTransaction(db, async tx => {
+    const ns = await lgTry(lg => runTransaction(db, async tx => {
       const m = (await tx.get(ref)).data(), s = m?.shifts?.[k], old = s?.s?.[uid];
       if (!s || !old) throw new Error("gone");
       if (m.cfg?.closed) throw new Error("closed");
       if (member?.role === "instructor") throw new Error("noself");
       if (s.start.toMillis() - (m.cfg?.lockH ?? 24) * 36e5 <= Date.now()) throw new Error("swlocked");
       const entry = { ...old, n: member.n, ph: member.ph, sw: on };
-      tx.update(ref, { lw: k, [`shifts.${k}.s.${uid}`]: entry });
-      return { ...s, s: { ...s.s, [uid]: entry } };
-    });
+      const lgn = lg ? lgPush(s.lg, lgEntry(on ? "sw" : "unsw", { h: old.h })) : s.lg;
+      tx.update(ref, { lw: k, [`shifts.${k}.s.${uid}`]: entry, ...(lg ? { [`shifts.${k}.lg`]: lgn } : {}) });
+      return { ...s, s: { ...s.s, [uid]: entry }, ...(lg ? { lg: lgn } : {}) };
+    }));
     cacheShift(id, k, ns);
   }
   async function takeShift(id, k, lo) {   // lo = uid of the volunteer handing the shift over; I replace him with the same half / hours
     const ref = doc(db, NS, GROUP, "months", id), uid = user.uid;
     let code = null;
-    const ns = await runTransaction(db, async tx => {
+    const ns = await lgTry(lg => runTransaction(db, async tx => {
       const m = (await tx.get(ref)).data(), s = m?.shifts?.[k];
       if (!s) throw new Error("gone");
       if (m.cfg?.closed) throw new Error("closed");
@@ -940,11 +967,12 @@ if (!FIREBASE_CONFIG.projectId) {
       if (s.s?.[uid]) throw new Error("registered");
       const entry = { n: member.n, ph: member.ph, h: src.h, sw: false, ...(src.p ? { p: src.p } : {}) };
       code = `m3:${k}:${src.h}`;
-      tx.update(ref, { lw: k, lo, [`shifts.${k}.s.${lo}`]: deleteField(), [`shifts.${k}.s.${uid}`]: entry });
+      const lgn = lg ? lgPush(s.lg, lgEntry("take", { h: src.h, lo, ...(src.n ? { ln: src.n } : {}) })) : s.lg;
+      tx.update(ref, { lw: k, lo, [`shifts.${k}.s.${lo}`]: deleteField(), [`shifts.${k}.s.${uid}`]: entry, ...(lg ? { [`shifts.${k}.lg`]: lgn } : {}) });
       tx.set(doc(db, NS, GROUP, "history", uid), { m: { [id]: arrayUnion(code) } }, { merge: true });
       const sm = { ...s.s }; delete sm[lo]; sm[uid] = entry;
-      return { ...s, s: sm };
-    });
+      return { ...s, s: sm, ...(lg ? { lg: lgn } : {}) };
+    }));
     cacheShift(id, k, ns);
     if (histC) { const a = histC.m[id] || (histC.m[id] = []); if (!a.includes(code)) histC.m[id] = [...a, code]; }
     bumpAct();
@@ -1020,7 +1048,7 @@ if (!FIREBASE_CONFIG.projectId) {
   const alSeen = (k, ts = 0) => { const t = Math.max(alTs(k), ts);   // ts = newest message actually shown, so a stale card can never bring the dot back
     try { localStorage.setItem(alKey(k), String(t)); } catch { alMem[k] = t; } refreshDots(); };
   const alPut = (g, uid, k, ts = Date.now()) => setDoc(doc(db, NS, g, "members", uid), { al: { [k]: ts } }, { merge: true });   // staff side: 1 write, only when an alert is created
-  const refreshDots = () => document.querySelector(".mbtn:not(.bell)")?.classList.toggle("hasdot", guideNew() || updN > 0 || alAny("menu") || sysSt?.lv === "bad");   // red dot on the hamburger while the guide or an update wasn't fully viewed
+  const refreshDots = () => { adminDot(); return document.querySelector(".mbtn:not(.bell)")?.classList.toggle("hasdot", guideNew() || updN > 0 || alAny("menu") || sysSt?.lv === "bad"); };   // red dot on the hamburger while the guide or an update wasn't fully viewed
   const loadUpd = () => stP.then(m => { updN = m ? m.unseen(roleKey()).length : 0; refreshDots(); });
 
 /* ---------- system health (admin only): SzmcPusher.gs writes szmc/{gid}/sys/health about every 10 min; the app only reads it (never listens) ---------- */
@@ -1092,6 +1120,13 @@ const sysLoad = async force => {   // background check for admins: ONE read of t
     if (member?.role === "admin") return [["admin", "ניהול", "shield"], ["board", "לוח", "cal"], TABS[1], TABS[2]];   // the admin has no personal "my shifts" tab
     const t = [TABS[0]]; if (!isInst()) t.push(["mine", "שלי", "cal"]); else t.push(["upcoming", "קרובים", "list"]); t.push(TABS[1], TABS[2]); return t;
   };   // instructors never register, so no "my shifts" tab
+  let adminLv = {};   // per-tile severity of the admin grid: "r" = significant problem, "a" = needs attention
+  const adminDot = () => {   // dot on the "ניהול" tab: red if the system is bad or any tile is red; amber if any tile needs attention
+    const v = Object.values(adminLv), sy = sysSt?.lv, l = sy === "bad" || v.includes("r") ? "r" : sy === "warn" || v.includes("a") ? "a" : "";
+    const t = document.querySelector('nav.tabs .tab[data-k="admin"]'); if (!t) return;
+    t.classList.toggle("adot", !!l); t.classList.toggle("ar", l === "r"); t.classList.toggle("aa", l === "a");
+  };
+  let adminBack = null;   // set while an inner screen of the admin tab is open: back (button or device) returns to the admin grid
   let discPrev = null;   // last disc position { x, w }: a rebuilt bar starts from it, so the disc glides instead of jumping
   function placeDisc(anim = true) {   // the open tab is ALWAYS re-derived from `tab` here, so any route (tap, back button, closing a sheet) lands on the right tab
     const bar = $app.querySelector("nav.tabs .dock"), disc = bar?.querySelector(".disc");
@@ -1283,7 +1318,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     });
   }
   function shell() {
-    authMode = null; devConsole(member?.role === "admin"); noteFirst();
+    authMode = null; adminBack = null; devConsole(member?.role === "admin"); noteFirst();
     if (!tabsFor().some(t => t[0] === tab) && !(tab === "upcoming" && isStaff())) tab = homeTab();   // "upcoming" is also reachable by the admin from the home banner (no tab in the admin bar)   // the open tab always exists in this role's bar
     if (!$app.querySelector("nav.tabs")) discPrev = null;
     const main = h("main", { class: "main" });
@@ -1292,7 +1327,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         bellBtn(), h("button", { class: "mbtn", "aria-label": "תפריט", "aria-haspopup": "dialog", onclick: openMenu }, ico("menu"))),
       main, h("nav", { class: "tabs", "aria-label": "ניווט ראשי" }, h("div", { class: "dock" }, h("span", { class: "disc", "aria-hidden": "true" }, ""), ...tabsFor().map(([k, l, i]) =>
         h("button", { class: "tab" + (k === tab ? " on" : ""), "data-k": k, "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; shell(); } }, ico(i), l)))));
-    placeDisc(); refreshDots(); loadUpd(); sysLoad();
+    placeDisc(); refreshDots(); loadUpd(); sysLoad(); adminDot();
     window.scrollTo(0, 0);
     ({ board: tBoard, mine: tMine, upcoming: tUpcoming, gaps: tGaps, me: tMe, admin: tAdmin })[tab](main);
   }
@@ -1953,13 +1988,13 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const isRoot = GROUP === "main", gids = isRoot ? Object.keys(GROUPS) : [GROUP];   // only the main admin sees and assigns every group
     const clean = ({ g, ...x }) => x;   // "g" lives in memory only, never in the directory doc
     const reqBox = h("div", { class: "list" }, loading()), memBox = h("div", { class: "list" }), monBox = h("div");
-    const reqCnt = h("span", { class: "chip red", hidden: true }), supCnt = h("span", { class: "chip red", hidden: true }), memCnt = h("span", { class: "chip gray", hidden: true }), monChip = h("span", { class: "chip amber", hidden: true }, "דורש טיפול");
-    const memQ = h("input", { type: "search", placeholder: "חיפוש חבר לפי שם או טלפון", autocomplete: "off", "aria-label": "חיפוש חבר", oninput: () => renderMem() }), memQW = h("div", { class: "memq", hidden: true }, memQ);
+    const reqCnt = h("span", { class: "chip amber", hidden: true }), supCnt = h("span", { class: "chip amber", hidden: true }), memCnt = h("span", { class: "chip gray", hidden: true }), monChip = h("span", { class: "chip amber", hidden: true }, "דורש טיפול");
+    const memQ = h("input", { type: "search", placeholder: "חיפוש חבר לפי שם או טלפון", autocomplete: "off", "aria-label": "חיפוש חבר", oninput: () => renderMem() }), memFilt = h("div", { class: "flts" }), memQW = h("div", { class: "memq", hidden: true }, memQ, memFilt); let fRole = "all", fGrp = "all";
     const codeI = h("input", { autocomplete: "off", placeholder: "קוד חדש (6 עד 40 תווים)" });
     let reqs = [], dir = {}, months = {}, lockH = 24;
     /* support chats: read only when the admin presses the button (open threads only, nothing in the background) */
-    const supBox = h("div", { class: "list" }), supBtn = h("button", { class: "b2 fill" }, "טען פניות"); let sup = [];
-    const supRender = () => supBox.replaceChildren(...(sup.length ? sup.map(x => { const e = dir[x.uid] || {}, nm = e.n || x.n || "משתמש", l = x.msgs[x.msgs.length - 1]; return h("div", { class: "panel rq supc", role: "button", tabindex: "0", onclick: () => openThread(x) },
+    const supBox = h("div", { class: "list" }), supBtn = h("button", { class: "b2 fill" }, "רענון"); let sup = [];
+    const supRender = () => supBox.replaceChildren(...(sup.length ? sup.map(x => { const e = dir[x.uid] || {}, nm = e.n || x.n || "משתמש", l = x.msgs[x.msgs.length - 1]; return h("div", { class: "panel rq supc", role: "button", tabindex: "0", onclick: async () => { await ensureDir(); openThread(x); } },
       h("div", { class: "row2" }, h("b", {}, nm), h("span", { class: "mut sm" }, fmtT(x.ts))),
       h("p", { class: "supt" }, (l.f === "a" ? "תשובה: " : "") + l.t.slice(0, 120)), h("div", { class: "trow" }, FLOWS[x.fl] ? h("span", { class: "tag cat" }, FLOWS[x.fl].chip) : null, l.f === "u" ? h("span", { class: "tag" }, "ממתין לתשובה") : null)); }) : [empty("check", "אין שיחות פתוחות", "שיחות חדשות יופיעו כאן אחרי טעינה.")]));
     function openThread(x) {
@@ -1976,6 +2011,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
           const ts = Date.now(), m = { f: "a", t, ts }, patch = { ts: reply ? ts : x.ts, st: closeIt ? "closed" : "open" };
           if (reply) patch.msgs = arrayUnion(m);
           await setDoc(ref, patch, { merge: true });
+          logAct(reply ? "sup.reply" : "sup.close", { tg: x.uid, tn: nm }); if (reply && closeIt) logAct("sup.close", { tg: x.uid, tn: nm });
           if (reply) alPut(x.g, x.uid, "sup", ts).catch(() => {});   // raises the red dot on the member's card (1 extra write per reply; a failure never blocks the reply)
           if (reply) { x.msgs = [...x.msgs, m]; x.ts = ts; }
           if (closeIt) { sup = sup.filter(y => y !== x); close(); supRender(); toast("השיחה נסגרה"); }
@@ -1998,11 +2034,9 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       } catch { supBox.replaceChildren(empty("alert", "לא ניתן לטעון", "בדוק חיבור והרשאות.")); }
       busy(supBtn, false); supBtn.textContent = "רענון";
     };
-    // open-conversation count on the button without loading them: one count query per group each time this screen opens (~1 read per group); failures are silent
-    (async () => { try { const n = (await Promise.all(gids.map(g => getCountFromServer(query(collection(db, NS, g, "support"), where("st", "==", "open"))).then(x => x.data().count).catch(() => 0)))).reduce((a, b) => a + b, 0); if (n && supBtn.textContent === "טען פניות") { supBtn.textContent = "טען פניות (" + n + " פתוחות)"; supCnt.textContent = String(n); supCnt.hidden = false; } } catch {} })();
     const run = async (fn, ok) => { try { await fn(); toast(ok); } catch (e) { toast(e?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה"); } };
 
-    const renderReqs = () => { reqCnt.textContent = String(reqs.length); reqCnt.hidden = !reqs.length; reqBox.replaceChildren(...(reqs.length ? reqs.map(r => h("div", { class: "panel rq" },
+    const renderReqs = () => { reqCnt.textContent = String(reqs.length); setLvl("req", reqs.length ? "a" : ""); reqBox.replaceChildren(...(reqs.length ? reqs.map(r => h("div", { class: "panel rq" },
       h("div", { class: "row2" }, h("b", {}, r.n), h("span", { class: "mut sm" }, r.ph)), h("div", { class: "mut sm" }, "ת״ז " + r.id),
       h("div", { class: "acts2" }, h("button", { class: "b2 fill", onclick: () => run(() => approve(r), "המתנדב אושר") }, "אשר"),
         h("button", { class: "b2", onclick: () => run(() => reject(r), "הבקשה נדחתה") }, "דחה")))) : [empty("check", "אין בקשות ממתינות", "בקשות חדשות יופיעו כאן.")]));
@@ -2011,16 +2045,18 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       const e = { n: r.n, ph: r.ph, role: "volunteer", st: "active" }, b = writeBatch(db);
       b.set(ref(NS, GROUP, "members", r.uid), { n: r.n, ph: r.ph, id: r.id, role: "volunteer", status: "active", ts: serverTimestamp() });
       b.set(dirRef, { m: { [r.uid]: e } }, { merge: true }); b.delete(ref(NS + "_requests", r.uid));
-      await b.commit(); dir[r.uid] = { ...e, g: GROUP }; reqs = reqs.filter(x => x.uid !== r.uid); renderReqs(); renderMem();
+      await b.commit(); logAct("mem.approve", { tg: r.uid, tn: r.n }); dir[r.uid] = { ...e, g: GROUP }; reqs = reqs.filter(x => x.uid !== r.uid); renderReqs(); renderMem();
     }
     async function reject(r) {
-      const b = writeBatch(db); b.delete(ref(NS + "_requests", r.uid)); await b.commit();
+      const b = writeBatch(db); b.delete(ref(NS + "_requests", r.uid)); await b.commit(); logAct("mem.reject", { tg: r.uid, tn: r.n });
       reqs = reqs.filter(x => x.uid !== r.uid); renderReqs();
     }
     async function patchMember(uid, p) {
       const e = dir[uid], g = e.g || GROUP, role = p.role ?? e.role, status = p.status ?? e.st, n = { ...e, role, st: status }, b = writeBatch(db);
       b.update(ref(NS, g, "members", uid), { role, status }); b.set(dRef(g), { m: { [uid]: clean(n) } }, { merge: true });
       await b.commit(); dir[uid] = n;
+      if (role !== e.role) logAct("mem.role", { tg: uid, tn: e.n, b: ROLES[e.role], v: ROLES[role] });
+      if (status !== e.st) logAct("mem.status", { tg: uid, tn: e.n, b: e.st === "active" ? "פעיל" : "מוקפא", v: status === "active" ? "פעיל" : "מוקפא" });
     }
     async function moveMember(uid, to) {   // main admin only: the member doc + directory entry move to the other group
       const e = dir[uid], from = e.g || GROUP, ms = await getDoc(ref(NS, from, "members", uid));
@@ -2030,15 +2066,21 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       b.set(dRef(to), { m: { [uid]: clean(e) } }, { merge: true });
       b.delete(ref(NS, from, "members", uid));
       b.set(dRef(from), { m: { [uid]: deleteField() } }, { merge: true });
-      await b.commit(); dir[uid] = { ...e, g: to };
+      await b.commit(); logAct("mem.group", { tg: uid, tn: e.n, b: GROUPS[from] || from, v: GROUPS[to] || to }); dir[uid] = { ...e, g: to };
     }
     const renderMem = () => {
       const all = Object.entries(dir), q = memQ.value.trim().toLowerCase(), qd = q.replace(/\D/g, "");
-      memCnt.textContent = String(all.length); memCnt.hidden = !all.length; memQW.hidden = all.length < 7;   // the search box appears only for a longer list
-      const xs = all.filter(([, e]) => !q || String(e.n || "").toLowerCase().includes(q) || (qd && String(e.ph || "").replace(/\D/g, "").includes(qd))).sort((a, b) => a[1].n.localeCompare(b[1].n, "he"));
+      if (all.length < 7) { fRole = "all"; fGrp = "all"; }   // search + filters appear only for a longer list
+      memQW.hidden = all.length < 7;
+      const chip = (cl, on, l, f) => h("button", { class: "flt" + cl, "aria-pressed": String(on), onclick: f }, l);
+      memFilt.replaceChildren(...[["all", "הכל"], ["volunteer", "מתנדבים"], ["instructor", "מדריכים"], ["admin", "מנהלים"], ["frozen", "מוקפאים"]].map(([k, l]) => chip("", fRole === k, l, () => { fRole = k; renderMem(); })),
+        ...(isRoot ? [["all", "כל הקבוצות"], ...gids.map(g => [g, GROUPS[g] || g])].map(([k, l]) => chip(" g", fGrp === k, l, () => { fGrp = k; renderMem(); })) : []));
+      const xs = all.filter(([uid, e]) => (fRole === "all" || (fRole === "frozen" ? e.st !== "active" : e.st === "active" && e.role === fRole)) && (fGrp === "all" || (e.g || GROUP) === fGrp)
+        && (!q || String(e.n || "").toLowerCase().includes(q) || uid.toLowerCase().includes(q) || (qd && String(e.ph || "").replace(/\D/g, "").includes(qd)))).sort((a, b) => a[1].n.localeCompare(b[1].n, "he"));
+      memCnt.textContent = xs.length === all.length ? String(all.length) : xs.length + "/" + all.length; memCnt.hidden = !all.length;
       memBox.replaceChildren(...(xs.length ? xs.map(([uid, e]) => h("button", { class: "item", onclick: () => openMember(uid) },
-        h("span", { class: "av" }, ini(e.n)), h("div", { class: "tx" }, h("b", {}, e.n), h("span", { class: "mut sm" }, e.ph + (isRoot ? " · " + (GROUPS[e.g] || e.g) : ""))),
-        h("span", { class: "chip" + (e.st === "active" ? "" : " amber") }, e.st === "active" ? ROLES[e.role] : "מוקפא"))) : [empty("user", q ? "לא נמצאו חברים" : "אין חברים", "")]));
+        h("span", { class: "av" }, ini(e.n)), h("div", { class: "tx" }, h("b", {}, e.n), h("span", { class: "mut sm" }, e.ph + (isRoot ? " · " + (GROUPS[e.g] || e.g) : "")), h("span", { class: "mut uid", dir: "ltr" }, uid)),
+        h("span", { class: "chip" + (e.st === "active" ? "" : " amber") }, e.st === "active" ? ROLES[e.role] : "מוקפא"))) : [empty("user", q || fRole !== "all" || fGrp !== "all" ? "לא נמצאו חברים" : "אין חברים", "")]));
     };
     async function syncShifts(uid, n, ph, g) {   // upcoming shifts keep a copy of name + phone: refresh them (own group only: the Rules let an admin write only his own group's months)
       if (g !== GROUP) return 0;
@@ -2059,8 +2101,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     function openEdit(uid) {
       const e = dir[uid], g = e.g || GROUP, close = () => back.remove();
       const nI = h("input", { value: e.n, autocomplete: "off" }), pI = h("input", { type: "tel", value: e.ph, autocomplete: "off" });
-      const iI = h("input", { inputmode: "numeric", autocomplete: "off", disabled: true, placeholder: "טוען..." }); let idOk = false;
-      getDoc(ref(NS, g, "members", uid)).then(sn => { iI.value = sn.data()?.id ?? ""; iI.disabled = false; iI.placeholder = ""; idOk = true; }).catch(() => { iI.placeholder = "לא נטען"; });
+      const iI = h("input", { inputmode: "numeric", autocomplete: "off", disabled: true, placeholder: "טוען..." }); let idOk = false, id0 = "";
+      getDoc(ref(NS, g, "members", uid)).then(sn => { iI.value = id0 = sn.data()?.id ?? ""; iI.disabled = false; iI.placeholder = ""; idOk = true; }).catch(() => { iI.placeholder = "לא נטען"; });
       const msg = h("p", { class: "msg", role: "alert" });
       const save = h("button", { class: "btn", onclick: async () => {
         const n = nI.value.trim(), ph = pI.value.trim(), id = iI.value.trim();
@@ -2071,7 +2113,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         try {
           const b = writeBatch(db), upd = idOk ? { n, ph, id } : { n, ph }, ne = { ...e, n, ph };
           b.update(ref(NS, g, "members", uid), upd); b.set(dRef(g), { m: { [uid]: clean(ne) } }, { merge: true });
-          await b.commit(); dir[uid] = ne;
+          await b.commit(); logAct("mem.edit", { tg: uid, tn: n, b: `${e.n} · ${e.ph}`, v: `${n} · ${ph}` + (idOk && id !== id0 ? " · ת״ז עודכנה" : "") }); dir[uid] = ne;
           const bad = await syncShifts(uid, n, ph, g);
           close(); renderMem(); toast(bad ? "הפרטים עודכנו. עדכון המשמרות הקרובות נכשל בחלק מהחודשים" : "הפרטים עודכנו", bad ? 4500 : 2400);
         } catch (er) { msg.textContent = er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "השמירה נכשלה. נסה שוב."; busy(save, false); }
@@ -2087,10 +2129,14 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       const set = patch => run(async () => { await patchMember(uid, patch); close(); renderMem(); }, "עודכן");
       const rb = r => h("button", { class: "b2" + (e.role === r ? " fill" : ""), disabled: self, onclick: () => e.role !== r && set({ role: r }) }, ROLES[r]);
       const gb = g => h("button", { class: "b2" + (e.g === g ? " fill" : ""), disabled: self, onclick: () => e.g !== g && confirm(`להעביר את ${e.n} אל ${GROUPS[g]}?\nהחבר ייעלם מהקבוצה הנוכחית ויראה רק את נתוני הקבוצה החדשה. שיבוצים קיימים בקבוצה הנוכחית לא יימחקו. התפקיד והסטטוס נשמרים.`) && run(async () => { await moveMember(uid, g); close(); renderMem(); }, "הועבר") }, GROUPS[g]);
+      const idV = h("b", { dir: "ltr" }, "…"), copy = t => navigator.clipboard?.writeText(t).then(() => toast("הועתק"), () => toast("ההעתקה נכשלה"));
+      getDoc(ref(NS, e.g || GROUP, "members", uid)).then(sn => { idV.textContent = sn.data()?.id || "לא זמין"; }).catch(() => { idV.textContent = "לא נטען"; });
+      const idBlock = h("div", {}, h("div", { class: "idrow" }, h("div", {}, h("small", { class: "mut" }, "תעודת זהות"), idV), h("button", { class: "lnk", onclick: () => /^\d+$/.test(idV.textContent) && copy(idV.textContent) }, "העתק")),
+        h("div", { class: "idrow" }, h("div", { style: "min-width:0" }, h("small", { class: "mut" }, "UID"), h("b", { dir: "ltr", style: "word-break:break-all;font-size:.85rem" }, uid)), h("button", { class: "lnk", onclick: () => copy(uid) }, "העתק")));
       const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
         h("div", { class: "row" }, h("h2", {}, e.n), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
         h("p", { class: "mut" }, e.ph), self ? h("p", { class: "mut sm" }, "אי אפשר לשנות את התפקיד או הסטטוס של החשבון שלך.") : null,
-        h("label", {}, "תפקיד"), h("div", { class: "acts" }, rb("volunteer"), rb("instructor"), rb("admin")),
+        idBlock, h("label", {}, "תפקיד"), h("div", { class: "acts" }, rb("volunteer"), rb("instructor"), rb("admin")),
         isRoot ? h("label", {}, "קבוצה") : null, isRoot ? h("div", { class: "acts" }, ...gids.map(gb)) : null,
         h("button", { class: "btn ghost", onclick: () => { close(); openEdit(uid); } }, "עריכת פרטים"),
         h("button", { class: "btn ghost", onclick: () => { close(); openHistory(uid, e.n); } }, "היסטוריית משמרות"),
@@ -2101,13 +2147,13 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const t0 = new Date(), mids = [0, 1].map(o => { const d = new Date(t0.getFullYear(), t0.getMonth() + o, 1); return [d.getFullYear(), d.getMonth()]; });
     async function createMonth(y, m) {
       const cp = await curCap();
-      await setDoc(ref(NS, GROUP, "months", idOf(y, m)), monthDoc(y, m, lockH, 0, cp));
+      await setDoc(ref(NS, GROUP, "months", idOf(y, m)), monthDoc(y, m, lockH, 0, cp)); logAct("mon.create", { tg: idOf(y, m) });
       months[idOf(y, m)] = true; mem.delete(idOf(y, m)); renderMonths();
     }
     async function createAll() {   // one-time: lay out both months again in the current layout (morning, evening, night)
       const cp = await curCap();
       for (const [y, m] of mids) { await setDoc(ref(NS, GROUP, "months", idOf(y, m)), monthDoc(y, m, lockH, 0, cp)); months[idOf(y, m)] = true; mem.delete(idOf(y, m)); }
-      renderMonths();
+      logAct("mon.createAll"); renderMonths();
     }
     async function clearNeeds(y, m) {
       const id = idOf(y, m), r = ref(NS, GROUP, "months", id);
@@ -2116,9 +2162,9 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         for (const k of Object.keys(d0?.shifts || {})) { upd[`shifts.${k}.min.a`] = 0; upd[`shifts.${k}.min.b`] = 0; }
         tx.update(r, upd);
       });
-      mem.delete(id);
+      mem.delete(id); logAct("mon.clear", { tg: id });
     }
-    const renderMonths = () => { const nd = mids.some(([y, m]) => months[idOf(y, m)] !== true); monChip.hidden = !nd; if (nd) toolsD.open = true; monBox.replaceChildren(h("p", { class: "mut sm" }, "חודש חדש נוצר בלי דרישת מתנדבים ועם המקסימום שנקבע בכלי «מקסימום מתנדבים» למטה. מדריך או מנהל מסמנים חוסר לכל משמרת בנפרד, בניהול חוסרים."),
+    const renderMonths = () => { const nd = mids.some(([y, m]) => months[idOf(y, m)] !== true); setLvl("mon", months[idOf(...mids[0])] !== true ? "r" : nd ? "a" : ""); monBox.replaceChildren(h("p", { class: "mut sm" }, "חודש חדש נוצר בלי דרישת מתנדבים ועם המקסימום שנקבע בכלי «מקסימום מתנדבים» למטה. מדריך או מנהל מסמנים חוסר לכל משמרת בנפרד, בניהול חוסרים."),
       ...(mids.some(([y, m]) => months[idOf(y, m)] === "old") ? [h("p", { class: "mut sm" }, "סדר המשמרות השתנה: בוקר, ערב, לילה (הלילה מתחיל באותו יום ב-23:00). לחיצה אחת יוצרת מחדש את שני החודשים. כל ההרשמות והדרישות בהם יימחקו."),
         h("button", { class: "btn", onclick: () => confirm("ליצור מחדש את שני החודשים בסדר החדש? כל ההרשמות והדרישות בהם יימחקו.") && run(createAll, "החודשים נוצרו מחדש") }, "פרוס מחדש את החודשים (חד פעמי)")] : []),
       ...mids.map(([y, m]) => h("div", { class: "kv2" }, h("b", {}, idOf(y, m)), months[idOf(y, m)] === "old"
@@ -2130,7 +2176,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         : h("button", { class: "b2 fill", style: "min-width:104px", onclick: () => run(() => createMonth(y, m), "החודש נוצר") }, "צור חודש")))); };
     const codeBtn = h("button", { class: "btn", onclick: () => {
       const c = codeI.value.trim(); if (c.length < 6 || c.length > 40) return toast("הקוד חייב להכיל 6 עד 40 תווים");
-      run(async () => { await setDoc(ref(NS, GROUP, "private", "joinCode"), { code: c }); codeI.value = ""; }, "הקוד עודכן");
+      run(async () => { await setDoc(ref(NS, GROUP, "private", "joinCode"), { code: c }); logAct("cfg.code"); codeI.value = ""; }, "הקוד עודכן");
     } }, "עדכן קוד");
 
     /* system health block: 1 read per group (the main admin: 2) each time this screen opens or on refresh; failures are silent */
@@ -2163,44 +2209,140 @@ const sysShow = async () => {
     er.length ? h("div", { class: "panel" }, h("b", {}, "שגיאות אחרונות"), ...er.map(e => h("div", { class: "kv2" }, h("div", {}, h("div", { class: "mut sm" }, fmtT(e.t) + " · " + (e.g === "*" ? "כללי" : GROUPS[e.g] || e.g) + " · " + (SYS_KIND[e.k] || e.k) + (e.c > 1 ? " · ×" + e.c : "")), h("div", { class: "sm", dir: "ltr", style: "text-align:left;word-break:break-word" }, e.m))))) : h("p", { class: "mut sm" }, "אין שגיאות רשומות.")));
 };
 sysBtn.onclick = sysShow;
-const secH = (t, ...x) => h("div", { class: "sech" }, h("h2", { class: "sec" }, t), ...x);
 const tool = (t, ...k) => h("div", { class: "panel tool" }, h("b", {}, t), ...k);
-/* max volunteers per half-shift (moved here from Settings): loaded only when the tools section is opened; the apply button stays disabled until the real value arrived */
-let capVal = 4, capAsked = false;
+/* max volunteers per half-shift: nodes built once; the real value is read only when that screen opens, the apply button stays locked until then */
+let capVal = 4, capAsked = false, supLoaded = false, sysAt = 0, dirOk = false, reqOk = false, monOk = false;
 const capNum = h("b", {}, "4"), capMsg = h("p", { class: "msg", role: "alert" });
 const capMv = n => () => { capVal = Math.min(30, Math.max(1, capVal + n)); capNum.textContent = String(capVal); };
 const capMinus = h("button", { "aria-label": "הפחת", disabled: true, onclick: capMv(-1) }, "−"), capPlus = h("button", { "aria-label": "הוסף", disabled: true, onclick: capMv(1) }, "+");
 const capApply = h("button", { class: "btn", disabled: true, onclick: async e => {
   const btn = e.currentTarget; capMsg.textContent = ""; busy(btn, true);
-  try { await applyCap(capVal); toast("עודכן"); } catch (er) { capMsg.textContent = er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. נסה שוב."; }
+  try { await applyCap(capVal); logAct("cfg.cap", { v: String(capVal) }); toast("עודכן"); } catch (er) { capMsg.textContent = er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. נסה שוב."; }
   busy(btn, false);
 } }, "החל על המשמרות הקרובות");
-const toolsD = h("details", { class: "fold tools" }, h("summary", {}, "כלים ותחזוקה", monChip),
-  tool("חודשים", monBox),
-  tool("מקסימום מתנדבים למשמרת", h("p", { class: "mut sm" }, "כמה מתנדבים יכולים להירשם בכל משמרת. ההגדרה חלה על כל המשמרות הקרובות, בחודש הנוכחי ובחודש הבא, וגם חודשים חדשים ייווצרו איתה. מי שכבר משובץ נשאר."),
-    h("div", { class: "kv2" }, h("span", {}, "מתנדבים במשמרת"), h("div", { class: "step" }, capMinus, capNum, capPlus)), capApply, capMsg),
-  tool("בדיקת עדכונים", h("p", { class: "mut sm" }, "אילו עדכונים עדיין מוצגים למשתמשים ואילו פגו, כדי לצרף את הפגים למדריך."), h("button", { class: "b2", onclick: openUpdAudit }, "פתח בדיקה")),
-  ...(isRoot ? [tool("קוד הצטרפות", h("p", { class: "mut sm" }, "הקוד הנוכחי לא מוצג מטעמי אבטחה. אפשר רק לקבוע קוד חדש."), h("label", {}, "קוד חדש", codeI), codeBtn)] : []));
-toolsD.addEventListener("toggle", () => {
-  if (!toolsD.open || capAsked) return; capAsked = true;
-  curCap().then(v => { capVal = v; capNum.textContent = String(v); capMinus.disabled = capPlus.disabled = capApply.disabled = false; });
-});
-main.append(h("h1", {}, "ניהול"),
-  secH("מצב מערכת", sysBtn), sysBox,
-  secH("פניות משתמשים", supCnt), h("div", { class: "acts2 one" }, supBtn), supBox,
-  ...(isRoot ? [secH("בקשות הצטרפות", reqCnt), reqBox] : []),
-  secH("חברים", memCnt), memQW, memBox,
-  toolsD);
-sysShow();
-    try {
-      const [rs, gs, ...rest] = await Promise.all([isRoot ? getDocs(query(collection(db, NS + "_requests"), limit(50))) : Promise.resolve({ docs: [] }), getDoc(ref(NS, GROUP)),
-        ...gids.map(g => getDoc(dRef(g))), ...mids.map(([y, m]) => load(y, m))]);
-      const ds = rest.slice(0, gids.length), ms = rest.slice(gids.length);
-      reqs = rs.docs.map(d => ({ uid: d.id, ...d.data() })); dir = {};
-      gids.forEach((g, i) => { const m = ds[i].exists() ? ds[i].data().m || {} : {}; for (const [u, e] of Object.entries(m)) if (!dir[u]) dir[u] = { ...e, g }; });
-      lockH = gs.data()?.rules?.lockH ?? 24; mids.forEach(([y, m], i) => { months[idOf(y, m)] = ms[i].v ? (ms[i].v.cfg?.v === 3 ? true : "old") : false; });
-    } catch { (isRoot ? reqBox : memBox).replaceChildren(empty("alert", "לא ניתן לטעון", "בדוק חיבור והרשאות.")); return; }
-    renderReqs(); renderMem(); renderMonths();
+const loadCap = () => { if (capAsked) return; capAsked = true; curCap().then(v => { capVal = v; capNum.textContent = String(v); capMinus.disabled = capPlus.disabled = capApply.disabled = false; }); };
+
+/* lazy loaders: each runs only when its screen is opened (and only once per visit to the admin tab) */
+const ensureDir = async () => {
+  if (dirOk) return true;
+  try {
+    const ds = await Promise.all(gids.map(g => getDoc(dRef(g)))), nd = {};
+    gids.forEach((g, i) => { const m = ds[i].exists() ? ds[i].data().m || {} : {}; for (const [u, e] of Object.entries(m)) if (!nd[u]) nd[u] = { ...e, g }; });
+    dir = nd; dirOk = true; return true;
+  } catch { return false; }
+};
+const ensureReqs = async () => { try { const rs = await getDocs(query(collection(db, NS + "_requests"), limit(50))); reqs = rs.docs.map(d => ({ uid: d.id, ...d.data() })); reqOk = true; return true; } catch { return false; } };
+const ensureMonths = async () => {
+  try {
+    const [gs, ...ms] = await Promise.all([getDoc(ref(NS, GROUP)), ...mids.map(([y, m]) => load(y, m))]);   // months go through the shared month cache: the board reuses them
+    lockH = gs.data()?.rules?.lockH ?? 24;
+    mids.forEach(([y, m], i) => { months[idOf(y, m)] = ms[i].v ? (ms[i].v.cfg?.v === 3 ? true : "old") : false; });
+    monOk = true; return true;
+  } catch { return false; }
+};
+const failBox = box => box.replaceChildren(empty("alert", "לא ניתן לטעון", "בדוק חיבור והרשאות."));
+
+/* grid home + inner screens (adminBack = how the back button / device back returns to the grid) */
+const page = h("div"); main.append(page);
+const tiles = {}, sysChip = h("span", { class: "chip red", hidden: true }, "תקלה");
+const mkTile = (k, ic, title, sub, badge, on) => { const ts = h("span", { class: "ts" }, sub), el = h("button", { class: "atile", onclick: on }, h("span", { class: "ti" }, ico(ic)), h("b", {}, title), ts, badge || null); tiles[k] = { ts, el, chip: badge }; return el; };
+const setLvl = (k, l) => {   // tile border + badge colour: red = significant problem, amber = needs attention, none = fine
+  const t = tiles[k]; if (!t) return;
+  t.el.classList.toggle("r", l === "r"); t.el.classList.toggle("a", l === "a");
+  if (t.chip) { t.chip.className = "chip " + (l === "r" ? "red" : "amber"); t.chip.hidden = !l; }
+  adminLv[k] = l; adminDot();
+};
+const home = () => { adminBack = null; page.replaceChildren(h("h1", {}, "ניהול"), h("div", { class: "agrid" }, ...order)); updSys(); window.scrollTo(0, 0); };
+const view = (title, extra, ...kids) => { adminBack = home; page.replaceChildren(h("div", { class: "vhead" }, h("button", { class: "vback", "aria-label": "חזרה לניהול", onclick: home }, ico("cr")), h("h1", {}, title), extra || null), ...kids); window.scrollTo(0, 0); };
+const refB = fn => h("button", { class: "lnk", onclick: fn }, "רענון");
+
+const vSys = () => { view("מצב מערכת", sysBtn, sysBox); if (Date.now() - sysAt > 12e4) { sysAt = Date.now(); sysShow(); } };
+const vSup = () => { view("פניות משתמשים", null, h("div", { class: "acts2 one" }, supBtn), supBox); if (!supLoaded) { supLoaded = true; supBtn.click(); } };
+const loadReqs = async () => { reqBox.replaceChildren(loading()); if (await ensureReqs()) renderReqs(); else failBox(reqBox); };
+const vReq = () => { view("בקשות הצטרפות", refB(() => loadReqs()), reqBox); if (!reqOk) loadReqs(); else renderReqs(); };
+const loadMem = async () => { memBox.replaceChildren(loading()); if (await ensureDir()) renderMem(); else failBox(memBox); };
+const vMem = () => { view("חברים", refB(() => { dirOk = false; loadMem(); }), memQW, memBox); if (!dirOk) loadMem(); else renderMem(); };
+const vMon = async () => { view("חודשים", null, h("div", { class: "panel" }, monBox)); if (monOk) return renderMonths(); monBox.replaceChildren(loading()); if (await ensureMonths()) renderMonths(); else failBox(monBox); };
+const vCap = () => { view("מקסימום מתנדבים", null, h("div", { class: "panel" }, h("p", { class: "mut sm", style: "margin-top:0" }, "כמה מתנדבים יכולים להירשם בכל חצי משמרת. ההגדרה חלה על כל המשמרות הקרובות, בחודש הנוכחי ובחודש הבא, וגם חודשים חדשים ייווצרו איתה. מי שכבר משובץ נשאר."),
+  h("div", { class: "kv2" }, h("span", {}, "מתנדבים במשמרת"), h("div", { class: "step" }, capMinus, capNum, capPlus)), capApply, capMsg)); loadCap(); };
+const vCode = () => view("קוד הצטרפות", null, h("div", { class: "panel" }, h("p", { class: "mut sm", style: "margin-top:0" }, "הקוד הנוכחי לא מוצג מטעמי אבטחה. אפשר רק לקבוע קוד חדש."), h("label", {}, "קוד חדש", codeI), codeBtn));
+
+/* ---- action log: shift events come from the month docs (shared cache), the rest from log/{month}.x (1 read, cached for this visit) ---- */
+const LG_T = [["all", "הכל"], ["vol", "מתנדבים"], ["shift", "משמרות (צוות)"], ["mem", "חברים"], ["cfg", "חודשים והגדרות"], ["sup", "פניות"]];
+let lgY = new Date().getFullYear(), lgM = new Date().getMonth(), lgF = "all", lgN = 80, lgAll = [], lgOk = false;
+const lgC = {}, lgBox = h("div"), lgTitle = h("b", { class: "lgm" });
+const lgQ = h("input", { type: "search", placeholder: "חיפוש לפי שם או פעולה", autocomplete: "off", "aria-label": "חיפוש ביומן", oninput: () => { lgN = 80; lgPaint(); } }), lgFilt = h("div", { class: "flts" });
+const lgType = it => it.src === "s" ? (it.tg ? "shift" : "vol") : ({ mem: "mem", sup: "sup" }[String(it.a).split(".")[0]] || "cfg");
+const lgText = it => {
+  const w = it.tn || "משתמש", sh = it.src === "s" ? `${NAMES[it.i]} ${it.d}/${it.m + 1}` : "", hh = it.h ? ` (${HL[it.h]})` : "";
+  switch (it.a) {
+    case "add": return it.tg ? `הוסיף/ה את ${w} ל${sh}${hh}` : `נרשם/ה ל${sh}${hh}`;
+    case "rm": return it.tg ? `הסיר/ה את ${w} מ${sh}${hh}` : `ביטל/ה הרשמה ל${sh}${hh}`;
+    case "sw": return `הציע/ה למסירה את ${sh}${hh}`;
+    case "unsw": return `ביטל/ה הצעת מסירה של ${sh}${hh}`;
+    case "take": return `לקח/ה את ${sh}${hh}` + (it.ln ? ` מ${it.ln}` : "");
+    case "need": return `עדכן/ה דרישת מתנדבים ב${sh}`;
+    case "gp": return `שלח/ה התראת חוסר ל${sh}`;
+    case "lock": return `חסם/ה הרשמה ל${sh}`;
+    case "unlock": return `פתח/ה הרשמה ל${sh}`;
+    case "mem.approve": return `אישר/ה את ${w} כחבר/ה`;
+    case "mem.reject": return `דחה/תה את בקשת ההצטרפות של ${w}`;
+    case "mem.role": return `שינה/תה את התפקיד של ${w} מ${it.b} ל${it.v}`;
+    case "mem.status": return `${it.v === "מוקפא" ? "הקפיא/ה" : "הפעיל/ה"} את ${w}`;
+    case "mem.group": return `העביר/ה את ${w} מ${it.b} ל${it.v}`;
+    case "mem.edit": return `עדכן/ה פרטים של ${w}`;
+    case "mon.create": return `יצר/ה את החודש ${it.tg}`;
+    case "mon.createAll": return "יצר/ה מחדש את שני החודשים";
+    case "mon.clear": return `איפס/ה דרישות בחודש ${it.tg}`;
+    case "cfg.cap": return `שינה/תה את מקסימום המתנדבים ל-${it.v}`;
+    case "cfg.code": return "החליף/ה את קוד ההצטרפות";
+    case "sup.reply": return `השיב/ה לפנייה של ${w}`;
+    case "sup.close": return `סגר/ה את הפנייה של ${w}`;
+    default: return String(it.a || "");
+  }
+};
+const lgDet = it => it.a === "need" && it.b ? `דרישה (חצי ראשון/שני): ${it.b} ← ${it.v}` : it.a === "mem.edit" && it.b ? `${it.b} ← ${it.v}` : null;
+const lgPaint = () => {
+  lgFilt.replaceChildren(...LG_T.map(([k, l]) => h("button", { class: "flt", "aria-pressed": String(lgF === k), onclick: () => { lgF = k; lgN = 80; lgPaint(); } }, l)));
+  const q = lgQ.value.trim().toLowerCase();
+  const xs = lgAll.filter(it => (lgF === "all" || lgType(it) === lgF) && (!q || (String(it.un || "") + " " + lgText(it)).toLowerCase().includes(q))).sort((a, b) => b.t - a.t);
+  lgTitle.textContent = new Date(lgY, lgM, 1).toLocaleDateString("he-IL", { month: "long", year: "numeric" }) + " · " + xs.length;
+  const out = []; let last = "";
+  for (const it of xs.slice(0, lgN)) {
+    const dk = new Date(it.t).toDateString(); if (dk !== last) { last = dk; out.push(h("div", { class: "gday" }, dayLbl(it.t))); }
+    const dt = lgDet(it);
+    out.push(h("div", { class: "lgr" }, h("span", { class: "lgt" }, fmtH(it.t)), h("div", { class: "lgx" }, h("b", {}, it.un || "—"), " " + lgText(it), dt ? h("div", { class: "mut sm" }, dt) : null)));
+  }
+  if (!xs.length) out.push(empty("list", "אין פעולות להצגה", "אין רישומים בחודש הזה, או שהסינון מצמצם הכול."));
+  if (xs.length > lgN) out.push(h("button", { class: "btn ghost", onclick: () => { lgN += 80; lgPaint(); } }, "הצג עוד"));
+  lgBox.replaceChildren(...out);
+};
+const lgLoad = async force => {
+  lgBox.replaceChildren(loading()); const id = idOf(lgY, lgM);
+  try {
+    const [e, x] = await Promise.all([load(lgY, lgM, force), (async () => { if (lgC[id] && !force) return lgC[id]; const sn = await getDoc(doc(db, NS, GROUP, "log", id)); return (lgC[id] = sn.exists() && Array.isArray(sn.data().x) ? sn.data().x.map(z => ({ ...z, src: "x" })) : []); })()]);
+    const sh = Object.entries(e?.v?.cfg?.v === 3 ? e.v.shifts || {} : {}).flatMap(([k, s]) => { const m = /^d(\d+)_s([1-3])$/.exec(k); return m && Array.isArray(s.lg) ? s.lg.map(z => ({ ...z, src: "s", tg: z.tg, d: +m[1], i: +m[2] - 1, m: lgM, y: lgY })) : []; });
+    lgAll = [...sh, ...x]; lgOk = true; lgPaint();
+  } catch { failBox(lgBox); }
+};
+const lgStep = n => () => { const d = new Date(lgY, lgM + n, 1), t = new Date(), lim = new Date(t.getFullYear(), t.getMonth() + 1, 1); if (d > lim) return; lgY = d.getFullYear(); lgM = d.getMonth(); lgN = 80; lgLoad(); };
+const vLog = () => { view("יומן פעולות", refB(() => canRefresh() ? lgLoad(true) : toast("אפשר לרענן שוב בעוד מספר שניות")),
+  h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: lgStep(-1) }, ico("cr")), lgTitle, h("button", { "aria-label": "חודש הבא", onclick: lgStep(1) }, ico("cl"))), lgQ, lgFilt, lgBox);
+  if (lgOk) lgPaint(); else lgLoad(); };
+const order = [
+  mkTile("sup", "mail", "פניות משתמשים", "שיחות פתוחות מהמשתמשים", supCnt, vSup),
+  mkTile("sys", "shield", "מצב מערכת", "בודק…", sysChip, vSys),
+  ...(isRoot ? [mkTile("req", "plus", "בקשות הצטרפות", "מצטרפים שממתינים לאישור", reqCnt, vReq)] : []),
+  mkTile("mem", "user", "חברים", "תפקידים, קבוצות ועריכה", null, vMem),
+  mkTile("log", "eye", "יומן פעולות", "מי שינה מה ומתי", null, vLog),
+  mkTile("mon", "cal", "חודשים", "יצירה ואיפוס דרישות", monChip, vMon),
+  mkTile("cap", "list", "מקסימום מתנדבים", "מגבלת הרשמה למשמרת", null, vCap),
+  mkTile("upd", "play", "בדיקת עדכונים", "עדכונים פעילים ופגי תוקף", null, openUpdAudit),
+  ...(isRoot ? [mkTile("code", "lock", "קוד הצטרפות", "קביעת קוד חדש", null, vCode)] : [])];
+const updSys = () => { const lv = sysSt?.lv; tiles.sys.ts.textContent = lv ? (SYS_LBL[lv] || "") : "בודק…"; sysChip.textContent = lv === "bad" ? "תקלה" : "יש התראות"; setLvl("sys", lv === "bad" ? "r" : lv === "warn" ? "a" : ""); };
+const supCount = async () => { try { const n = (await Promise.all(gids.map(g => getCountFromServer(query(collection(db, NS, g, "support"), where("st", "==", "open"))).then(x => x.data().count).catch(() => 0)))).reduce((a, b) => a + b, 0); supCnt.textContent = String(n); setLvl("sup", n ? "a" : ""); } catch {} };
+const reqCount = async () => { if (!isRoot) return; try { const n = (await getCountFromServer(query(collection(db, NS + "_requests")))).data().count; reqCnt.textContent = String(n); setLvl("req", n ? "a" : ""); } catch {} };   // count only: no documents are read
+home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys, t)); supCount(); reqCount();
   }
 
   /* ---------- staff: instructor / admin ---------- */
@@ -2233,15 +2375,17 @@ sysShow();
   async function staffEdit(id, k, edit) {
     const ref = doc(db, NS, GROUP, "months", id), lref = doc(db, NS, GROUP, "log", id);
     let hu = null;
-    const ns = await runTransaction(db, async tx => {
+    const ns = await lgTry(lg => runTransaction(db, async tx => {
       const s = (await tx.get(ref)).data()?.shifts?.[k]; if (!s) throw new Error("gone");
       const r = edit(s), upd = {}; for (const [f, v] of Object.entries(r.upd)) upd[`shifts.${k}.${f}`] = v;
-      tx.update(ref, { ...upd, lw: k });   // lw names the one shift touched (required by the Rules for instructors)
+      const tn = r.tg ? (s.s?.[r.tg]?.n ?? r.ns?.s?.[r.tg]?.n ?? null) : null, mq = x => `${x?.a ?? 0}/${x?.b ?? 0}`;
+      const lgn = lg ? lgPush(s.lg, lgEntry(r.act, { ...(r.tg ? { tg: r.tg } : {}), ...(tn ? { tn } : {}), ...(r.act === "need" ? { b: mq(s.min), v: mq(r.ns?.min) } : {}) })) : s.lg;
+      tx.update(ref, { ...upd, lw: k, ...(lg ? { [`shifts.${k}.lg`]: lgn } : {}) });   // lw names the one shift touched (required by the Rules for instructors)
       if (r.hist) tx.set(doc(db, NS, GROUP, "history", r.hist.uid), { m: { [id]: (r.hist.add ? arrayUnion : arrayRemove)(r.hist.code) } }, { merge: true });
       hu = r.hist?.uid ?? null;
       tx.set(lref, { e: arrayUnion({ u: user.uid, t: Date.now(), a: r.act, s: k, tg: r.tg || null, ...(r.p ? { p: 1 } : {}) }) }, { merge: true });   // p: 1 = "send a push about this shortage" (read by SzmcPusher.gs)
-      return r.ns;
-    });
+      return lg ? { ...r.ns, lg: lgn } : r.ns;
+    }));
     const e = mem.get(id); if (e?.v?.shifts) { e.v.shifts[k] = ns; e.t = Date.now(); }
     if (hu === user.uid) histC = null;   // my own history changed: reload on next view
     bumpAct();
@@ -2596,6 +2740,7 @@ sysShow();
   }).observe(document.body, { childList: true });
   function nvRoot() {
     const home = $app.querySelector("nav.tabs");
+    if (home && adminBack) { const f = adminBack; f(); return nvG(); }
     if (home && tab !== homeTab()) { tab = homeTab(); shell(); return nvG(); }
     if (!home && authMode === "up") { screenLogin("in"); return nvG(); }
     toast("לחץ שוב על חזרה כדי לצאת", 3000);   // no guard re-pushed: a 2nd back now leaves the app
