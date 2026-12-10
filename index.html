@@ -2070,11 +2070,11 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     }
     const renderMem = () => {
       const all = Object.entries(dir), q = memQ.value.trim().toLowerCase(), qd = q.replace(/\D/g, "");
-      if (all.length < 7) { fRole = "all"; fGrp = "all"; }   // search + filters appear only for a longer list
-      memQW.hidden = all.length < 7;
+      if (all.length < 7 && !isRoot) { fRole = "all"; fGrp = "all"; }   // search + filters appear only for a longer list
+      memQW.hidden = all.length < 7 && !isRoot;
       const chip = (cl, on, l, f) => h("button", { class: "flt" + cl, "aria-pressed": String(on), onclick: f }, l);
       memFilt.replaceChildren(...[["all", "הכל"], ["volunteer", "מתנדבים"], ["instructor", "מדריכים"], ["admin", "מנהלים"], ["frozen", "מוקפאים"]].map(([k, l]) => chip("", fRole === k, l, () => { fRole = k; renderMem(); })),
-        ...(isRoot ? [["all", "כל הקבוצות"], ...gids.map(g => [g, GROUPS[g] || g])].map(([k, l]) => chip(" g", fGrp === k, l, () => { fGrp = k; renderMem(); })) : []));
+        ...(isRoot ? [["all", "כל הקבוצות"], ...gids.map(g => [g, (GROUPS[g] || g) + " · " + all.filter(([, e]) => (e.g || GROUP) === g).length])].map(([k, l]) => chip(" g", fGrp === k, l, () => { fGrp = k; renderMem(); })) : []));
       const xs = all.filter(([uid, e]) => (fRole === "all" || (fRole === "frozen" ? e.st !== "active" : e.st === "active" && e.role === fRole)) && (fGrp === "all" || (e.g || GROUP) === fGrp)
         && (!q || String(e.n || "").toLowerCase().includes(q) || uid.toLowerCase().includes(q) || (qd && String(e.ph || "").replace(/\D/g, "").includes(qd)))).sort((a, b) => a[1].n.localeCompare(b[1].n, "he"));
       memCnt.textContent = xs.length === all.length ? String(all.length) : xs.length + "/" + all.length; memCnt.hidden = !all.length;
@@ -2252,7 +2252,8 @@ const setLvl = (k, l) => {   // tile border + badge colour: red = significant pr
   if (t.chip) { t.chip.className = "chip " + (l === "r" ? "red" : "amber"); t.chip.hidden = !l; }
   adminLv[k] = l; adminDot();
 };
-const home = () => { adminBack = null; page.replaceChildren(h("h1", {}, "ניהול"), h("div", { class: "agrid" }, ...order)); updSys(); window.scrollTo(0, 0); };
+const scopeTxt = isRoot ? "מנהל ראשי · רואה ומנהל את כל הקבוצות" : "מנהל קבוצה · " + (GROUPS[GROUP] || GROUP) + " בלבד";
+const home = () => { adminBack = null; page.replaceChildren(h("h1", {}, "ניהול"), h("p", { class: "mut sm", style: "margin:2px 0 0" }, scopeTxt), h("div", { class: "agrid" }, ...order)); updSys(); window.scrollTo(0, 0); };
 const view = (title, extra, ...kids) => { adminBack = home; page.replaceChildren(h("div", { class: "vhead" }, h("button", { class: "vback", "aria-label": "חזרה לניהול", onclick: home }, ico("cr")), h("h1", {}, title), extra || null), ...kids); window.scrollTo(0, 0); };
 const refB = fn => h("button", { class: "lnk", onclick: fn }, "רענון");
 
@@ -2261,7 +2262,25 @@ const vSup = () => { view("פניות משתמשים", null, h("div", { class: "
 const loadReqs = async () => { reqBox.replaceChildren(loading()); if (await ensureReqs()) renderReqs(); else failBox(reqBox); };
 const vReq = () => { view("בקשות הצטרפות", refB(() => loadReqs()), reqBox); if (!reqOk) loadReqs(); else renderReqs(); };
 const loadMem = async () => { memBox.replaceChildren(loading()); if (await ensureDir()) renderMem(); else failBox(memBox); };
-const vMem = () => { view("חברים", refB(() => { dirOk = false; loadMem(); }), memQW, memBox); if (!dirOk) loadMem(); else renderMem(); };
+const syncBtn = h("button", { class: "lnk" }, "סנכרון הרשימה מהמקור"); let syncArm = 0;
+const syncReset = () => { syncArm = 0; syncBtn.textContent = "סנכרון הרשימה מהמקור"; };
+syncBtn.onclick = async () => {   // rebuilds every group's directory from its members collection. Reads one doc per member, once, only on confirmation
+  if (!syncArm) { syncArm = 1; syncBtn.textContent = "לחץ שוב לאישור (קורא את כל החברים פעם אחת)"; setTimeout(() => { if (syncArm === 1) syncReset(); }, 6000); return; }
+  syncArm = 2; busy(syncBtn, true);
+  try {
+    await ensureDir();
+    const res = await Promise.all(gids.map(async g => (await getDocs(collection(db, NS, g, "members"))).docs));   // all groups are read first: nothing is written if a read fails
+    for (const [i, g] of gids.entries()) {
+      const m = {};
+      for (const d of res[i]) { const x = d.data(), { g: _g, ...o } = dir[d.id] || {}; m[d.id] = clean({ ...o, n: x.n, ph: x.ph, role: x.role, st: x.status }); }
+      await setDoc(dRef(g), { m });
+    }
+    logAct("mem.sync", { v: gids.map((g, i) => (GROUPS[g] || g) + " " + res[i].length).join(" · ") });
+    dirOk = false; toast("הרשימה סונכרנה"); await loadMem();
+  } catch (er) { toast(er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הסנכרון נכשל"); }
+  busy(syncBtn, false); syncReset();
+};
+const vMem = () => { view("חברים", refB(() => { dirOk = false; loadMem(); }), h("p", { class: "mut sm", style: "margin:2px 0 0" }, scopeTxt), isRoot ? h("div", { class: "vact" }, syncBtn) : null, memQW, memBox); if (!dirOk) loadMem(); else renderMem(); };
 const vMon = async () => { view("חודשים", null, h("div", { class: "panel" }, monBox)); if (monOk) return renderMonths(); monBox.replaceChildren(loading()); if (await ensureMonths()) renderMonths(); else failBox(monBox); };
 const vCap = () => { view("מקסימום מתנדבים", null, h("div", { class: "panel" }, h("p", { class: "mut sm", style: "margin-top:0" }, "כמה מתנדבים יכולים להירשם בכל חצי משמרת. ההגדרה חלה על כל המשמרות הקרובות, בחודש הנוכחי ובחודש הבא, וגם חודשים חדשים ייווצרו איתה. מי שכבר משובץ נשאר."),
   h("div", { class: "kv2" }, h("span", {}, "מתנדבים במשמרת"), h("div", { class: "step" }, capMinus, capNum, capPlus)), capApply, capMsg)); loadCap(); };
@@ -2291,6 +2310,7 @@ const lgText = it => {
     case "mem.status": return `${it.v === "מוקפא" ? "הקפיא/ה" : "הפעיל/ה"} את ${w}`;
     case "mem.group": return `העביר/ה את ${w} מ${it.b} ל${it.v}`;
     case "mem.edit": return `עדכן/ה פרטים של ${w}`;
+    case "mem.sync": return "סנכרן/ה את רשימת החברים מהמקור";
     case "mon.create": return `יצר/ה את החודש ${it.tg}`;
     case "mon.createAll": return "יצר/ה מחדש את שני החודשים";
     case "mon.clear": return `איפס/ה דרישות בחודש ${it.tg}`;
@@ -2301,7 +2321,7 @@ const lgText = it => {
     default: return String(it.a || "");
   }
 };
-const lgDet = it => it.a === "need" && it.b ? `דרישה (חצי ראשון/שני): ${it.b} ← ${it.v}` : it.a === "mem.edit" && it.b ? `${it.b} ← ${it.v}` : null;
+const lgDet = it => it.a === "mem.sync" && it.v ? it.v : it.a === "need" && it.b ? `דרישה (חצי ראשון/שני): ${it.b} ← ${it.v}` : it.a === "mem.edit" && it.b ? `${it.b} ← ${it.v}` : null;
 const lgPaint = () => {
   lgFilt.replaceChildren(...LG_T.map(([k, l]) => h("button", { class: "flt", "aria-pressed": String(lgF === k), onclick: () => { lgF = k; lgN = 80; lgPaint(); } }, l)));
   const q = lgQ.value.trim().toLowerCase();
