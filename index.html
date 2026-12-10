@@ -306,8 +306,9 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 nav.tabs .tab{position:relative}nav.tabs .tab.adot::after{content:"";position:absolute;top:6px;inset-inline-end:calc(50% - 20px);width:10px;height:10px;border-radius:50%;border:2px solid var(--sf);background:var(--am)}nav.tabs .tab.adot.ar::after{background:var(--rd)}
 .lgr{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.lgt{color:var(--mut);font-size:.8rem;min-width:42px;padding-top:2px}.lgx{flex:1;min-width:0;overflow-wrap:anywhere}.lgm{text-align:center}
 /* ---------- motion layer: transitions everywhere; deliberately NOT disabled by prefers-reduced-motion ---------- */
-@keyframes fxin{from{opacity:0;transform:translate3d(var(--dx,0px),10px,0)}}
-.fx{animation:fxin .3s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes fxin{from{opacity:0;transform:translate3d(var(--dx,0px),0,0)}}
+.fx{animation:fxin .22s cubic-bezier(.22,.61,.36,1) backwards}
+body{overflow-x:clip}
 @keyframes bkin{from{opacity:0}}
 .back{animation:bkin .2s ease-out}
 @keyframes toastin{from{opacity:0;transform:translateY(12px)}}
@@ -673,7 +674,7 @@ const $app = document.getElementById("app");
 const show = (...nodes) => $app.replaceChildren(...nodes);
 /* motion helpers: fx() replays the enter animation on an element (dx = start offset in px, negative = from the left); the class is removed afterwards so no transform lingers */
 const fx = (el, dx = 0) => { if (!el) return; el.style.setProperty("--dx", dx + "px"); el.classList.remove("fx"); void el.offsetWidth; el.classList.add("fx"); clearTimeout(el._fx); el._fx = setTimeout(() => el.classList.remove("fx"), 450); };
-const fxr = (el, ...n) => { el.replaceChildren(...n); fx(el); };
+const fxr = (el, ...n) => { el.replaceChildren(...n); if (el._rd) fx(el); el._rd = 1; };   // the first fill is covered by the page transition; only later changes (filters) animate
 let shTab = null;   // the tab that was last drawn by shell(), to animate only real tab changes
 (() => {   // exit animations for sheets, dialogs, the menu and toasts
   new MutationObserver(recs => {
@@ -821,7 +822,7 @@ if (!FIREBASE_CONFIG.projectId) {
 
   /* ---------- auth screens ---------- */
   let aPrev = null;
-  const authBox = (...n) => { const a = h("div", { class: "auth" }, ...n); show(a); const m = authMode; fx(a, aPrev === "in" && m === "up" ? -22 : aPrev === "up" && m === "in" ? 22 : 0); aPrev = m; };
+  const authBox = (...n) => { const a = h("div", { class: "auth" }, ...n); show(a); const m = authMode; fx(a, aPrev === "in" && m === "up" ? -12 : aPrev === "up" && m === "in" ? 12 : 0); aPrev = m; };
   function screenMsg(title, body, retry) {
     authMode = null;
     authBox(logo(), h("h1", {}, title), h("p", { class: "sub" }, body),
@@ -1373,7 +1374,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         h("button", { class: "tab" + (k === tab ? " on" : ""), "data-k": k, "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; shell(); } }, ico(i), l)))));
     placeDisc(); refreshDots(); loadUpd(); sysLoad(); adminDot();
     window.scrollTo(0, 0);
-    if (shTab !== tab) { const ks = tabsFor().map(x => x[0]), a = ks.indexOf(shTab), b = ks.indexOf(tab); fx(main, a < 0 || b < 0 ? 0 : (b > a ? -1 : 1) * 28); shTab = tab; }   // RTL: a tab further left brings the page in from the left
+    if (shTab !== tab) { const ks = tabsFor().map(x => x[0]), a = ks.indexOf(shTab), b = ks.indexOf(tab); fx(main, a < 0 || b < 0 ? 0 : (b > a ? -1 : 1) * 12); shTab = tab; }   // RTL: a tab further left brings the page in from the left
     ({ board: tBoard, mine: tMine, upcoming: tUpcoming, gaps: tGaps, me: tMe, admin: tAdmin })[tab](main);
   }
 
@@ -1978,7 +1979,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
 
   function tBoard(main) {
     const stats = h("div", { class: "stats" }), hero = h("div"), title = h("h2"), grid = h("div", { class: "grid" }), info = h("span", { class: "mut sm" });
-    let mdx = 0; const step = n => () => { mdx = n > 0 ? -26 : 26; const d = new Date(cur.y, cur.m + n, 1); cur = { y: d.getFullYear(), m: d.getMonth() }; paint(); };
+    let mdx = 0; const step = n => () => { mdx = n > 0 ? -14 : 14; const d = new Date(cur.y, cur.m + n, 1); cur = { y: d.getFullYear(), m: d.getMonth() }; paint(); };
     const btnRef = h("button", { class: "lnk", onclick: () => canRefresh() ? paint(true) : toast("אפשר לרענן שוב בעוד מספר שניות") }, "רענן");
     const first = String(member?.n || "").trim().split(/\s+/)[0];
     const hr = new Date().getHours(), gt = hr >= 5 && hr < 12 ? ["בוקר טוב", "sun"] : hr >= 12 && hr < 17 ? ["צהריים טובים", "sun"] : hr >= 17 && hr < 22 ? ["ערב טוב", "moon"] : ["לילה טוב", "moon"];
@@ -2027,7 +2028,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
           "aria-label": `${d}${mine ? ", אני רשום" : ""}${ms ? `, חסרים ${ms}` : ""}`, onclick: () => openDay(y, m, d) },
           h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => isStaff() ? h("span", { class: "cap" }, staffHalf(s, "a") === staffHalf(s, "b") ? h("i", { class: staffHalf(s, "a") }) : ["a", "b"].map(x => h("i", { class: staffHalf(s, x) }))) : h("i", { class: s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
       }
-      grid.replaceChildren(...cells); fx(grid, mdx); mdx = 0; paintHero();
+      grid.replaceChildren(...cells); if (mdx) fx(grid, mdx); mdx = 0; paintHero();
       const fl = flat(e, y, m), mineN = isStaff() ? fl.filter(x => !past(x.s)).reduce((t, x) => t + Object.keys(x.s.s || {}).length, 0) : fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
       stats.replaceChildren(h("div", { class: "stat" }, h("b", {}, String(mineN)), h("span", {}, isStaff() ? "משובצים למשמרות הבאות" : "המשמרות הקרובות שלי")),
         h("button", { class: "stat", onclick: () => { tab = "gaps"; shell(); } }, h("b", {}, String(gapN)), h("span", {}, "משמרות עם חוסר")));
@@ -2315,8 +2316,8 @@ const setLvl = (k, l) => {   // tile border + badge colour: red = significant pr
 };
 const scopeTxt = isRoot ? "מנהל ראשי · רואה ומנהל את כל הקבוצות" : "מנהל קבוצה · " + (GROUPS[GROUP] || GROUP) + " בלבד";
 let hFirst = true;
-const home = () => { adminBack = null; page.replaceChildren(h("h1", {}, "ניהול"), h("p", { class: "mut sm", style: "margin:2px 0 0" }, scopeTxt), h("div", { class: "agrid" }, ...order)); if (!hFirst) fx(page, 26); hFirst = false; updSys(); window.scrollTo(0, 0); };
-const view = (title, extra, ...kids) => { adminBack = home; page.replaceChildren(h("div", { class: "vhead" }, h("button", { class: "vback", "aria-label": "חזרה לניהול", onclick: home }, ico("cr")), h("h1", {}, title), extra || null), ...kids); fx(page, -26); window.scrollTo(0, 0); };
+const home = () => { adminBack = null; page.replaceChildren(h("h1", {}, "ניהול"), h("p", { class: "mut sm", style: "margin:2px 0 0" }, scopeTxt), h("div", { class: "agrid" }, ...order)); if (!hFirst) fx(page, 12); hFirst = false; updSys(); window.scrollTo(0, 0); };
+const view = (title, extra, ...kids) => { adminBack = home; page.replaceChildren(h("div", { class: "vhead" }, h("button", { class: "vback", "aria-label": "חזרה לניהול", onclick: home }, ico("cr")), h("h1", {}, title), extra || null), ...kids); fx(page, -12); window.scrollTo(0, 0); };
 const refB = fn => h("button", { class: "lnk", onclick: fn }, "רענון");
 
 const vSys = () => { view("מצב מערכת", sysBtn, sysBox); if (Date.now() - sysAt > 12e4) { sysAt = Date.now(); sysShow(); } };
@@ -2646,7 +2647,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
       const pv = sel; sel = i;
       tabs.forEach((t, j) => { t.classList.toggle("on", j === i); t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
       panels.forEach((p, j) => p && p.classList.toggle("off", j !== i));
-      if (pv !== i && panels[i]) fx(panels[i], (i > pv ? -1 : 1) * 24);
+      if (pv !== i && panels[i]) fx(panels[i], (i > pv ? -1 : 1) * 12);
       scroller.scrollTop = 0; if (focus) tabs[i].focus();
     };
     [0, 1, 2].forEach(i => {
