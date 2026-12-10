@@ -1002,7 +1002,7 @@ if (!FIREBASE_CONFIG.projectId) {
   const bumpAct = () => progSet(me => { if (!me.f) me.f = Date.now(); me.a = (me.a || 0) + 1; });   // one successful sign-up / removal / take / staff edit
   const graduated = () => { const me = (user && progAll()[user.uid]) || {}; return !!me.f && Date.now() - me.f >= 14 * 864e5 && (me.a || 0) >= 5; };
   const guidePill = () => guideNew() && !graduated();
-  let updN = 0;
+  let updN = 0, sysSt = null, sysT = 0;   // sysSt: evaluated system-health state of this admin's own group (see sysLoad)
   /* ---------- alerts: ONE general field on the member card: members/{uid}.al = { key: ms-timestamp }, written by staff when something is waiting for that member.
      The card is already read at every app start, so a dot costs 0 extra reads and needs no listener. "Seen" is kept per device in localStorage.
      New alert type = one line in ALERTS below + its key in szAlOk (Rules). dots: where the red dot shows ("menu" = hamburger button, "sup" row etc. are read by the UI). ---------- */
@@ -1015,8 +1015,29 @@ if (!FIREBASE_CONFIG.projectId) {
   const alSeen = (k, ts = 0) => { const t = Math.max(alTs(k), ts);   // ts = newest message actually shown, so a stale card can never bring the dot back
     try { localStorage.setItem(alKey(k), String(t)); } catch { alMem[k] = t; } refreshDots(); };
   const alPut = (g, uid, k, ts = Date.now()) => setDoc(doc(db, NS, g, "members", uid), { al: { [k]: ts } }, { merge: true });   // staff side: 1 write, only when an alert is created
-  const refreshDots = () => document.querySelector(".mbtn:not(.bell)")?.classList.toggle("hasdot", guideNew() || updN > 0 || alAny("menu"));   // red dot on the hamburger while the guide or an update wasn't fully viewed
+  const refreshDots = () => document.querySelector(".mbtn:not(.bell)")?.classList.toggle("hasdot", guideNew() || updN > 0 || alAny("menu") || sysSt?.lv === "bad");   // red dot on the hamburger while the guide or an update wasn't fully viewed
   const loadUpd = () => stP.then(m => { updN = m ? m.unseen(roleKey()).length : 0; refreshDots(); });
+
+/* ---------- system health (admin only): SzmcPusher.gs writes szmc/{gid}/sys/health about every 10 min; the app only reads it (never listens) ---------- */
+const sysAgo = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return m < 1 ? "ממש עכשיו" : m < 60 ? "לפני " + m + " דק׳" : m < 1440 ? "לפני " + Math.round(m / 60) + " שע׳" : "לפני " + Math.round(m / 1440) + " ימים"; };
+const sysEval = d => {   // doc -> { lv: none | ok | warn | bad, ... }. "Stopped" is judged HERE: a dead script cannot report its own death
+  if (!d || typeof d.t !== "number") return { lv: "none" };
+  const now = Date.now(), ev = (d.ev || 10) * 6e4, age = now - d.t, lim = d.lim || {}, td = d.td || {};
+  const er = (d.er || []).filter(e => now - e.t < 36e5), pf = lim.f ? (td.f || 0) / lim.f : 0, pm = lim.ms ? (td.ms || 0) / lim.ms : 0, r = { age, er, pf, pm };
+  if (age > ev * 2.5) return { lv: "bad", why: "stale", ...r };
+  if (d.lt && now - d.lt > Math.max(ev * 3, 18e5)) return { lv: "bad", why: "fail", ...r };
+  if (pf >= 1 || pm >= 1) return { lv: "bad", why: "quota", ...r };
+  if (er.length || pf >= .8 || pm >= .8) return { lv: "warn", why: er.length ? "err" : "quota", ...r };
+  return { lv: "ok", ...r };
+};
+const SYS_LBL = { ok: "הכול תקין", warn: "יש התראות", bad: "דורש בדיקה", none: "אין דיווח עדיין", denied: "אין הרשאת קריאה" };
+const sysLoad = async force => {   // background check for admins: ONE read of their own group's doc, at most every 30 min; failures are silent
+  if (member?.role !== "admin" || (!force && sysT && Date.now() - sysT < 18e5)) return;
+  sysT = Date.now();
+  try { const s = await getDoc(doc(db, NS, GROUP, "sys", "health")); sysSt = sysEval(s.exists() ? s.data() : null); }
+  catch (e) { sysSt = { lv: e?.code === "permission-denied" ? "denied" : "none" }; }
+  refreshDots();
+};
   /* admin check (home screen): which update stories are still live and which expired (older than TTL), so expired ones can be folded into the guide */
   const openUpdAudit = () => stP.then(m => {
     if (!m) return toast("רשימת העדכונים לא נטענה");
@@ -1237,7 +1258,8 @@ if (!FIREBASE_CONFIG.projectId) {
       h("nav", { class: "dnav", "aria-label": "תפריט" },
         h("button", { class: "ditem", onclick: () => { close(); tab = "me"; shell(); } }, ico("gear"), h("span", {}, "הגדרות"), ico("cl")),
         h("button", { class: "ditem", onclick: () => { close(); openContact(); } }, h("i", { class: "dwrap" }, ico("mail"), alOn("sup") ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "צור קשר", h("small", { class: "dsub" }, "תמיכה טכנית והצעות ייעול")), ico("cl")),
-        h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwrap" }, ico("help"), guideNew() ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מדריך שימוש", guideNew() ? null : h("small", { class: "dsub" }, "נצפה • לחץ לצפיה חוזרת")), ico("cl")),
+        ...(member?.role === "admin" ? [h("button", { class: "ditem", onclick: () => { close(); tab = "admin"; shell(); } }, h("i", { class: "dwrap" }, ico("shield"), sysSt?.lv === "bad" ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מצב מערכת", h("small", { class: "dsub" }, SYS_LBL[sysSt?.lv] || "בודק…")), ico("cl"))] : []),
+h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwrap" }, ico("help"), guideNew() ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מדריך שימוש", guideNew() ? null : h("small", { class: "dsub" }, "נצפה • לחץ לצפיה חוזרת")), ico("cl")),
         h("button", { class: "ditem", onclick: () => {   // already running as an installed app: nothing to do; otherwise go to the setup wizard
           const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
           if (installed) { close(); toast("האפליקציה כבר מותקנת במכשיר"); } else location.href = "plugs/setup-wizard.html";
@@ -1261,7 +1283,7 @@ if (!FIREBASE_CONFIG.projectId) {
         bellBtn(), h("button", { class: "mbtn", "aria-label": "תפריט", "aria-haspopup": "dialog", onclick: openMenu }, ico("menu"))),
       main, h("nav", { class: "tabs", "aria-label": "ניווט ראשי" }, h("div", { class: "dock" }, h("span", { class: "disc", "aria-hidden": "true" }, ""), ...tabsFor().map(([k, l, i]) =>
         h("button", { class: "tab" + (k === tab ? " on" : ""), "data-k": k, "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; shell(); } }, ico(i), l)))));
-    placeDisc(); refreshDots(); loadUpd();
+    placeDisc(); refreshDots(); loadUpd(); sysLoad();
     window.scrollTo(0, 0);
     ({ board: tBoard, mine: tMine, upcoming: tUpcoming, gaps: tGaps, me: tMe, admin: tAdmin })[tab](main);
   }
@@ -2114,9 +2136,39 @@ if (!FIREBASE_CONFIG.projectId) {
       run(async () => { await setDoc(ref(NS, GROUP, "private", "joinCode"), { code: c }); codeI.value = ""; }, "הקוד עודכן");
     } }, "עדכן קוד");
 
-    main.append(h("h1", {}, "ניהול"), ...(isRoot ? [h("h2", { class: "sec" }, "בקשות הצטרפות"), reqBox] : []), h("h2", { class: "sec" }, "פניות לתמיכה"), h("p", { class: "mut sm" }, "שיחות פתוחות נטענות רק בלחיצה, בלי האזנה ברקע."), h("div", { class: "acts2" }, supBtn), supBox, h("h2", { class: "sec" }, "חברים"), memBox,
+    /* system health block: 1 read per group (the main admin: 2) each time this screen opens or on refresh; failures are silent */
+const sysBox = h("div", { class: "list" }, loading("טוען…", true)), sysBtn = h("button", { class: "b2" }, "רענון");
+const sysRow = (k, v) => h("div", { class: "kv2" }, h("b", {}, k), h("span", {}, v));
+const sysN = n => Number(n || 0).toLocaleString("he-IL");
+const SYS_KIND = { group: "קבוצה", fcm: "שליחת התראות", inbox: "מסך התראות", token: "ניקוי טוקנים" };
+const sysShow = async () => {
+  busy(sysBtn, true);
+  let denied = false, failed = 0;
+  const ds = (await Promise.all(gids.map(g => getDoc(ref(NS, g, "sys", "health")).then(s => s.exists() ? { ...s.data(), g } : null).catch(e => { failed++; if (e?.code === "permission-denied") denied = true; return null; })))).filter(Boolean);
+  busy(sysBtn, false);
+  const own = ds.find(x => x.g === GROUP); if (own) { sysSt = sysEval(own); sysT = Date.now(); refreshDots(); }
+  if (!ds.length) { sysBox.replaceChildren(empty("alert", denied ? "אין הרשאת קריאה" : failed ? "לא ניתן לטעון" : "אין דיווח עדיין", denied ? "צריך להוסיף ל-Rules כלל קריאה לנתיב sys." : failed ? "בדוק חיבור." : "הסקריפט כותב דיווח כל כ-10 דקות. אם עבר זמן, בדוק ב-Apps Script את ה-Trigger.")); return; }
+  const best = ds.slice().sort((a, b) => b.t - a.t)[0], st = sysEval(best), td = best.td || {}, lim = best.lim || {}, now = Date.now(), seen = new Set();
+  const er = ds.flatMap(x => x.er || []).filter(e => { const k = [e.t, e.g, e.k, e.m].join("|"); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.t - a.t).slice(0, 8);
+  const pct = (v, l) => l ? " (" + Math.round(100 * v / l) + "%)" : "";
+  const msg = { stale: "הסקריפט לא דיווח " + sysAgo(st.age).replace("לפני ", "מזה ") + ". בדוק ב-Apps Script את Triggers ואת Executions.", fail: "הסקריפט רץ אבל כל הקבוצות נכשלות. בדוק את השגיאות למטה.", quota: st.lv === "bad" ? "השימוש הגיע למכסה היומית." : "השימוש היומי עבר 80% מהמכסה.", err: "היו שגיאות בשעה האחרונה." }[st.why];
+  sysBox.replaceChildren(
+    h("div", { class: "panel" }, h("div", { class: "row2" }, h("b", {}, "מצב כללי"), h("span", { class: "chip " + ({ warn: "amber", bad: "red", none: "gray" }[st.lv] || "") }, SYS_LBL[st.lv])), msg ? h("p", { class: "mut sm" }, msg) : null),
+    h("div", { class: "panel" },
+      sysRow("דיווח אחרון", sysAgo(now - best.t)), sysRow("מחזור אחרון שהצליח", best.lt ? sysAgo(now - best.lt) : "עדיין לא"),
+      sysRow("קריאות UrlFetch היום", sysN(td.f) + (lim.f ? " מתוך " + sysN(lim.f) : "") + pct(td.f, lim.f)),
+      sysRow("זמן ריצה היום", Math.round((td.ms || 0) / 6e4) + (lim.ms ? " דק׳ מתוך " + Math.round(lim.ms / 6e4) : " דק׳") + pct(td.ms, lim.ms)),
+      sysRow("Firestore של הסקריפט", sysN(td.r) + " קריאות · " + sysN(td.w) + " כתיבות"),
+      sysRow("התראות היום", sysN(td.po) + " נשלחו · " + sysN(td.pe) + " נכשלו · " + sysN(td.pd) + " טוקנים מתים"),
+      sysRow("מחזורים היום", sysN(td.n) + (td.mx ? " · הארוך " + Math.round(td.mx / 1e3) + " שנ׳" : "")),
+      h("p", { class: "mut sm" }, "הספירה היא של הסקריפט בלבד, לא של האפליקציה. נכון ל-" + fmtT(best.t) + ".")),
+    er.length ? h("div", { class: "panel" }, h("b", {}, "שגיאות אחרונות"), ...er.map(e => h("div", { class: "kv2" }, h("div", {}, h("div", { class: "mut sm" }, fmtT(e.t) + " · " + (e.g === "*" ? "כללי" : GROUPS[e.g] || e.g) + " · " + (SYS_KIND[e.k] || e.k) + (e.c > 1 ? " · ×" + e.c : "")), h("div", { class: "sm", dir: "ltr", style: "text-align:left;word-break:break-word" }, e.m))))) : h("p", { class: "mut sm" }, "אין שגיאות רשומות."));
+};
+sysBtn.onclick = sysShow;
+main.append(h("h1", {}, "ניהול"), h("h2", { class: "sec" }, "מצב מערכת"), h("p", { class: "mut sm" }, "דיווח מהסקריפט של ההתראות. נטען פעם אחת בפתיחת המסך."), sysBox, h("div", { class: "acts2" }, sysBtn), ...(isRoot ? [h("h2", { class: "sec" }, "בקשות הצטרפות"), reqBox] : []), h("h2", { class: "sec" }, "פניות לתמיכה"), h("p", { class: "mut sm" }, "שיחות פתוחות נטענות רק בלחיצה, בלי האזנה ברקע."), h("div", { class: "acts2" }, supBtn), supBox, h("h2", { class: "sec" }, "חברים"), memBox,
       h("h2", { class: "sec" }, "חודשים"), monBox, ...(isRoot ? [h("h2", { class: "sec" }, "קוד הצטרפות"),
       h("p", { class: "mut sm" }, "הקוד הנוכחי לא מוצג מטעמי אבטחה. אפשר רק לקבוע קוד חדש."), h("label", {}, "קוד חדש", codeI), codeBtn] : []));
+sysShow();
     try {
       const [rs, gs, ...rest] = await Promise.all([isRoot ? getDocs(query(collection(db, NS + "_requests"), limit(50))) : Promise.resolve({ docs: [] }), getDoc(ref(NS, GROUP)),
         ...gids.map(g => getDoc(dRef(g))), ...mids.map(([y, m]) => getDoc(ref(NS, GROUP, "months", idOf(y, m))))]);
