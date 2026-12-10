@@ -290,6 +290,11 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .tl{display:block;width:100%;text-align:start;border:1.5px solid var(--ln);background:var(--sf);border-radius:14px;padding:10px 12px;font-weight:700}.tl small{display:block;font-weight:600;color:var(--mut);font-size:.8rem}.tl[aria-checked=true]{border-color:var(--br);background:var(--tint);box-shadow:0 0 0 1.5px var(--br)}.tl.big{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 16px;font-size:1.2rem;min-height:84px}.tl.big small{font-size:.86rem;margin-top:2px}.tl2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.tl2 .tl{font-size:.92rem}
 .seg.s3{grid-template-columns:repeat(3,1fr)}.step button:disabled{opacity:.35}.chip .ico{width:14px;height:14px}
 .ppl{margin-top:12px;border-top:1px solid var(--ln)}.ppl summary{padding:12px 0;font-weight:700;cursor:pointer}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 4px}.sech .sec{margin:0}.sech .lnk{min-height:36px;padding:4px 8px}.chip[hidden],.memq[hidden]{display:none}
+.acts2.one{grid-template-columns:1fr}.memq{margin-top:10px}.memq input{width:100%}
+.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;font-weight:800}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-inline-end:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}.fold[open]>summary::after{transform:rotate(-135deg)}
+.fold.tools{margin-top:26px;border-top:1px solid var(--ln)}.fold.sub>summary{font-weight:700;color:var(--mut);font-size:.9rem}.fold .panel{margin-top:10px}.tool>b{display:block;margin-bottom:4px}.tool .btn{margin-top:10px}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -753,7 +758,7 @@ if (!FIREBASE_CONFIG.projectId) {
       GROUP = hit >= 0 ? gids[hit] : "main";   // the group is whichever one holds my member doc; new registrations always go to main
       const m = hit >= 0 ? snaps[hit] : snaps[0];
       if (m.exists()) {
-        member = m.data();
+        member = m.data(); tab = homeTab();
         return member.status === "active" ? (pushRefresh(), inboxWatch(), shell(), inboxFromHash()) : screenMsg("החשבון אינו פעיל", "פנה למנהל המערכת.");
       }
       const r = await getDoc(doc(db, NS + "_requests", user.uid));
@@ -1082,7 +1087,11 @@ const sysLoad = async force => {   // background check for admins: ONE read of t
 
   /* ---------- app shell + tabs ---------- */
   const TABS = [["board", "בית", "home"], ["gaps", "חוסרים", "alert"], ["me", "הגדרות", "gear"]];
-  const tabsFor = () => { const t = [TABS[0]]; if (!isInst()) t.push(["mine", "שלי", "cal"]); else t.push(["upcoming", "קרובים", "list"]); t.push(TABS[1]); if (member?.role === "admin") t.push(["admin", "ניהול", "shield"]); t.push(TABS[2]); return t; };   // instructors never register, so no "my shifts" tab
+  const homeTab = () => member?.role === "admin" ? "admin" : "board";   // the admin lands on the management screen; everyone else on the board
+  const tabsFor = () => {
+    if (member?.role === "admin") return [["admin", "ניהול", "shield"], ["board", "לוח", "cal"], TABS[1], TABS[2]];   // the admin has no personal "my shifts" tab
+    const t = [TABS[0]]; if (!isInst()) t.push(["mine", "שלי", "cal"]); else t.push(["upcoming", "קרובים", "list"]); t.push(TABS[1], TABS[2]); return t;
+  };   // instructors never register, so no "my shifts" tab
   let discPrev = null;   // last disc position { x, w }: a rebuilt bar starts from it, so the disc glides instead of jumping
   function placeDisc(anim = true) {   // the open tab is ALWAYS re-derived from `tab` here, so any route (tap, back button, closing a sheet) lands on the right tab
     const bar = $app.querySelector("nav.tabs .dock"), disc = bar?.querySelector(".disc");
@@ -1275,7 +1284,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   }
   function shell() {
     authMode = null; devConsole(member?.role === "admin"); noteFirst();
-    if (!tabsFor().some(t => t[0] === tab) && !(tab === "upcoming" && isStaff())) tab = "board";   // "upcoming" is also reachable by the admin from the home banner (no tab in the admin bar)   // the open tab always exists in this role's bar
+    if (!tabsFor().some(t => t[0] === tab) && !(tab === "upcoming" && isStaff())) tab = homeTab();   // "upcoming" is also reachable by the admin from the home banner (no tab in the admin bar)   // the open tab always exists in this role's bar
     if (!$app.querySelector("nav.tabs")) discPrev = null;
     const main = h("main", { class: "main" });
     const first = String(member?.n || "").trim().split(/\s+/)[0];
@@ -1867,22 +1876,6 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     /* push notifications */
     main.append(...sect("התראות", pushSettings()));
 
-    /* admin */
-    if (member?.role === "admin") {
-      let val = 4;
-      const num = h("b", {}, String(val)), msg = h("p", { class: "msg", role: "alert" });
-      const mv = n => () => { val = Math.min(30, Math.max(1, val + n)); num.textContent = String(val); };
-      main.append(...sect("הגדרות מנהל", h("b", {}, "מקסימום מתנדבים למשמרת"),
-        h("p", { class: "mut sm" }, "כמה מתנדבים יכולים להירשם בכל משמרת. ההגדרה חלה על כל המשמרות הקרובות, בחודש הנוכחי ובחודש הבא, וגם חודשים חדשים ייווצרו איתה. מי שכבר משובץ נשאר."),
-        h("div", { class: "kv2" }, h("span", {}, "מתנדבים במשמרת"), h("div", { class: "step" }, h("button", { "aria-label": "הפחת", onclick: mv(-1) }, "−"), num, h("button", { "aria-label": "הוסף", onclick: mv(1) }, "+"))),
-        h("button", { class: "btn", onclick: async e => {
-          const btn = e.currentTarget; msg.textContent = ""; busy(btn, true);
-          try { await applyCap(val); toast("עודכן"); } catch (er) { msg.textContent = er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. נסה שוב."; }
-          busy(btn, false);
-        } }, "החל על המשמרות הקרובות"), msg));
-      curCap().then(v => { val = v; num.textContent = String(v); });
-    }
-
     /* account */
     main.append(...sect("חשבון", h("button", { class: "btn ghost", style: "margin:0", onclick: async () => { mem.clear(); await pushDetach(); signOut(auth); } }, "יציאה מהחשבון")));
   }
@@ -1897,7 +1890,6 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         h("button", { "aria-label": "חודש הבא", onclick: step(1) }, ico("cl"))), grid,
       h("div", { class: "legend" + (isStaff() ? " st" : "") }, ...(isStaff() ? [h("span", {}, h("i", { class: "pm" }), "חוסר שהתמלא"), h("span", {}, h("i"), "מתנדב משובץ"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ריק")] : [h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")])),
       stats, h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-top:8px" }, info, btnRef));
-    if (member?.role === "admin") main.append(h("button", { class: "lnk updchk", onclick: openUpdAudit }, "בדיקת עדכונים"));
     if (!guidePill()) stP.then(m => {   // unseen update stories: same pill spot as the guide
       const gr = main.querySelector(".greet"), n = m ? m.unseen(roleKey()).length : 0;
       if (gr && n && !gr.querySelector(".sty")) gr.append(h("button", { class: "sty", "aria-label": `מה חדש באפליקציה, ${n} ${n === 1 ? "עדכון" : "עדכונים"}. לחצו לצפייה`, onclick: () => openUpdates(false) }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מה חדש"), h("small", {}, n === 1 ? "עדכון אחד" : n + " עדכונים"))), h("em", { class: "nw" }, "חדש")));
@@ -1940,8 +1932,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
           h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => isStaff() ? h("span", { class: "cap" }, staffHalf(s, "a") === staffHalf(s, "b") ? h("i", { class: staffHalf(s, "a") }) : ["a", "b"].map(x => h("i", { class: staffHalf(s, x) }))) : h("i", { class: s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
       }
       grid.replaceChildren(...cells); paintHero();
-      const fl = flat(e, y, m), mineN = isInst() ? fl.filter(x => !past(x.s)).reduce((t, x) => t + Object.keys(x.s.s || {}).length, 0) : fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
-      stats.replaceChildren(h("div", { class: "stat" }, h("b", {}, String(mineN)), h("span", {}, isInst() ? "משובצים למשמרות הבאות" : "המשמרות הקרובות שלי")),
+      const fl = flat(e, y, m), mineN = isStaff() ? fl.filter(x => !past(x.s)).reduce((t, x) => t + Object.keys(x.s.s || {}).length, 0) : fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
+      stats.replaceChildren(h("div", { class: "stat" }, h("b", {}, String(mineN)), h("span", {}, isStaff() ? "משובצים למשמרות הבאות" : "המשמרות הקרובות שלי")),
         h("button", { class: "stat", onclick: () => { tab = "gaps"; shell(); } }, h("b", {}, String(gapN)), h("span", {}, "משמרות עם חוסר")));
     }
     paint();
@@ -1961,6 +1953,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const isRoot = GROUP === "main", gids = isRoot ? Object.keys(GROUPS) : [GROUP];   // only the main admin sees and assigns every group
     const clean = ({ g, ...x }) => x;   // "g" lives in memory only, never in the directory doc
     const reqBox = h("div", { class: "list" }, loading()), memBox = h("div", { class: "list" }), monBox = h("div");
+    const reqCnt = h("span", { class: "chip red", hidden: true }), supCnt = h("span", { class: "chip red", hidden: true }), memCnt = h("span", { class: "chip gray", hidden: true }), monChip = h("span", { class: "chip amber", hidden: true }, "דורש טיפול");
+    const memQ = h("input", { type: "search", placeholder: "חיפוש חבר לפי שם או טלפון", autocomplete: "off", "aria-label": "חיפוש חבר", oninput: () => renderMem() }), memQW = h("div", { class: "memq", hidden: true }, memQ);
     const codeI = h("input", { autocomplete: "off", placeholder: "קוד חדש (6 עד 40 תווים)" });
     let reqs = [], dir = {}, months = {}, lockH = 24;
     /* support chats: read only when the admin presses the button (open threads only, nothing in the background) */
@@ -2005,13 +1999,14 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       busy(supBtn, false); supBtn.textContent = "רענון";
     };
     // open-conversation count on the button without loading them: one count query per group each time this screen opens (~1 read per group); failures are silent
-    (async () => { try { const n = (await Promise.all(gids.map(g => getCountFromServer(query(collection(db, NS, g, "support"), where("st", "==", "open"))).then(x => x.data().count).catch(() => 0)))).reduce((a, b) => a + b, 0); if (n && supBtn.textContent === "טען פניות") supBtn.textContent = "טען פניות (" + n + " פתוחות)"; } catch {} })();
+    (async () => { try { const n = (await Promise.all(gids.map(g => getCountFromServer(query(collection(db, NS, g, "support"), where("st", "==", "open"))).then(x => x.data().count).catch(() => 0)))).reduce((a, b) => a + b, 0); if (n && supBtn.textContent === "טען פניות") { supBtn.textContent = "טען פניות (" + n + " פתוחות)"; supCnt.textContent = String(n); supCnt.hidden = false; } } catch {} })();
     const run = async (fn, ok) => { try { await fn(); toast(ok); } catch (e) { toast(e?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה"); } };
 
-    const renderReqs = () => reqBox.replaceChildren(...(reqs.length ? reqs.map(r => h("div", { class: "panel rq" },
+    const renderReqs = () => { reqCnt.textContent = String(reqs.length); reqCnt.hidden = !reqs.length; reqBox.replaceChildren(...(reqs.length ? reqs.map(r => h("div", { class: "panel rq" },
       h("div", { class: "row2" }, h("b", {}, r.n), h("span", { class: "mut sm" }, r.ph)), h("div", { class: "mut sm" }, "ת״ז " + r.id),
       h("div", { class: "acts2" }, h("button", { class: "b2 fill", onclick: () => run(() => approve(r), "המתנדב אושר") }, "אשר"),
         h("button", { class: "b2", onclick: () => run(() => reject(r), "הבקשה נדחתה") }, "דחה")))) : [empty("check", "אין בקשות ממתינות", "בקשות חדשות יופיעו כאן.")]));
+    };
     async function approve(r) {
       const e = { n: r.n, ph: r.ph, role: "volunteer", st: "active" }, b = writeBatch(db);
       b.set(ref(NS, GROUP, "members", r.uid), { n: r.n, ph: r.ph, id: r.id, role: "volunteer", status: "active", ts: serverTimestamp() });
@@ -2038,10 +2033,12 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       await b.commit(); dir[uid] = { ...e, g: to };
     }
     const renderMem = () => {
-      const xs = Object.entries(dir).sort((a, b) => a[1].n.localeCompare(b[1].n, "he"));
+      const all = Object.entries(dir), q = memQ.value.trim().toLowerCase(), qd = q.replace(/\D/g, "");
+      memCnt.textContent = String(all.length); memCnt.hidden = !all.length; memQW.hidden = all.length < 7;   // the search box appears only for a longer list
+      const xs = all.filter(([, e]) => !q || String(e.n || "").toLowerCase().includes(q) || (qd && String(e.ph || "").replace(/\D/g, "").includes(qd))).sort((a, b) => a[1].n.localeCompare(b[1].n, "he"));
       memBox.replaceChildren(...(xs.length ? xs.map(([uid, e]) => h("button", { class: "item", onclick: () => openMember(uid) },
         h("span", { class: "av" }, ini(e.n)), h("div", { class: "tx" }, h("b", {}, e.n), h("span", { class: "mut sm" }, e.ph + (isRoot ? " · " + (GROUPS[e.g] || e.g) : ""))),
-        h("span", { class: "chip" + (e.st === "active" ? "" : " amber") }, e.st === "active" ? ROLES[e.role] : "מוקפא"))) : [empty("user", "אין חברים", "")]));
+        h("span", { class: "chip" + (e.st === "active" ? "" : " amber") }, e.st === "active" ? ROLES[e.role] : "מוקפא"))) : [empty("user", q ? "לא נמצאו חברים" : "אין חברים", "")]));
     };
     async function syncShifts(uid, n, ph, g) {   // upcoming shifts keep a copy of name + phone: refresh them (own group only: the Rules let an admin write only his own group's months)
       if (g !== GROUP) return 0;
@@ -2121,7 +2118,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       });
       mem.delete(id);
     }
-    const renderMonths = () => monBox.replaceChildren(h("p", { class: "mut sm" }, "חודש חדש נוצר בלי דרישת מתנדבים ועם המקסימום שנקבע בהגדרות. מדריך או מנהל מסמנים חוסר לכל משמרת בנפרד, בניהול חוסרים."),
+    const renderMonths = () => { const nd = mids.some(([y, m]) => months[idOf(y, m)] !== true); monChip.hidden = !nd; if (nd) toolsD.open = true; monBox.replaceChildren(h("p", { class: "mut sm" }, "חודש חדש נוצר בלי דרישת מתנדבים ועם המקסימום שנקבע בכלי «מקסימום מתנדבים» למטה. מדריך או מנהל מסמנים חוסר לכל משמרת בנפרד, בניהול חוסרים."),
       ...(mids.some(([y, m]) => months[idOf(y, m)] === "old") ? [h("p", { class: "mut sm" }, "סדר המשמרות השתנה: בוקר, ערב, לילה (הלילה מתחיל באותו יום ב-23:00). לחיצה אחת יוצרת מחדש את שני החודשים. כל ההרשמות והדרישות בהם יימחקו."),
         h("button", { class: "btn", onclick: () => confirm("ליצור מחדש את שני החודשים בסדר החדש? כל ההרשמות והדרישות בהם יימחקו.") && run(createAll, "החודשים נוצרו מחדש") }, "פרוס מחדש את החודשים (חד פעמי)")] : []),
       ...mids.map(([y, m]) => h("div", { class: "kv2" }, h("b", {}, idOf(y, m)), months[idOf(y, m)] === "old"
@@ -2130,14 +2127,14 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         : months[idOf(y, m)]
         ? h("div", { style: "display:flex;gap:8px;align-items:center" }, h("span", { class: "chip" }, "קיים"),
             h("button", { class: "b2", onclick: () => confirm("לאפס את דרישות המתנדבים בכל משמרות החודש?") && run(() => clearNeeds(y, m), "הדרישות אופסו") }, "אפס דרישות"))
-        : h("button", { class: "b2 fill", style: "min-width:104px", onclick: () => run(() => createMonth(y, m), "החודש נוצר") }, "צור חודש"))));
+        : h("button", { class: "b2 fill", style: "min-width:104px", onclick: () => run(() => createMonth(y, m), "החודש נוצר") }, "צור חודש")))); };
     const codeBtn = h("button", { class: "btn", onclick: () => {
       const c = codeI.value.trim(); if (c.length < 6 || c.length > 40) return toast("הקוד חייב להכיל 6 עד 40 תווים");
       run(async () => { await setDoc(ref(NS, GROUP, "private", "joinCode"), { code: c }); codeI.value = ""; }, "הקוד עודכן");
     } }, "עדכן קוד");
 
     /* system health block: 1 read per group (the main admin: 2) each time this screen opens or on refresh; failures are silent */
-const sysBox = h("div", { class: "list" }, loading("טוען…", true)), sysBtn = h("button", { class: "b2" }, "רענון");
+const sysBox = h("div", { class: "list" }, loading("טוען…", true)), sysBtn = h("button", { class: "lnk" }, "רענון");
 const sysRow = (k, v) => h("div", { class: "kv2" }, h("b", {}, k), h("span", {}, v));
 const sysN = n => Number(n || 0).toLocaleString("he-IL");
 const SYS_KIND = { group: "קבוצה", fcm: "שליחת התראות", inbox: "מסך התראות", token: "ניקוי טוקנים" };
@@ -2154,6 +2151,7 @@ const sysShow = async () => {
   const msg = { stale: "הסקריפט לא דיווח " + sysAgo(st.age).replace("לפני ", "מזה ") + ". בדוק ב-Apps Script את Triggers ואת Executions.", fail: "הסקריפט רץ אבל כל הקבוצות נכשלות. בדוק את השגיאות למטה.", quota: st.lv === "bad" ? "השימוש הגיע למכסה היומית." : "השימוש היומי עבר 80% מהמכסה.", err: "היו שגיאות בשעה האחרונה." }[st.why];
   sysBox.replaceChildren(
     h("div", { class: "panel" }, h("div", { class: "row2" }, h("b", {}, "מצב כללי"), h("span", { class: "chip " + ({ warn: "amber", bad: "red", none: "gray" }[st.lv] || "") }, SYS_LBL[st.lv])), msg ? h("p", { class: "mut sm" }, msg) : null),
+    h("details", { class: "fold sub", open: st.lv === "bad" }, h("summary", {}, "פרטים ושגיאות"),
     h("div", { class: "panel" },
       sysRow("דיווח אחרון", sysAgo(now - best.t)), sysRow("מחזור אחרון שהצליח", best.lt ? sysAgo(now - best.lt) : "עדיין לא"),
       sysRow("קריאות UrlFetch היום", sysN(td.f) + (lim.f ? " מתוך " + sysN(lim.f) : "") + pct(td.f, lim.f)),
@@ -2162,20 +2160,45 @@ const sysShow = async () => {
       sysRow("התראות היום", sysN(td.po) + " נשלחו · " + sysN(td.pe) + " נכשלו · " + sysN(td.pd) + " טוקנים מתים"),
       sysRow("מחזורים היום", sysN(td.n) + (td.mx ? " · הארוך " + Math.round(td.mx / 1e3) + " שנ׳" : "")),
       h("p", { class: "mut sm" }, "הספירה היא של הסקריפט בלבד, לא של האפליקציה. נכון ל-" + fmtT(best.t) + ".")),
-    er.length ? h("div", { class: "panel" }, h("b", {}, "שגיאות אחרונות"), ...er.map(e => h("div", { class: "kv2" }, h("div", {}, h("div", { class: "mut sm" }, fmtT(e.t) + " · " + (e.g === "*" ? "כללי" : GROUPS[e.g] || e.g) + " · " + (SYS_KIND[e.k] || e.k) + (e.c > 1 ? " · ×" + e.c : "")), h("div", { class: "sm", dir: "ltr", style: "text-align:left;word-break:break-word" }, e.m))))) : h("p", { class: "mut sm" }, "אין שגיאות רשומות."));
+    er.length ? h("div", { class: "panel" }, h("b", {}, "שגיאות אחרונות"), ...er.map(e => h("div", { class: "kv2" }, h("div", {}, h("div", { class: "mut sm" }, fmtT(e.t) + " · " + (e.g === "*" ? "כללי" : GROUPS[e.g] || e.g) + " · " + (SYS_KIND[e.k] || e.k) + (e.c > 1 ? " · ×" + e.c : "")), h("div", { class: "sm", dir: "ltr", style: "text-align:left;word-break:break-word" }, e.m))))) : h("p", { class: "mut sm" }, "אין שגיאות רשומות.")));
 };
 sysBtn.onclick = sysShow;
-main.append(h("h1", {}, "ניהול"), h("h2", { class: "sec" }, "מצב מערכת"), h("p", { class: "mut sm" }, "דיווח מהסקריפט של ההתראות. נטען פעם אחת בפתיחת המסך."), sysBox, h("div", { class: "acts2" }, sysBtn), ...(isRoot ? [h("h2", { class: "sec" }, "בקשות הצטרפות"), reqBox] : []), h("h2", { class: "sec" }, "פניות לתמיכה"), h("p", { class: "mut sm" }, "שיחות פתוחות נטענות רק בלחיצה, בלי האזנה ברקע."), h("div", { class: "acts2" }, supBtn), supBox, h("h2", { class: "sec" }, "חברים"), memBox,
-      h("h2", { class: "sec" }, "חודשים"), monBox, ...(isRoot ? [h("h2", { class: "sec" }, "קוד הצטרפות"),
-      h("p", { class: "mut sm" }, "הקוד הנוכחי לא מוצג מטעמי אבטחה. אפשר רק לקבוע קוד חדש."), h("label", {}, "קוד חדש", codeI), codeBtn] : []));
+const secH = (t, ...x) => h("div", { class: "sech" }, h("h2", { class: "sec" }, t), ...x);
+const tool = (t, ...k) => h("div", { class: "panel tool" }, h("b", {}, t), ...k);
+/* max volunteers per half-shift (moved here from Settings): loaded only when the tools section is opened; the apply button stays disabled until the real value arrived */
+let capVal = 4, capAsked = false;
+const capNum = h("b", {}, "4"), capMsg = h("p", { class: "msg", role: "alert" });
+const capMv = n => () => { capVal = Math.min(30, Math.max(1, capVal + n)); capNum.textContent = String(capVal); };
+const capMinus = h("button", { "aria-label": "הפחת", disabled: true, onclick: capMv(-1) }, "−"), capPlus = h("button", { "aria-label": "הוסף", disabled: true, onclick: capMv(1) }, "+");
+const capApply = h("button", { class: "btn", disabled: true, onclick: async e => {
+  const btn = e.currentTarget; capMsg.textContent = ""; busy(btn, true);
+  try { await applyCap(capVal); toast("עודכן"); } catch (er) { capMsg.textContent = er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. נסה שוב."; }
+  busy(btn, false);
+} }, "החל על המשמרות הקרובות");
+const toolsD = h("details", { class: "fold tools" }, h("summary", {}, "כלים ותחזוקה", monChip),
+  tool("חודשים", monBox),
+  tool("מקסימום מתנדבים למשמרת", h("p", { class: "mut sm" }, "כמה מתנדבים יכולים להירשם בכל משמרת. ההגדרה חלה על כל המשמרות הקרובות, בחודש הנוכחי ובחודש הבא, וגם חודשים חדשים ייווצרו איתה. מי שכבר משובץ נשאר."),
+    h("div", { class: "kv2" }, h("span", {}, "מתנדבים במשמרת"), h("div", { class: "step" }, capMinus, capNum, capPlus)), capApply, capMsg),
+  tool("בדיקת עדכונים", h("p", { class: "mut sm" }, "אילו עדכונים עדיין מוצגים למשתמשים ואילו פגו, כדי לצרף את הפגים למדריך."), h("button", { class: "b2", onclick: openUpdAudit }, "פתח בדיקה")),
+  ...(isRoot ? [tool("קוד הצטרפות", h("p", { class: "mut sm" }, "הקוד הנוכחי לא מוצג מטעמי אבטחה. אפשר רק לקבוע קוד חדש."), h("label", {}, "קוד חדש", codeI), codeBtn)] : []));
+toolsD.addEventListener("toggle", () => {
+  if (!toolsD.open || capAsked) return; capAsked = true;
+  curCap().then(v => { capVal = v; capNum.textContent = String(v); capMinus.disabled = capPlus.disabled = capApply.disabled = false; });
+});
+main.append(h("h1", {}, "ניהול"),
+  secH("מצב מערכת", sysBtn), sysBox,
+  secH("פניות משתמשים", supCnt), h("div", { class: "acts2 one" }, supBtn), supBox,
+  ...(isRoot ? [secH("בקשות הצטרפות", reqCnt), reqBox] : []),
+  secH("חברים", memCnt), memQW, memBox,
+  toolsD);
 sysShow();
     try {
       const [rs, gs, ...rest] = await Promise.all([isRoot ? getDocs(query(collection(db, NS + "_requests"), limit(50))) : Promise.resolve({ docs: [] }), getDoc(ref(NS, GROUP)),
-        ...gids.map(g => getDoc(dRef(g))), ...mids.map(([y, m]) => getDoc(ref(NS, GROUP, "months", idOf(y, m))))]);
+        ...gids.map(g => getDoc(dRef(g))), ...mids.map(([y, m]) => load(y, m))]);
       const ds = rest.slice(0, gids.length), ms = rest.slice(gids.length);
       reqs = rs.docs.map(d => ({ uid: d.id, ...d.data() })); dir = {};
       gids.forEach((g, i) => { const m = ds[i].exists() ? ds[i].data().m || {} : {}; for (const [u, e] of Object.entries(m)) if (!dir[u]) dir[u] = { ...e, g }; });
-      lockH = gs.data()?.rules?.lockH ?? 24; mids.forEach(([y, m], i) => { months[idOf(y, m)] = ms[i].exists() ? (ms[i].data().cfg?.v === 3 ? true : "old") : false; });
+      lockH = gs.data()?.rules?.lockH ?? 24; mids.forEach(([y, m], i) => { months[idOf(y, m)] = ms[i].v ? (ms[i].v.cfg?.v === 3 ? true : "old") : false; });
     } catch { (isRoot ? reqBox : memBox).replaceChildren(empty("alert", "לא ניתן לטעון", "בדוק חיבור והרשאות.")); return; }
     renderReqs(); renderMem(); renderMonths();
   }
@@ -2573,7 +2596,7 @@ sysShow();
   }).observe(document.body, { childList: true });
   function nvRoot() {
     const home = $app.querySelector("nav.tabs");
-    if (home && tab !== "board") { tab = "board"; shell(); return nvG(); }
+    if (home && tab !== homeTab()) { tab = homeTab(); shell(); return nvG(); }
     if (!home && authMode === "up") { screenLogin("in"); return nvG(); }
     toast("לחץ שוב על חזרה כדי לצאת", 3000);   // no guard re-pushed: a 2nd back now leaves the app
     clearTimeout(nvArm); nvArm = setTimeout(() => { if (!nvOv.length && !nvFly) nvG(); }, 3000);
