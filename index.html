@@ -339,14 +339,19 @@ html[data-vt="l"]{--vx:-1}html[data-vt="r"]{--vx:1}html[data-vt="n"]{--vx:0}
 ::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-group(page){animation:none}
 ::view-transition-old(page),::view-transition-new(page){mix-blend-mode:normal}
-::view-transition-old(page){animation:vtout .12s var(--e-in) both}
-::view-transition-new(page){animation:vtin .26s var(--e-out) .07s both}
-@keyframes vtout{to{opacity:0;transform:translateX(calc(var(--vx,0)*-14px))}}
-@keyframes vtin{from{opacity:0;transform:translateX(calc(var(--vx,0)*14px))}}
+::view-transition-old(page){animation:vtout .18s var(--e-in) both}
+::view-transition-new(page){animation:vtin .42s var(--e-out) .06s both}
+@keyframes vtout{to{opacity:0;transform:translateX(calc(var(--vx,0)*-22px))}}
+@keyframes vtin{from{opacity:0;transform:translateX(calc(var(--vx,0)*34px))}}
 .btn,.b2,.lnk,.day,.stat,.item,.flt,.so,.x,.ditem,.fab,.stab,.vback,.chip{transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .14s,opacity .18s}
 .btn:active,.b2:active,.stat:active,.fab:active,.so:active,.flt:active{transform:scale(.97)}
 .day:not(:disabled):active{transform:scale(.94)}
 .fold[open]>:not(summary){animation:fxin .22s var(--e-out) backwards}
+/* staggered content: children rise in one after another (.sg), calendar days pop in diagonally (.pgc) */
+@keyframes sgin{from{opacity:0;transform:translate3d(0,16px,0)}}
+@keyframes pgc{from{opacity:0;transform:scale(.82)}}
+.sg{animation:sgin .45s var(--e-out) backwards;animation-delay:calc(.06s + var(--i,0)*.045s)}
+.pgc{animation:pgc .4s var(--e-out) backwards;animation-delay:calc(var(--i,0)*.018s)}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -693,7 +698,17 @@ const $app = document.getElementById("app");
 const show = (...nodes) => $app.replaceChildren(...nodes);
 /* motion helpers: fx() replays the enter animation on an element (dx = start offset in px, negative = from the left); the class is removed afterwards so no transform lingers */
 const fx = (el, dx = 0) => { if (!el) return; el.style.setProperty("--dx", dx + "px"); el.classList.remove("fx"); void el.offsetWidth; el.classList.add("fx"); clearTimeout(el._fx); el._fx = setTimeout(() => el.classList.remove("fx"), 450); };
-const fxr = (el, ...n) => { el.replaceChildren(...n); if (el._rd) fx(el); el._rd = 1; };   // the first fill is covered by the page transition; only later changes (filters) animate
+let tabAt = 0;   // when the current tab was entered: content that arrives while the page is still entering is covered by that entrance
+const stag = (root, sel = ":scope > *", max = 12) => {   // staggered rise-in of a container's children (skips elements that already have their own animation)
+  const els = []; let i = 0;
+  for (const c of root.querySelectorAll(sel)) {
+    if (i >= max) break;
+    if (getComputedStyle(c).animationName !== "none") continue;
+    c.style.setProperty("--i", Math.min(i++, 7)); c.classList.add("sg"); els.push(c);
+  }
+  if (els.length) setTimeout(() => els.forEach(c => { c.classList.remove("sg"); c.style.removeProperty("--i"); }), 1100);
+};
+const fxr = (el, ...n) => { const late = performance.now() - tabAt > 450; el.replaceChildren(...n); if (late || el._rd) stag(el, ":scope > *", 8); el._rd = 1; };   // loaded after the entrance, or re-filtered: items rise in
 let shTab = null, vtActive = false, vtId = 0;
 /* vt(): run a DOM swap inside a view transition (dir: "l" page enters from the left, "r" from the right, "n" plain crossfade; name: which element is the page) */
 const vt = (run, dir = "n", name = "main") => {
@@ -854,7 +869,7 @@ if (!FIREBASE_CONFIG.projectId) {
   let aPrev = null;
   const authBox = (...n) => {
     const a = h("div", { class: "auth" }, ...n), m = authMode, dir = aPrev === "in" && m === "up" ? "l" : aPrev === "up" && m === "in" ? "r" : "n"; aPrev = m;
-    if ($app.querySelector(".auth")) vt(() => show(a), dir, "auth"); else { show(a); fx(a); }
+    if ($app.querySelector(".auth")) vt(() => { show(a); stag(a, ":scope > *", 8); }, dir, "auth"); else { show(a); fx(a); stag(a, ":scope > *", 8); }
   };
   function screenMsg(title, body, retry) {
     authMode = null;
@@ -1413,8 +1428,10 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         h("button", { class: "tab" + (k === tab ? " on" : ""), "data-k": k, "aria-current": k === tab ? "page" : null, onclick: () => navTab(k) }, ico(i), l)))));
     placeDisc(); refreshDots(); loadUpd(); sysLoad(); adminDot();
     window.scrollTo(0, 0);
-    if (shTab !== tab) { if (!vtActive) { const ks = tabsFor().map(x => x[0]), a = ks.indexOf(shTab), b = ks.indexOf(tab); fx(main, a < 0 || b < 0 ? 0 : (b > a ? -1 : 1) * 12); } shTab = tab; }   // RTL: a tab further left brings the page in from the left
+    let chg = false;
+    if (shTab !== tab) { chg = true; tabAt = performance.now(); if (!vtActive) { const ks = tabsFor().map(x => x[0]), a = ks.indexOf(shTab), b = ks.indexOf(tab); fx(main, a < 0 || b < 0 ? 0 : (b > a ? -1 : 1) * 28); } shTab = tab; }   // RTL: a tab further left brings the page in from the left
     ({ board: tBoard, mine: tMine, upcoming: tUpcoming, gaps: tGaps, me: tMe, admin: tAdmin })[tab](main);
+    if (chg) stag(main, tab === "admin" ? ":scope > div > :not(.agrid), :scope > div > .agrid > *" : ":scope > *");
   }
 
   /* ---------- personal history: one read of history/{uid} per view ---------- */
@@ -2018,7 +2035,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
 
   function tBoard(main) {
     const stats = h("div", { class: "stats" }), hero = h("div"), title = h("h2"), grid = h("div", { class: "grid" }), info = h("span", { class: "mut sm" });
-    let mdx = 0; const step = n => () => { mdx = n > 0 ? -14 : 14; const d = new Date(cur.y, cur.m + n, 1); cur = { y: d.getFullYear(), m: d.getMonth() }; paint(); };
+    let mdx = 0; const step = n => () => { mdx = n > 0 ? -24 : 24; const d = new Date(cur.y, cur.m + n, 1); cur = { y: d.getFullYear(), m: d.getMonth() }; paint(); };
     const btnRef = h("button", { class: "lnk", onclick: () => canRefresh() ? paint(true) : toast("אפשר לרענן שוב בעוד מספר שניות") }, "רענן");
     const first = String(member?.n || "").trim().split(/\s+/)[0];
     const hr = new Date().getHours(), gt = hr >= 5 && hr < 12 ? ["בוקר טוב", "sun"] : hr >= 12 && hr < 17 ? ["צהריים טובים", "sun"] : hr >= 17 && hr < 22 ? ["ערב טוב", "moon"] : ["לילה טוב", "moon"];
@@ -2067,7 +2084,14 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
           "aria-label": `${d}${mine ? ", אני רשום" : ""}${ms ? `, חסרים ${ms}` : ""}`, onclick: () => openDay(y, m, d) },
           h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => isStaff() ? h("span", { class: "cap" }, staffHalf(s, "a") === staffHalf(s, "b") ? h("i", { class: staffHalf(s, "a") }) : ["a", "b"].map(x => h("i", { class: staffHalf(s, x) }))) : h("i", { class: s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
       }
-      grid.replaceChildren(...cells); if (mdx) fx(grid, mdx); mdx = 0; paintHero();
+      grid.replaceChildren(...cells);
+      if (mdx || (!grid._pd && performance.now() - tabAt > 450)) {   // month change, or the first load after the page entrance: days pop in diagonally
+        if (mdx) fx(grid, mdx);
+        const fd = new Date(y, m, 1).getDay();
+        grid.querySelectorAll(".day").forEach((c, k) => { c.style.setProperty("--i", Math.min(((fd + k) / 7 | 0) + (fd + k) % 7, 12)); c.classList.add("pgc"); });
+        setTimeout(() => grid.querySelectorAll(".pgc").forEach(c => { c.classList.remove("pgc"); c.style.removeProperty("--i"); }), 900);
+      }
+      grid._pd = 1; mdx = 0; paintHero();
       const fl = flat(e, y, m), mineN = isStaff() ? fl.filter(x => !past(x.s)).reduce((t, x) => t + Object.keys(x.s.s || {}).length, 0) : fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
       stats.replaceChildren(h("div", { class: "stat" }, h("b", {}, String(mineN)), h("span", {}, isStaff() ? "משובצים למשמרות הבאות" : "המשמרות הקרובות שלי")),
         h("button", { class: "stat", onclick: () => navTab("gaps") }, h("b", {}, String(gapN)), h("span", {}, "משמרות עם חוסר")));
