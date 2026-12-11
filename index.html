@@ -2863,7 +2863,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         list.length ? h("div", { class: "wl" }, ...people) : null,
         act, !blocked && off ? h("p", { class: "mut sm" }, "אין חיבור לרשת.") : null,
         !blocked && !mine && !isInst() && inLock ? h("p", { class: "mut sm" }, `משמרת קרובה: אפשר להירשם, אבל אי אפשר לבטל פחות מ-${lockH} שעות לפני המשמרת.`) : null, msg,
-        isStaff() ? h("button", { class: "btn ghost", style: "margin-top:8px;min-height:44px", onclick: () => { close(); openStaff(id, y, m, d, i, onDone); } }, "ניהול חוסרים") : null);
+        isStaff() ? h("button", { class: "btn ghost", style: "margin-top:8px;min-height:44px", onclick: () => { close(); openStaff(id, y, m, d, i, onDone); } }, "ניהול משמרת") : null);
       pane.append(panels[i]);
     });
     const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body);
