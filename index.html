@@ -191,7 +191,7 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .nic.nb{background:var(--tint);color:var(--br)}.nic.ng{background:var(--mnb);color:var(--mn)}.nic.nr{background:var(--rdb);color:var(--rd)}.nic.na{background:var(--amb);color:var(--am)}
 .ntx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ntx b{font-size:.98rem}.ntx span{color:var(--mut);font-size:.9rem;line-height:1.45}.ntm{color:var(--mut);font-size:.75rem;flex:none;margin-top:3px;padding-inline-end:16px}
 .nlist .empty .ico{display:block;margin:0 auto 10px}.nlist .empty b{display:block;margin-bottom:4px}
-.nfoot{display:flex;flex-direction:column;gap:2px;margin-top:6px}.nfoot .btn.ghost[hidden]{display:none}
+.nfoot{display:flex;flex-direction:column;gap:2px;margin-top:6px}.nfoot .btn{margin-top:10px}.nfoot .btn[hidden]{display:none}
 .drawer{background:var(--bg);width:min(82vw,300px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:calc(16px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));border-radius:0 20px 20px 0;box-shadow:0 0 40px rgba(0,0,0,.3);animation:dslide .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes dslide{from{transform:translateX(-100%);opacity:.85}}
 .dtop{display:flex;align-items:center;gap:12px;padding:0 6px 16px;margin-bottom:4px;border-bottom:1px solid var(--ln)}.dtop .av{width:46px;height:46px;font-size:1rem;background:linear-gradient(135deg,var(--br),var(--br2));color:var(--on)}
@@ -1751,11 +1751,23 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     if (pushOn() || (pushRefreshing && Notification.permission === "granted" && !offHas(user.uid))) return "";
     return Notification.permission === "denied" ? "denied" : "off";
   }
-  const NT = { rem: ["clock", "nb"], add: ["check", "ng"], rm: ["x", "nr"], gap: ["alert", "na"], reg: ["user", "ng"], cancel: ["x", "nr"], chg: ["list", "nb"], sum: ["list", "nb"], vsum: ["list", "nb"], fill: ["check", "ng"] };
-  let inbox = { items: [], seen: 0, clr: 0 }, inboxUnsub = null, inboxDraw = null;
+  const NT = { rem: ["clock", "nb"], add: ["check", "ng"], rm: ["x", "nr"], gap: ["alert", "na"], reg: ["user", "ng"], cancel: ["x", "nr"], chg: ["list", "nb"], sum: ["list", "nb"], vsum: ["list", "nb"], fill: ["check", "ng"], sup: ["mail", "nb"] };
+  let inbox = { items: [], seen: 0, clr: 0 }, inboxUnsub = null, inboxDraw = null, inboxRd = new Set();
   const inboxRef = () => doc(db, NS, GROUP, "inbox", user.uid);
   const inboxVisible = () => inbox.items.filter(x => x.t > inbox.clr);
-  const inboxUnread = () => inboxVisible().filter(x => x.t > inbox.seen).length;
+  const inboxKey = x => x.t + "|" + (x.y || "") + "|" + (x.k || "");   // one notification (two can carry the same millisecond)
+  const inboxIsUnread = x => x.t > inbox.seen && !inboxRd.has(inboxKey(x));   // read = covered by "mark all" (`seen`, synced between devices) or tapped on this device
+  const inboxUnread = () => inboxVisible().filter(inboxIsUnread).length;
+  const rdKey = () => "szmc-rd-" + user.uid;
+  function inboxRead(x) {   // a tap = read; the last unread one also moves `seen` (one write) so the other devices follow
+    inboxRd.add(inboxKey(x));
+    const live = new Set(inbox.items.map(inboxKey)); inboxRd = new Set([...inboxRd].filter(k => live.has(k)));
+    lss(rdKey(), JSON.stringify([...inboxRd])); bellSync();
+    if (!inboxUnread()) inboxMarkSeen();
+  }
+  async function pushClearShown() {   // push notifications of this app still in the system tray: the notification center already shows them
+    try { const r = await navigator.serviceWorker?.getRegistration("./"); (await r?.getNotifications())?.forEach(n => n.close()); } catch {}
+  }
   function bellSync(one) {   // number = unread; no unread but push is off = red dot
     const n = inboxUnread(), need = pushNeeds();
     (one ? [one] : document.querySelectorAll(".bell")).forEach(b => {
@@ -1765,9 +1777,10 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     });
   }
   const bellBtn = () => { const b = h("button", { class: "mbtn bell", "aria-haspopup": "dialog", onclick: openInbox }, ico("bell"), h("i", { class: "bdg", hidden: true })); bellSync(b); return b; };
-  function inboxStop() { try { inboxUnsub?.(); } catch {} inboxUnsub = null; inbox = { items: [], seen: 0, clr: 0 }; inboxDraw = null; bellSync(); }
+  function inboxStop() { try { inboxUnsub?.(); } catch {} inboxUnsub = null; inbox = { items: [], seen: 0, clr: 0 }; inboxRd = new Set(); inboxDraw = null; bellSync(); }
   function inboxWatch() {
     inboxStop();
+    try { inboxRd = new Set(JSON.parse(lsg(rdKey()) || "[]")); } catch { inboxRd = new Set(); }
     inboxUnsub = onSnapshot(inboxRef(), s => {
       const d = s.exists() ? s.data() : {};
       inbox = { items: (Array.isArray(d.items) ? d.items : []).filter(x => x && typeof x.t === "number"), seen: +d.seen || 0, clr: +d.clr || 0 };
@@ -1801,13 +1814,15 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   function openInbox() {
     if (!user || !member) return;
     document.querySelector(".back.inb:not(.bk-ghost)")?.remove();
-    const close = () => { inboxDraw = null; back.remove(); }, prev = inbox.seen, list = h("div", { class: "nlist" });
-    let armed = 0;
-    const clr = h("button", { class: "btn ghost", onclick: () => {
-      if (!armed) { armed = setTimeout(() => { armed = 0; clr.textContent = "ניקוי כל ההתראות"; }, 4000); clr.textContent = "לאישור: לחיצה נוספת"; return; }
-      clearTimeout(armed); armed = 0; const m = inboxStamp(); inbox.clr = m; inbox.seen = m; bellSync(); draw();
+    const close = () => { inboxDraw = null; document.removeEventListener("visibilitychange", onVis); clearTimeout(pc); back.remove(); }, list = h("div", { class: "nlist" });
+    let armed = 0, pc = 0;
+    const clearPush = () => { clearTimeout(pc); pc = setTimeout(pushClearShown, 300); }, onVis = () => { if (document.visibilityState === "visible") clearPush(); };
+    const clr = h("button", { class: "btn", onclick: () => {   // 1) mark everything read  2) the same button becomes "delete history"  3) asks to press again  4) deletes
+      if (inboxVisible().some(inboxIsUnread)) { inboxMarkSeen(); draw(); return; }
+      if (!armed) { armed = setTimeout(() => { armed = 0; draw(); }, 4000); draw(); return; }
+      clearTimeout(armed); armed = 0; const m = inboxStamp(); inbox.clr = m; inbox.seen = m; inboxRd = new Set(); lss(rdKey(), null); bellSync(); draw();
       setDoc(inboxRef(), { seen: m, clr: m }, { merge: true }).catch(() => toast("הניקוי לא נשמר. אפשר לנסות שוב"));
-    } }, "ניקוי כל ההתראות");
+    } }, "סמן הכל כנקרא");
     const banner = h("div", { class: "pnb", hidden: true });
     const missing = () => {   // the push types this person would get, by role and by their own switches
       const p = pushPrefsOf(pushDoc || {}), out = [];
@@ -1847,12 +1862,14 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const draw = () => {
       const items = inboxVisible().slice().sort((a, b) => b.t - a.t);
       clr.hidden = !items.length; drawBanner();
+      if (items.some(inboxIsUnread)) { if (armed) { clearTimeout(armed); armed = 0; } clr.className = "btn"; clr.textContent = "סמן הכל כנקרא"; }
+      else { clr.className = "btn rmv"; clr.textContent = armed ? "נא ללחוץ שוב למחיקה" : "מחיקת היסטוריית התראות"; }
       if (!items.length) { list.replaceChildren(h("div", { class: "empty" }, ico("bell"), h("b", {}, "אין התראות"), h("p", { class: "mut sm" }, "כאן יופיעו עדכוני שיבוץ, חוסרים ותזכורות למשמרות."))); return; }
       let last = "", out = [];
       items.forEach(x => {
         const lb = dayLbl(x.t); if (lb !== last) { last = lb; out.push(h("div", { class: "nday" }, lb)); }
         const [ic, cl] = NT[x.y] || NT.sum, go = !!(x.m && x.k);
-        out.push(h("button", { class: "nit" + (x.t > prev ? " un" : ""), onclick: () => go && inboxGo(x), "aria-label": `${x.a}. ${x.b}` },
+        out.push(h("button", { class: "nit" + (inboxIsUnread(x) ? " un" : ""), onclick: () => { inboxRead(x); draw(); (go ? () => inboxGo(x) : x.y === "sup" ? openContact : null)?.(); }, "aria-label": `${x.a}. ${x.b}` },
           h("span", { class: "nic " + cl }, ico(ic)), h("div", { class: "ntx" }, h("b", {}, x.a || ""), h("span", {}, x.b || "")),
           h("small", { class: "ntm" }, new Date(x.t).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }))));
       });
@@ -1862,8 +1879,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       h("div", { class: "row" }, h("h2", {}, "התראות"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       banner, list, h("div", { class: "nfoot" }, clr));
     const back = h("div", { class: "back inb", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
-    let tm = 0; inboxDraw = () => { draw(); clearTimeout(tm); tm = setTimeout(inboxMarkSeen, 600); };
-    draw(); tm = setTimeout(inboxMarkSeen, 600);   // everything I am looking at counts as read after a moment; items that were new stay highlighted until I close the screen
+    inboxDraw = () => { draw(); clearPush(); };   // a new notification arriving while the screen is open: its push disappears too
+    draw(); pushClearShown(); document.addEventListener("visibilitychange", onVis);   // entering the screen clears every push still in the tray
   }
   navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.t === "szmc-open") inboxOpenHash(e.data.hash || "#notifs"); });   // a tapped push while the app is open   // a tapped push while the app is open
 
@@ -2421,6 +2438,121 @@ const vCap = () => { view("מקסימום מתנדבים", null, h("div", { clas
   h("div", { class: "kv2" }, h("span", {}, "מתנדבים במשמרת"), h("div", { class: "step" }, capMinus, capNum, capPlus)), capApply, capMsg)); loadCap(); };
 const vCode = () => view("קוד הצטרפות", null, h("div", { class: "panel" }, h("p", { class: "mut sm", style: "margin-top:0" }, "הקוד הנוכחי לא מוצג מטעמי אבטחה. אפשר רק לקבוע קוד חדש."), h("label", {}, "קוד חדש", codeI), codeBtn));
 
+/* ---- backup & restore: one JSON file, nothing is stored in Firestore. Scope = the groups this admin manages (gids): own group, and for the main admin also the other known groups (Rules v14 let szCanMembers read/write them).
+   Backup = one read per document (counted first with cheap aggregate queries, then confirmed). Restore = group settings, members, directory, months, history; never deletes.
+   Archive only (kept in the file, never written back): support threads (own-thread rules) and the action log (append-only audit trail by design).
+   Not in the file because clients can never read them: private/joinCode, other people's pushTargets (device tokens) and inbox; sys is script-generated. ---- */
+const BK_LIST = ["members", "months", "history", "support", "log"];   // whole collections an admin can list (directory is the single doc "all")
+const BK_RS = ["root", "members", "directory", "months", "history"];  // restorable
+const BK_L = { root: "הגדרות קבוצה", members: "חברים", directory: "רשימת חברים", months: "חודשים ומשמרות", history: "היסטוריית משמרות", support: "פניות תמיכה", log: "יומן פעולות", _requests: "בקשות הצטרפות" };
+const bkEnc = v => v instanceof Timestamp ? { __ts: [v.seconds, v.nanoseconds] } : Array.isArray(v) ? v.map(bkEnc) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, bkEnc(x)])) : v;
+const bkDec = v => Array.isArray(v) ? v.map(bkDec) : v && typeof v === "object" ? (Array.isArray(v.__ts) ? new Timestamp(v.__ts[0], v.__ts[1]) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, bkDec(x)]))) : v;
+const bkSources = () => [...gids.flatMap(g => BK_LIST.map(c => ({ g, c, q: collection(db, NS, g, c) }))), ...(isRoot ? [{ g: "", c: "_requests", q: collection(db, NS + "_requests") }] : [])];
+const bkCount = async () => {   // (sum after the awaits: "n += await" inside parallel tasks loses updates)
+  const rs = await Promise.all(bkSources().map(async x => { try { return { x, k: (await getCountFromServer(x.q)).data().count }; } catch { return { x, k: null }; } }));
+  let n = gids.length * 2, bad = 0;   // 2 per group = group doc + directory/all
+  for (const { x, k } of rs) { if (k == null) { if (x.c !== "history") bad++; } else n += k; }
+  for (const g of gids) { const hs = rs.find(r => r.x.g === g && r.x.c === "history"), ms = rs.find(r => r.x.g === g && r.x.c === "members"); if (hs && hs.k == null && ms && ms.k) n += ms.k; }   // history list refused (older Rules): the fallback reads one doc per member
+  return { n, bad };
+};
+const bkTot = o => Object.values(o.groups || {}).reduce((u, g) => u + (g.root ? 1 : 0) + Object.values(g.c || {}).reduce((v, m) => v + Object.keys(m).length, 0), 0) + Object.keys(o.requests || {}).length;
+const bkRun = async () => {   // note: a join request carries the join code the person typed, so bkRun drops that field from requests
+  const o = { app: "szmc", v: 1, t: Date.now(), by: member.n, groups: {}, requests: null, failed: [] };
+  for (const g of gids) o.groups[g] = { root: null, c: {} };
+  await Promise.all([
+    ...gids.flatMap(g => [
+      getDoc(doc(db, NS, g)).then(r => { o.groups[g].root = r.exists() ? bkEnc(r.data()) : null; }).catch(() => o.failed.push(g + "/root")),
+      getDoc(doc(db, NS, g, "directory", "all")).then(r => { o.groups[g].c.directory = r.exists() ? { all: bkEnc(r.data()) } : {}; }).catch(() => o.failed.push(g + "/directory"))]),
+    ...bkSources().map(async x => { try { const sn = await getDocs(x.q), m = {}; sn.forEach(d => { const e = bkEnc(d.data()); if (x.c === "_requests") delete e.code; m[d.id] = e; }); if (x.c === "_requests") o.requests = m; else o.groups[x.g].c[x.c] = m; } catch { o.failed.push((x.g ? x.g + "/" : "") + x.c); } })]);
+  for (const g of gids) if (!o.groups[g].c.history && o.groups[g].c.members) {   // fallback when the history list is refused (Rules older than v14): one get per member, a few at a time
+    const ids = Object.keys(o.groups[g].c.members), m = {}; let bad = 0;
+    for (let i = 0; i < ids.length; i += 20) await Promise.all(ids.slice(i, i + 20).map(async id => { try { const r = await getDoc(doc(db, NS, g, "history", id)); if (r.exists()) m[id] = bkEnc(r.data()); } catch { bad++; } }));
+    o.groups[g].c.history = m; o.failed = o.failed.filter(f => f !== g + "/history"); if (bad) o.failed.push(`${g}/history (${bad})`);
+  }
+  return o;
+};
+const rsRun = async (data, sel) => {
+  const jobs = {}, okDoc = d => d && typeof d === "object" && !Array.isArray(d), okId = id => typeof id === "string" && id && !id.includes("/");
+  const add = (k, r, d) => { if (!okDoc(d)) throw new Error("bad backup"); (jobs[k] ||= []).push([r, bkDec(d)]); };   // the whole file is validated before the first write
+  for (const [g, o] of Object.entries(data.groups || {})) {
+    if (!gids.includes(g)) continue;
+    if (sel.has("root") && o.root) add("root", doc(db, NS, g), o.root);
+    for (const c of BK_RS) if (c !== "root" && sel.has(c)) for (const [id, d] of Object.entries(o.c?.[c] || {})) { if (!okId(id)) throw new Error("bad backup"); add(c, doc(db, NS, g, c, id), d); }
+  }
+  let ok = 0; const bad = {};
+  for (const [k, xs] of Object.entries(jobs)) for (let i = 0; i < xs.length; i += 400) {
+    const part = xs.slice(i, i + 400), b = writeBatch(db); part.forEach(([r, d]) => b.set(r, d));
+    try { await b.commit(); ok += part.length; }
+    catch { for (const [r, d] of part) { try { await setDoc(r, d); ok++; } catch { bad[k] = (bad[k] || 0) + 1; } } }   // one refused doc fails the whole batch: retry one by one so only the refused ones are skipped
+  }
+  return { ok, bad };
+};
+const bkSave = o => {
+  const f = "szmc-backup-" + (isRoot ? "all" : GROUP) + "-" + new Date(o.t).toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".json";
+  const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(o)], { type: "application/json" })), download: f, style: "display:none" });
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return f;
+};
+/* UI */
+const bkInfo = h("p", { class: "mut sm", style: "margin:10px 0 0" }), rsBox = h("div"), rsFile = h("input", { type: "file", accept: ".json,application/json", style: "display:none" });
+const bkBtn = h("button", { class: "btn" }, "גיבוי כל הנתונים"), rsPick = h("button", { class: "btn ghost", onclick: () => rsFile.click() }, "בחירת קובץ לשחזור");
+let bkArm = 0, bkT = 0;
+const bkReset = () => { clearTimeout(bkT); bkArm = 0; bkBtn.textContent = "גיבוי כל הנתונים"; };
+bkBtn.onclick = async () => {
+  if (bkArm === 2) return;
+  if (bkArm === 0) {   // step 1: count only (aggregate queries, ~1 read per 1000 docs per collection), then ask for confirmation
+    bkArm = 2; bkInfo.textContent = ""; busy(bkBtn, true);
+    const c = await bkCount(); busy(bkBtn, false); bkArm = 1;
+    bkBtn.textContent = `לחץ שוב לאישור · כ-${c.n} קריאות`; if (c.bad) bkInfo.textContent = "חלק מהאוספים לא נגישים להרשאות שלך ויידלגו.";
+    bkT = setTimeout(() => { if (bkArm === 1) bkReset(); }, 10000); return;
+  }
+  bkArm = 2; clearTimeout(bkT); busy(bkBtn, true);
+  try {
+    const o = await bkRun(), n = bkTot(o), f = bkSave(o); logAct("bak.export", { v: n + " מסמכים" });
+    bkInfo.textContent = `נשמר: ${f} · ${n} מסמכים` + (o.failed.length ? ` · לא נגבו: ${o.failed.join(", ")}` : ""); toast("הגיבוי הורד");
+  } catch { toast("הגיבוי נכשל"); }
+  busy(bkBtn, false); bkReset();
+};
+rsFile.onchange = async () => {
+  const f = rsFile.files?.[0]; rsFile.value = ""; if (!f) return;
+  const err = t => rsBox.replaceChildren(h("p", { class: "msg", role: "alert" }, t));
+  rsBox.replaceChildren(loading());
+  let data; try { data = JSON.parse(await f.text()); if (data?.app !== "szmc" || data.v !== 1 || typeof data.groups !== "object" || !data.groups) throw 0; } catch { return err("הקובץ אינו גיבוי תקין של האפליקציה"); }
+  const ours = Object.keys(data.groups).filter(g => gids.includes(g)), other = Object.keys(data.groups).filter(g => !gids.includes(g));
+  if (!ours.length) return err(`הגיבוי שייך לקבוצה ${other.map(g => `"${GROUPS[g] || g}"`).join(", ")}, ואין לך הרשאה לשחזר אותה.`);
+  const cnt = {}, arc = {};
+  for (const g of ours) { const o = data.groups[g]; if (o.root) cnt.root = (cnt.root || 0) + 1; for (const c of BK_RS) if (c !== "root") { const n = Object.keys(o.c?.[c] || {}).length; if (n) cnt[c] = (cnt[c] || 0) + n; } for (const c of ["support", "log"]) { const n = Object.keys(o.c?.[c] || {}).length; if (n) arc[c] = (arc[c] || 0) + n; } }
+  const keys = BK_RS.filter(k => cnt[k]);
+  if (!keys.length) return err("אין בגיבוי נתונים לשחזור");
+  const arch = Object.keys(arc).map(c => BK_L[c]);
+  const sel = new Set(keys), tot = () => [...sel].reduce((u, k) => u + cnt[k], 0);
+  let arm = 0, tm = 0;
+  const go = h("button", { class: "btn rmv", style: "margin-top:12px" }), lab = () => { go.textContent = "שחזור הנתונים שנבחרו"; go.disabled = !sel.size; };
+  const reset = () => { clearTimeout(tm); arm = 0; lab(); };
+  const chips = h("div", { class: "flts", style: "margin-top:10px" }, ...keys.map(k => { const b = h("button", { class: "flt", "aria-pressed": "true", onclick: () => { if (arm === 2) return; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute("aria-pressed", String(sel.has(k))); reset(); } }, `${BK_L[k]} · ${cnt[k]}`); return b; }));
+  const res = h("p", { class: "mut sm", style: "margin:10px 0 0" });
+  go.onclick = async () => {
+    if (arm === 2 || !sel.size) return;
+    if (!arm) { arm = 1; go.textContent = `לחץ שוב לאישור · יחליף ${tot()} מסמכים`; tm = setTimeout(() => { if (arm === 1) reset(); }, 8000); return; }
+    arm = 2; clearTimeout(tm); busy(go, true); res.textContent = "";
+    try {
+      const r = await rsRun(data, sel), bad = Object.entries(r.bad).map(([k, n]) => `${BK_L[k]} (${n})`);
+      mem.clear(); histC = null; dirC = null; dirOk = false; monOk = false; for (const k of Object.keys(lgC)) delete lgC[k];   // never show cached pre-restore data
+      logAct("bak.restore", { v: r.ok + " מסמכים" });
+      res.textContent = `שוחזרו ${r.ok} מסמכים` + (bad.length ? ` · לא שוחזרו (הכללים חסמו): ${bad.join(", ")}` : "") + ". מומלץ לרענן את האפליקציה.";
+      toast(bad.length ? "השחזור הסתיים חלקית" : "השחזור הושלם", 3500);
+    } catch (e) { toast(e?.message === "bad backup" ? "קובץ הגיבוי פגום, לא נכתב דבר" : "השחזור נכשל"); }
+    busy(go, false); reset();
+  };
+  lab();
+  rsBox.replaceChildren(h("div", { class: "mut sm", style: "margin-top:12px" }, `גיבוי מ-${new Date(data.t).toLocaleString("he-IL")}` + (data.by ? ` · ${data.by}` : "") + ` · קבוצות: ${ours.map(g => GROUPS[g] || g).join(", ")}`),
+    ...(data.failed?.length ? [h("div", { class: "mut sm" }, "לא נכלל בגיבוי: " + data.failed.join(", "))] : []),
+    ...(other.length ? [h("div", { class: "mut sm" }, "דולגו (אין הרשאה): " + other.map(g => GROUPS[g] || g).join(", "))] : []),
+    ...(arch.length ? [h("div", { class: "mut sm" }, "בקובץ לארכיון בלבד (לא ניתן לשחזור): " + arch.join(", "))] : []), chips, go, res);
+};
+const vBak = () => view("גיבוי ושחזור", null,
+  h("div", { class: "panel" }, h("b", {}, "גיבוי"), h("p", { class: "mut sm", style: "margin:6px 0 12px" }, `מוריד קובץ אחד עם נתוני ${isRoot ? "כל הקבוצות" : "הקבוצה שלך"} מ-Firestore: חברים, חודשים ומשמרות, היסטוריה, רשימת חברים, הגדרות, פניות תמיכה ויומן פעולות` + (isRoot ? ", ובקשות הצטרפות" : "") + ". הגיבוי קורא כל מסמך פעם אחת, ולכן מוצגת כמות הקריאות לפני האישור. לא נכללים: קוד ההצטרפות, הגדרות והתראות אישיות של משתמשים, ומשתמשי ההתחברות. הקובץ כולל שמות, טלפונים ומספרי זהות: לשמור במקום בטוח."), bkBtn, bkInfo),
+  h("div", { class: "panel", style: "margin-top:12px" }, h("b", {}, "שחזור"), h("p", { class: "mut sm", style: "margin:6px 0 12px" }, "בוחרים קובץ גיבוי ומה לשחזר: הגדרות, חברים, רשימת חברים, חודשים והיסטוריה. השחזור מחליף את המסמכים הקיימים באלה שבקובץ ולא מוחק מסמכים אחרים. משמרות שנרשמו אחרי מועד הגיבוי יימחקו מהחודשים ששוחזרו, ושחזור חברים מחזיר גם תפקיד וסטטוס כפי שהיו בגיבוי. מומלץ לגבות לפני שחזור."), rsPick, rsFile, rsBox));
+
 /* ---- action log: shift events come from the month docs (shared cache), the rest from log/{month}.x (1 read, cached for this visit) ---- */
 const LG_T = [["all", "הכל"], ["vol", "מתנדבים"], ["shift", "משמרות (צוות)"], ["mem", "חברים"], ["cfg", "חודשים והגדרות"], ["sup", "פניות"]];
 let lgY = new Date().getFullYear(), lgM = new Date().getMonth(), lgF = "all", lgN = 80, lgAll = [], lgOk = false;
@@ -2451,6 +2583,8 @@ const lgText = it => {
     case "mon.clear": return `איפס/ה דרישות בחודש ${it.tg}`;
     case "cfg.cap": return `שינה/תה את מקסימום המתנדבים ל-${it.v}`;
     case "cfg.code": return "החליף/ה את קוד ההצטרפות";
+    case "bak.export": return `גיבה/תה את הנתונים${it.v ? " (" + it.v + ")" : ""}`;
+    case "bak.restore": return `שחזר/ה נתונים מגיבוי${it.v ? " (" + it.v + ")" : ""}`;
     case "sup.reply": return `השיב/ה לפנייה של ${w}`;
     case "sup.close": return `סגר/ה את הפנייה של ${w}`;
     default: return String(it.a || "");
@@ -2493,7 +2627,8 @@ const order = [
   mkTile("mon", "cal", "חודשים", "יצירה ואיפוס דרישות", monChip, vMon),
   mkTile("cap", "list", "מקסימום מתנדבים", "מגבלת הרשמה למשמרת", null, vCap),
   mkTile("upd", "play", "בדיקת עדכונים", "עדכונים פעילים ופגי תוקף", null, openUpdAudit),
-  ...(isRoot ? [mkTile("code", "lock", "קוד הצטרפות", "קביעת קוד חדש", null, vCode)] : [])];
+  ...(isRoot ? [mkTile("code", "lock", "קוד הצטרפות", "קביעת קוד חדש", null, vCode)] : []),
+  mkTile("bak", "install", "גיבוי ושחזור", "קובץ גיבוי של נתוני Firestore", null, vBak)];
 const updSys = () => { const lv = sysSt?.lv; tiles.sys.ts.textContent = lv ? (SYS_LBL[lv] || "") : "בודק…"; sysChip.textContent = lv === "bad" ? "תקלה" : "יש התראות"; setLvl("sys", lv === "bad" ? "r" : lv === "warn" ? "a" : ""); };
 const supCount = async () => { try { const n = (await Promise.all(gids.map(g => getCountFromServer(query(collection(db, NS, g, "support"), where("st", "==", "open"))).then(x => x.data().count).catch(() => 0)))).reduce((a, b) => a + b, 0); supCnt.textContent = String(n); setLvl("sup", n ? "a" : ""); } catch {} };
 const reqCount = async () => { if (!isRoot) return; try { const n = (await getCountFromServer(query(collection(db, NS + "_requests")))).data().count; reqCnt.textContent = String(n); setLvl("req", n ? "a" : ""); } catch {} };   // count only: no documents are read
@@ -2570,13 +2705,13 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         const c0 = s0.cnt || {}, cn = { a: (c0.a ?? 0) + hc({ h: addHalf }, "a"), b: (c0.b ?? 0) + hc({ h: addHalf }, "b") };
         if (cn.a > (s0.cap?.a ?? 0) || cn.b > (s0.cap?.b ?? 0)) throw new Error("full");
         const entry = { n: e.n, ph: e.ph, h: addHalf, sw: false };
-        return { upd: { [`s.${uid}`]: entry, "cnt.a": cn.a, "cnt.b": cn.b }, ns: { ...s0, cnt: cn, s: { ...s0.s, [uid]: entry } }, act: "add", tg: uid, hist: { uid, add: true, code: `${k}:${addHalf}` } };
+        return { upd: { [`s.${uid}`]: entry, "cnt.a": cn.a, "cnt.b": cn.b }, ns: { ...s0, cnt: cn, s: { ...s0.s, [uid]: entry } }, act: "add", tg: uid, hist: { uid, add: true, code: `m3:${k}:${addHalf}` } };
       }); fill();
     }, "נוסף למשמרת");
     const removePerson = uid => run(() => staffEdit(id, k, s0 => {
       const e = s0.s?.[uid]; if (!e) throw new Error("gone");
       const c0 = s0.cnt || {}, cn = { a: (c0.a ?? 0) - hc(e, "a"), b: (c0.b ?? 0) - hc(e, "b") }, sm = { ...s0.s }; delete sm[uid];
-      return { upd: { [`s.${uid}`]: deleteField(), "cnt.a": cn.a, "cnt.b": cn.b }, ns: { ...s0, cnt: cn, s: sm }, act: "rm", tg: uid, hist: { uid, add: false, code: `${k}:${e.h}` } };
+      return { upd: { [`s.${uid}`]: deleteField(), "cnt.a": cn.a, "cnt.b": cn.b }, ns: { ...s0, cnt: cn, s: sm }, act: "rm", tg: uid, hist: { uid, add: false, code: `m3:${k}:${e.h}` } };
     }), "הוסר מהמשמרת");
     /* ---- remove one person: tap the name, confirm ---- */
     function confirmPerson(uid, p) {
