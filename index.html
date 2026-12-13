@@ -471,6 +471,59 @@ input,textarea,select{transition:border-color .18s,background-color .18s,box-sha
   .rpft{display:table-footer-group}
   .rpsec,.rpi{break-inside:avoid}
 }
+/* ---------- home screen (tBoard): shift rings. Everything is scoped to main.hm so no other screen changes ---------- */
+main.hm .greet{margin:6px 0 16px;align-items:flex-end;gap:12px}
+main.hm .greet small{display:flex;align-items:center;gap:6px;margin:0 0 5px;font-size:.82rem;font-weight:700;color:var(--mut)}
+main.hm .greet small .ico{width:16px;height:16px;color:var(--br)}
+main.hm .greet h1{margin:0;font-size:1.7rem;line-height:1.12;font-weight:800;letter-spacing:-.3px}
+main.hm .greet h1 span{color:var(--br)}
+
+main.hm .hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;border-radius:26px;padding:20px 20px 18px;color:#fff;background:radial-gradient(130% 150% at 100% 0%,#17508a 0%,#0b2a4a 48%,#050f1c 100%);border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 34px rgba(5,15,28,.32),inset 0 1px 0 rgba(255,255,255,.08)}
+main.hm .hero[role=button]:active{transform:scale(.99)}
+main.hm .hero .hbd{position:relative;min-width:0}
+main.hm .hero small{display:block;opacity:.78;font-weight:700;font-size:.82rem}
+main.hm .hero .big{font-size:1.35rem;font-weight:800;line-height:1.2;margin:6px 0 4px}
+main.hm .hero .hs{font-size:.92rem;opacity:.92}
+main.hm .hero .hch{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+main.hm .hero .when{margin:0!important;padding:4px 12px;font-size:.82rem;background:rgba(255,255,255,.14)}
+main.hm .hero .when .ico{width:16px;height:16px}
+main.hm .hring{position:relative;width:76px;height:76px;display:grid;place-items:center;color:#fff;flex:none;animation:hrin calc(.9s*var(--sp)) var(--e-out) backwards}
+main.hm .hring::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--rgb);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px))}
+main.hm .hring .ico{width:28px;height:28px;position:relative}
+@keyframes hrin{from{opacity:0;transform:rotate(-80deg) scale(.82)}}
+
+main.hm .stats{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:12px 0 0;background:var(--sf);border:1px solid var(--ln);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+main.hm .stat{display:flex;flex-direction:row;align-items:center;gap:12px;background:none;border:0;border-radius:0;padding:13px 16px;text-align:start}
+main.hm .stat+.stat{border-inline-start:1px solid var(--ln)}
+main.hm .stat b{font-size:2rem;font-weight:800;line-height:1;min-width:1.1ch;color:var(--br);font-variant-numeric:tabular-nums}
+main.hm .stat.warn b{color:var(--am)}
+main.hm .stat span{font-size:.8rem;line-height:1.3;color:var(--mut)}
+main.hm button.stat:active{background:var(--tint)}
+
+main.hm .mcard{margin-top:14px;background:var(--sf);border:1px solid var(--ln);border-radius:26px;padding:14px 8px 14px;box-shadow:var(--sh)}
+main.hm .mcard .nav{margin:0 6px 8px}
+main.hm .mcard .nav h2{margin:0;font-size:1.15rem;font-weight:800}
+main.hm .mcard .nav button{width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:var(--br)}
+main.hm .grid{gap:2px}
+main.hm .wd{font-size:.72rem;padding:6px 0 4px}
+main.hm .day{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;aspect-ratio:1/1.06;gap:0;padding:0;border:0!important;border-radius:14px;background:none;box-shadow:none!important}
+main.hm .day.s2::before{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rd) 22%,transparent),transparent 72%)}
+main.hm .day.past{opacity:.45}
+main.hm .day:disabled{opacity:.5}
+main.hm .day:not(:disabled):active{background:var(--tint)}
+main.hm .day .rg{grid-area:1/1;width:calc(100% - 7px);max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--rgb);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4.4px),#000 calc(100% - 3.9px));mask:radial-gradient(farthest-side,transparent calc(100% - 4.4px),#000 calc(100% - 3.9px))}
+main.hm .day b{grid-area:1/1;position:relative;width:auto;height:auto;min-width:26px;min-height:26px;font-size:.98rem;font-weight:700}
+main.hm .day.today b{background:var(--br);color:var(--on)}
+main.hm .day.mine b{color:var(--mn)}
+main.hm .day.mine.today b{color:var(--on)}
+main.hm .day .mk{top:2px;inset-inline-end:2px;width:14px;height:14px}
+main.hm .sk{aspect-ratio:1/1.06;width:78%;margin:auto;border-radius:50%}
+main.hm .rghint{display:flex;align-items:center;gap:8px;margin:12px 8px 0;color:var(--mut);font-size:.78rem}
+main.hm .rghint i{flex:none;width:20px;height:20px;border-radius:50%;background:conic-gradient(transparent 0 6deg,var(--br) 6deg 114deg,transparent 114deg 126deg,color-mix(in srgb,var(--br) 62%,var(--sf)) 126deg 234deg,transparent 234deg 246deg,color-mix(in srgb,var(--br) 32%,var(--sf)) 246deg 354deg,transparent 354deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+main.hm .legend{margin:10px 8px 0;gap:6px 14px}
+main.hm .hinf{display:flex;justify-content:space-between;align-items:center;margin:10px 6px 0}
+main.hm .day.s2::after{content:"!";position:absolute;bottom:2px;inset-inline-end:2px;width:14px;height:14px;border-radius:50%;background:var(--rd);color:var(--on);display:grid;place-items:center;font-size:.62rem;font-weight:800;line-height:1}
+@media (prefers-reduced-motion:reduce){main.hm .hring{animation:none}}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -2486,16 +2539,28 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     main.append(...sect("חשבון", h("button", { class: "btn ghost", style: "margin:0", onclick: async () => { mem.clear(); await pushDetach(); signOut(auth); } }, "יציאה מהחשבון")));
   }
 
+  /* home calendar: every day is a ring of three arcs (morning, evening, night, clockwise from the top); each arc has the colour of that shift's state (two half arcs for the staff when its halves differ) */
+  const RG = { pm: "var(--mn)", "": "var(--br)", p1: "var(--am)", p2: "var(--rd)", pn: "color-mix(in srgb,var(--mut) 30%,transparent)" };
+  const ringBg = parts => {
+    const st = []; let at = 0;
+    const put = (c, a, b) => { if (a > at) st.push(`transparent ${at}deg ${a}deg`); st.push(`${c} ${a}deg ${b}deg`); at = b; };
+    parts.forEach((cs, i) => { const a = i * 120 + 6, b = i * 120 + 114;
+      if (cs.length === 1) put(cs[0], a, b); else { const m = (a + b) / 2; put(cs[0], a, m - 2); put(cs[1], m + 2, b); } });
+    if (at < 360) st.push(`transparent ${at}deg 360deg`);
+    return `conic-gradient(${st.join(",")})`;
+  };
   function tBoard(main) {
+    main.classList.add("hm");
     const stats = h("div", { class: "stats" }), hero = h("div"), title = h("h2"), grid = h("div", { class: "grid" }), info = h("span", { class: "mut sm" });
     let mdx = 0; const step = n => () => { mdx = n > 0 ? -24 : 24; const d = new Date(cur.y, cur.m + n, 1); cur = { y: d.getFullYear(), m: d.getMonth() }; paint(); };
     const btnRef = h("button", { class: "lnk", onclick: () => canRefresh() ? paint(true) : toast("אפשר לרענן שוב בעוד מספר שניות") }, "רענן");
     const first = String(member?.n || "").trim().split(/\s+/)[0];
     const hr = new Date().getHours(), gt = hr >= 5 && hr < 12 ? ["בוקר טוב", "sun"] : hr >= 12 && hr < 17 ? ["צהריים טובים", "sun"] : hr >= 17 && hr < 22 ? ["ערב טוב", "moon"] : ["לילה טוב", "moon"];
-    main.append(...(first ? [h("div", { class: "greet" }, h("span", { class: "gi" }, ico(gt[1])), h("div", { style: "min-width:0" }, h("small", {}, gt[0] + ","), h("h1", {}, first)), ...(guidePill() ? [h("button", { class: "sty", "aria-label": "מדריך שימוש קצר באפליקציה, חדש. לחצו לצפייה", onclick: openGuide }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מדריך קצר"), h("small", {}, "לחצו לצפייה"))), h("em", { class: "nw" }, "חדש"))] : []))] : []), hero, h("h2", { class: "sec" }, "לוח שיבוצים"), h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: step(-1) }, ico("cr")), title,
+    main.append(...(first ? [h("div", { class: "greet" }, h("div", { style: "min-width:0" }, h("small", {}, ico(gt[1]), new Date().toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" })), h("h1", {}, gt[0] + ", ", h("span", {}, first))), ...(guidePill() ? [h("button", { class: "sty", "aria-label": "מדריך שימוש קצר באפליקציה, חדש. לחצו לצפייה", onclick: openGuide }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מדריך קצר"), h("small", {}, "לחצו לצפייה"))), h("em", { class: "nw" }, "חדש"))] : []))] : []), hero, stats, h("section", { class: "mcard", "aria-label": "לוח שיבוצים" }, h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: step(-1) }, ico("cr")), title,
         h("button", { "aria-label": "חודש הבא", onclick: step(1) }, ico("cl"))), grid,
-      h("div", { class: "legend" + (isStaff() ? " st" : "") }, ...(isStaff() ? [h("span", {}, h("i", { class: "pm" }), "חוסר שהתמלא"), h("span", {}, h("i"), "מתנדב משובץ"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ריק")] : [h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")])),
-      stats, h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-top:8px" }, info, btnRef));
+      h("p", { class: "rghint" }, h("i"), "כל יום הוא טבעת: בוקר, ערב, לילה (עם כיוון השעון)"),
+      h("div", { class: "legend" + (isStaff() ? " st" : "") }, ...(isStaff() ? [h("span", {}, h("i", { class: "pm" }), "חוסר שהתמלא"), h("span", {}, h("i"), "מתנדב משובץ"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ריק")] : [h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")]))),
+      h("div", { class: "hinf" }, info, btnRef));
     if (!guidePill()) stP.then(m => {   // unseen update stories: same pill spot as the guide
       const gr = main.querySelector(".greet"), n = m ? m.unseen(roleKey()).length : 0;
       if (gr && n && !gr.querySelector(".sty")) gr.append(h("button", { class: "sty", "aria-label": `מה חדש באפליקציה, ${n} ${n === 1 ? "עדכון" : "עדכונים"}. לחצו לצפייה`, onclick: () => openUpdates(false) }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מה חדש"), h("small", {}, n === 1 ? "עדכון אחד" : n + " עדכונים"))), h("em", { class: "nw" }, "חדש")));
@@ -2508,9 +2573,11 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       hero.replaceChildren(); hero.className = nx ? "hero" : "";
       if (nx) {
         const cnt = inst ? Object.keys(nx.s.s || {}).length : 0, go = () => navTab("upcoming");
-        hero.append(h("small", {}, inst ? (n >= nx.st ? "המשמרת הנוכחית" : "המשמרת הבאה") : "המשמרת הבאה שלך"), h("div", { class: "big" }, dlabel(nx.y, nx.m, nx.d)),
-          h("div", {}, NAMES[nx.i], " · ", tr(nx.st, nx.st + 8 * 36e5), pre(nx.i)), h("span", { class: "when" }, ico("clock"), rel(nx.st)),
-          ...(inst ? [h("span", { class: "when", style: "margin-inline-start:6px" }, ico("list"), cnt === 1 ? "משובץ אחד" : `${cnt} משובצים`)] : []));
+        hero.append(h("div", { class: "hbd" }, h("small", {}, inst ? (n >= nx.st ? "המשמרת הנוכחית" : "המשמרת הבאה") : "המשמרת הבאה שלך"), h("div", { class: "big" }, dlabel(nx.y, nx.m, nx.d)),
+            h("div", { class: "hs" }, NAMES[nx.i], " · ", tr(nx.st, nx.st + 8 * 36e5), pre(nx.i)),
+            h("div", { class: "hch" }, h("span", { class: "when" }, ico("clock"), rel(nx.st)),
+              ...(inst ? [h("span", { class: "when" }, ico("list"), cnt === 1 ? "משובץ אחד" : `${cnt} משובצים`)] : []))),
+          h("span", { class: "hring", "aria-hidden": "true", style: `--rgb:${ringBg([0, 1, 2].map(k => [k === nx.i ? "#fff" : "rgba(255,255,255,.22)"]))}` }, ico(nx.i === 2 ? "moon" : "sun")));
         if (inst) {   // tap = the list of who is on the upcoming shifts, with their phones
           hero.setAttribute("role", "button"); hero.tabIndex = 0; hero.style.cursor = "pointer"; hero.onclick = go;
           hero.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
@@ -2535,7 +2602,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         const today = y === now.getFullYear() && m === now.getMonth() && d === now.getDate();
         cells.push(h("button", { class: "day" + (st ? " s" + st : "") + (today ? " today" : "") + (mine ? " mine" : "") + (isStaff() ? " dst" : "") + (has && sh.filter(Boolean).every(past) ? " past" : ""), disabled: !has,
           "aria-label": `${d}${mine ? ", אני רשום" : ""}${ms ? `, חסרים ${ms}` : ""}`, onclick: () => openDay(y, m, d) },
-          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check")), has && h("span", { class: "pips" + (isStaff() ? " st" : "") }, sh.map(s => isStaff() ? h("span", { class: "cap" }, staffHalf(s, "a") === staffHalf(s, "b") ? h("i", { class: staffHalf(s, "a") }) : ["a", "b"].map(x => h("i", { class: staffHalf(s, x) }))) : h("i", { class: s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "" })))));
+          has && h("span", { class: "rg", "aria-hidden": "true", style: `--rgb:${ringBg(sh.map(s => isStaff() ? (staffHalf(s, "a") === staffHalf(s, "b") ? [RG[staffHalf(s, "a")]] : [RG[staffHalf(s, "a")], RG[staffHalf(s, "b")]]) : [RG[s?.s?.[user.uid] ? "pm" : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : ""]]))}` }),
+          h("b", {}, String(d)), mine && h("span", { class: "mk", "aria-hidden": "true" }, ico("check"))));
       }
       grid.replaceChildren(...cells);
       const el_ = performance.now() - tabAt;
@@ -2549,7 +2617,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       grid._pd = 1; mdx = 0; paintHero();
       const fl = flat(e, y, m), mineN = isStaff() ? fl.filter(x => !past(x.s)).reduce((t, x) => t + Object.keys(x.s.s || {}).length, 0) : fl.filter(x => x.s.s?.[user.uid] && !past(x.s)).length, gapN = fl.filter(x => miss(x.s) > 0).length;
       stats.replaceChildren(h("div", { class: "stat" }, h("b", {}, String(mineN)), h("span", {}, isStaff() ? "משובצים למשמרות הבאות" : "המשמרות הקרובות שלי")),
-        h("button", { class: "stat", onclick: () => navTab("gaps") }, h("b", {}, String(gapN)), h("span", {}, "משמרות עם חוסר")));
+        h("button", { class: "stat" + (gapN ? " warn" : ""), onclick: () => navTab("gaps") }, h("b", {}, String(gapN)), h("span", {}, "משמרות עם חוסר")));
     }
     paint();
   }
