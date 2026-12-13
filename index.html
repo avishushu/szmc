@@ -111,8 +111,14 @@ h1{font-size:1.75rem;line-height:1.2;margin:0;font-weight:800}h2{font-size:1.15r
 .ld{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 16px;color:var(--mut);font-size:.95rem}
 .ld .ih-spinner{--ih-size:48px}
 .ld.sm{padding:12px}.ld.sm .ih-spinner{--ih-size:28px}
-.bsy{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;flex:none}
-.bsy .ih-spinner{--ih-size:20px}
+.bsy{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;flex:none}
+.bsy .ih-spinner{--ih-size:1px;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}   /* kept only for screen readers */
+.bsy::before,.bsy::after{content:"";grid-area:1/1;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2.5px solid currentColor}
+.bsy::before{opacity:.28}
+.bsy::after{border-color:currentColor currentColor transparent transparent;animation:ih-spin .75s linear infinite}
+.b2 .bsy{margin-inline-end:6px}
+@keyframes ih-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bsy::after{animation-duration:2.4s}}
 .btn[aria-busy=true]:disabled,.b2[aria-busy=true]:disabled{opacity:.9}
 .btn.ghost{background:none;color:var(--br);border:1.5px solid var(--ln);margin-top:10px}
 .lnk{background:none;border:0;color:var(--br);font-weight:700;padding:12px;min-height:44px}
@@ -437,15 +443,21 @@ input,textarea,select{transition:border-color .18s,background-color .18s,box-sha
 .rhx{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
 .rhbody{position:relative;display:grid;gap:14px;max-width:560px;margin:-34px auto 0;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
 .rhp{background:var(--sf);border:1px solid var(--ln);border-inline-start:5px solid var(--br);border-radius:20px;padding:16px;box-shadow:var(--sh)}
-.rhh{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.rhh h2{margin:0;font-size:1.2rem;font-weight:700}
-.rhchip{font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--mut)}
-.rhchip.ok{background:var(--tint);border-color:transparent;color:var(--br)}
+.rhp h2{margin:0;font-size:1.2rem;font-weight:700}
 .rhd{margin:4px 0 12px;color:var(--mut);font-size:.85rem;line-height:1.5}
-.rhsel{display:block;width:100%;min-height:52px;border:1.5px solid var(--ln);border-radius:14px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356687c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 14px center;background-size:14px;padding:0 14px 0 40px;font:inherit;font-size:1.05rem;font-weight:600;color:var(--tx);-webkit-appearance:none;appearance:none}
-.rhb{grid-template-columns:1.5fr 1fr 1fr;margin-top:12px}
+.rhb{grid-template-columns:1.5fr 1fr 1fr}
+.rhl{display:grid;gap:8px}
+.rhi{border:1px solid var(--ln);border-radius:14px;background:var(--bg);overflow:hidden}
+.rhi.on{border-color:var(--br);background:var(--sf);box-shadow:0 0 0 1px var(--br) inset}
+.rhr{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:0 14px;border:0;background:none;font:inherit;color:var(--tx);text-align:start}
+.rhr b{font-size:1rem}
+.rhr span{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--mut)}
+.rhr span:before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--mut)}
+.rhr span.rdy{color:var(--br);font-weight:600}
+.rhr span.rdy:before{background:var(--br);border-color:var(--br)}
+.rha{padding:0 12px 12px}
+.rhe{margin:0;padding:6px 2px;color:var(--mut);font-size:.9rem}
 .rhn{margin:10px 2px 0;color:var(--mut);font-size:.8rem}
-.rhn:empty{display:none}
 @page{size:A4;margin:12mm}
 @media print{
   body>*:not(.rp){display:none!important}
@@ -821,7 +833,7 @@ let shTab = null, vtActive = false, vtId = 0;
 /* vt(): run a DOM swap inside a view transition (dir: "l" page enters from the left, "r" from the right, "n" plain crossfade; name: which element is the page) */
 const vt = (run, dir = "n", name = "main") => {
   const d = document.documentElement;
-  if (!document.startViewTransition || document.hidden) return void run();
+  if (!document.startViewTransition || document.hidden || document.getElementById("splash") || document.querySelector(".rp")) return void run();
   const id = ++vtId, clear = () => { if (id === vtId) { delete d.dataset.vt; delete d.dataset.vtn; } };
   d.dataset.vt = dir; d.dataset.vtn = name;
   try {
@@ -1829,46 +1841,73 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     })();
   }
 
-  /* ---- the reports screen (hamburger menu): two panels, each = pick a period, then View / PDF / Excel. The chosen period is remembered. ---- */
+  /* ---- which periods have a report: months with a stored month doc (12 back), years that have any. Existing past months are remembered on the device, missing ones for 30 days, so reopening costs ~0 reads. ---- */
+  const rpJ = (k, d) => { try { return JSON.parse(rpLS(k) || d); } catch { return JSON.parse(d); } };
+  async function rpAvail() {
+    const T = new Date(), cy = T.getFullYear(), cm = cy * 12 + T.getMonth(), none = rpJ("rp.none", "{}"), have = new Set(rpJ("rp.have", "[]")), now = Date.now();
+    const chk = async t => {
+      const y = Math.floor(t / 12), m = t % 12, id = idOf(y, m), cur = t === cm;
+      if (!cur && have.has(id)) return true;
+      if (!cur && none[id] && now - none[id] < 30 * 864e5) return false;
+      try { const e = await load(y, m), ok = !!e.v?.shifts && Object.keys(e.v.shifts).length > 0; if (!cur) { if (ok) have.add(id); else none[id] = now; } return ok; }
+      catch { return null; }
+    };
+    const ts = Array.from({ length: 12 }, (_, i) => cm - i), oks = await Promise.all(ts.map(chk));
+    if (oks.every(v => v === null)) throw new Error("avail");
+    const months = ts.filter((_, i) => oks[i]).map(t => { const y = Math.floor(t / 12), m = t % 12, done = rpDone(y, m);
+      return { key: idOf(y, m), y, m, name: rpTitle(y, m), done, st: done ? "מוכן לצפייה" : t === cm ? "החודש הנוכחי · בתהליך" : "בתהליך" }; });
+    const ys = new Set(months.map(x => x.y));
+    for (let y = cy - 1; y > cy - 4; y--) {
+      if (ys.has(y)) continue;
+      for (const m of [11, 5, 0]) if (y * 12 + m < cm - 11 && await chk(y * 12 + m)) { ys.add(y); break; }
+    }
+    const years = [...ys].sort((a, b) => b - a).map(y => { const done = rpDone(y, 11);
+      return { key: String(y), y, name: "שנת " + y, done, st: done ? "מוכן לצפייה" : y === cy ? "השנה הנוכחית · בתהליך" : "בתהליך" }; });
+    rpLS("rp.have", JSON.stringify([...have].slice(-80)));
+    rpLS("rp.none", JSON.stringify(Object.fromEntries(Object.entries(none).filter(([, v]) => now - v < 30 * 864e5))));
+    return { months, years };
+  }
+
+  /* ---- the reports screen (hamburger menu): two panels, each a list of the periods that have a report. Tap one: View / PDF / Excel open under it. The chosen period is remembered. ---- */
   function openReports() {
-    const T0 = new Date(), cm = T0.getFullYear() * 12 + T0.getMonth(), cy = T0.getFullYear();
-    const months = Array.from({ length: 24 }, (_, i) => cm - i), years = Array.from({ length: 4 }, (_, i) => cy - i);
-    const mid = t => idOf(Math.floor(t / 12), t % 12);
-    const sm = rpLS("rp.m"), sy = +rpLS("rp.y");
-    const mSel = h("select", { class: "rhsel", "aria-label": "בחירת חודש", onchange: () => { rpLS("rp.m", mSel.value); upd(); } },
-      ...months.map(t => h("option", { value: mid(t) }, rpTitle(Math.floor(t / 12), t % 12) + (t === cm ? " · החודש הנוכחי" : ""))));
-    const ySel = h("select", { class: "rhsel", "aria-label": "בחירת שנה", onchange: () => { rpLS("rp.y", ySel.value); upd(); } },
-      ...years.map(y => h("option", { value: String(y) }, y === cy ? `${y} · השנה הנוכחית` : String(y))));
-    mSel.value = months.some(t => mid(t) === sm) ? sm : mid(cm);
-    ySel.value = String(years.includes(sy) ? sy : cy);
-    const pm = () => { const [y, m] = mSel.value.split("-").map(Number); return [y, m - 1]; };
-    const close = () => { document.removeEventListener("keydown", key); back.remove(); };
+    let gone = false, A = null, cM = null, cY = null;
+    const close = () => { gone = true; document.removeEventListener("keydown", key); back.remove(); };
     const key = e => { if (e.key === "Escape" && document.body.lastElementChild === back) close(); };
-    const mk = (cls, label, fn) => h("button", { class: cls, onclick: fn }, label);
-    const chipM = h("span"), chipY = h("span"), noteM = h("p", { class: "rhn" }), noteY = h("p", { class: "rhn" });
-    const vM = mk("rhv", "צפייה", () => openReportView("m", ...pm())), pM = mk("", "PDF", () => openReportView("m", ...pm(), "pdf")), xM = mk("", "Excel", () => exp("m", xM));
-    const vY = mk("rhv", "צפייה", () => openReportView("y", +ySel.value, 0)), pY = mk("", "PDF", () => openReportView("y", +ySel.value, 0, "pdf")), xY = mk("", "Excel", () => exp("y", xY));
-    const upd = () => {
-      const [y, m] = pm(), a = rpDone(y, m), b = rpDone(+ySel.value, 11);
-      chipM.textContent = a ? "הסתיים" : "בתהליך"; chipM.className = "rhchip" + (a ? " ok" : ""); noteM.textContent = a ? "" : "החודש עדיין לא הסתיים. כרגע ניתן לצפות בלבד.";
-      chipY.textContent = b ? "הסתיימה" : "בתהליך"; chipY.className = "rhchip" + (b ? " ok" : ""); noteY.textContent = b ? "" : "השנה עדיין לא הסתיימה. כרגע ניתן לצפות בלבד.";
-      pM.disabled = xM.disabled = !a; pY.disabled = xY.disabled = !b;
-    };
-    const exp = async (kind, btn) => {
+    const bodyM = h("div", { class: "rhl" }, h("p", { class: "rhe" }, "טוען…")), bodyY = h("div", { class: "rhl" }, h("p", { class: "rhe" }, "טוען…"));
+    const exp = async (kind, it, btn) => {
       const old = btn.textContent; btn.disabled = true; btn.textContent = "מכין…";
-      try { const r = kind === "m" ? await rpMonthDoc(...pm()) : await rpYearDoc(+ySel.value); if (r.rows) rpSave(r.file + ".csv", rpCsv(r.rows)); else toast("אין נתונים להורדה"); }
+      try { const r = kind === "m" ? await rpMonthDoc(it.y, it.m) : await rpYearDoc(it.y); if (r.rows) rpSave(r.file + ".csv", rpCsv(r.rows)); else toast("אין נתונים להורדה"); }
       catch { toast("לא ניתן להכין את הקובץ"); }
-      btn.textContent = old; upd();
+      btn.textContent = old; btn.disabled = !it.done;
     };
-    const panel = (title, desc, chip, sel, btns, note) => h("section", { class: "rhp" }, h("div", { class: "rhh" }, h("h2", {}, title), chip), h("p", { class: "rhd" }, desc), sel, h("div", { class: "rhb" }, ...btns), note);
+    const acts = (kind, it) => {
+      const m = kind === "m", go = a => () => openReportView(kind, it.y, m ? it.m : 0, a);
+      const v = h("button", { class: "rhv", onclick: go() }, "צפייה"), p = h("button", { onclick: go("pdf") }, "PDF"), x = h("button", { onclick: () => exp(kind, it, x) }, "Excel");
+      p.disabled = x.disabled = !it.done;
+      return h("div", { class: "rha" }, h("div", { class: "rhb" }, v, p, x), it.done ? null : h("p", { class: "rhn" }, m ? "החודש עדיין לא הסתיים. כרגע ניתן לצפות בלבד." : "השנה עדיין לא הסתיימה. כרגע ניתן לצפות בלבד."));
+    };
+    const rows = (kind, items, cur, pick) => items.map(it => { const on = it === cur;
+      return h("div", { class: "rhi" + (on ? " on" : "") },
+        h("button", { class: "rhr", "aria-expanded": String(on), onclick: () => pick(it) }, h("b", {}, it.name), h("span", { class: it.done ? "rdy" : "" }, it.st)),
+        on ? acts(kind, it) : null); });
+    const paint = () => {
+      bodyM.replaceChildren(...(A.months.length ? rows("m", A.months, cM, it => { cM = it; rpLS("rp.m", it.key); paint(); }) : [h("p", { class: "rhe" }, "אין עדיין דוחות חודשיים.")]));
+      bodyY.replaceChildren(...(A.years.length ? rows("y", A.years, cY, it => { cY = it; rpLS("rp.y", it.key); paint(); }) : [h("p", { class: "rhe" }, "אין עדיין דוחות שנתיים.")]));
+    };
+    const panel = (title, desc, body) => h("section", { class: "rhp" }, h("h2", {}, title), h("p", { class: "rhd" }, desc), body);
     const back = h("div", { class: "rp rphub", role: "dialog", "aria-modal": "true", "aria-label": "דוחות" },
       h("div", { class: "rhtop" }, h("div", { class: "rpwm" }, logo()),
         h("div", { class: "rhin" }, h("div", { class: "rplg" }, logo()), h("div", {}, h("h1", {}, "דוחות"), h("small", {}, "סיכומי פעילות המתנדבים"))),
         h("button", { class: "rhx", "aria-label": "סגירה", onclick: close }, ico("x"))),
       h("div", { class: "rhbody" },
-        panel("דוח חודשי", "כיסוי, תובנות, מפה יומית ומתנדבים לחודש אחד.", chipM, mSel, [vM, pM, xM], noteM),
-        panel("דוח שנתי", "סיכום השנה לפי חודשים ומתנדבים מובילים.", chipY, ySel, [vY, pY, xY], noteY)));
-    upd(); document.body.append(back); document.addEventListener("keydown", key);
+        panel("דוח חודשי", "12 החודשים האחרונים שיש להם נתונים.", bodyM),
+        panel("דוח שנתי", "שנים שיש להן נתונים.", bodyY)));
+    document.body.append(back); document.addEventListener("keydown", key);
+    rpAvail().then(a => {
+      if (gone) return; A = a;
+      const pk = (items, saved) => items.find(i => i.key === saved) || items.find(i => i.done) || items[0] || null;
+      cM = pk(A.months, rpLS("rp.m")); cY = pk(A.years, rpLS("rp.y")); paint();
+    }).catch(() => { if (gone) return; for (const b of [bodyM, bodyY]) b.replaceChildren(h("p", { class: "rhe" }, "לא ניתן לטעון את רשימת הדוחות. בדוק חיבור ונסה שוב.")); });
   }
 
   /* instructor ("אחות אחראית"): list of all active volunteers (the directory: one read, cached 2 min); tapping one opens his shift history (one read) */
