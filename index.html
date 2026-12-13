@@ -355,6 +355,90 @@ input,textarea,select{transition:border-color .18s,background-color .18s,box-sha
 @keyframes pgc{from{opacity:0;transform:scale(.82)}}
 .sg{animation:sgin calc(.4s*var(--sp)) var(--e-out) backwards;animation-delay:calc((.1s + var(--i,0)*.04s)*var(--sp) + var(--d,0s))}
 .pgc{animation:pgc calc(.4s*var(--sp)) var(--e-out) backwards;animation-delay:calc(var(--i,0)*.018s*var(--sp) + var(--d,0s))}
+/* ---------- activity report (instructor) ---------- */
+.rp{position:fixed;inset:0;z-index:15;direction:rtl;background:var(--bg);color:var(--tx);overflow:auto;overscroll-behavior:contain;padding:0 14px calc(28px + env(safe-area-inset-bottom));-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rpw{max-width:560px;margin:0 auto}
+.rpbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 0 8px;background:var(--bg)}
+.rpbar h2{flex:1;margin:0;font-size:1.1rem}
+.rptabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--tint);padding:4px;border-radius:12px;margin:2px 0 10px}
+.rptabs button{border:0;border-radius:9px;padding:9px;background:none;color:var(--br);font:inherit;font-weight:600}
+.rptabs button[aria-selected=true]{background:var(--sf);box-shadow:var(--sh)}
+.rpnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rpnav b{font-size:1rem}
+.rpnav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--br);display:grid;place-items:center}
+.rpnav button:disabled{opacity:.35}
+.rpnav .ico{width:22px;height:22px}
+.rpdoc{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px;box-shadow:var(--sh)}
+.rpcv{position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(160deg,#0d2441,#050f1c);color:#fff;padding:18px 16px}
+.rpcv .rpwm{position:absolute;left:-60px;top:-50px;width:230px;height:230px;opacity:.07;line-height:0}
+.rpcv .rpwm .logo{width:100%;height:100%}
+.rpin{position:relative;display:flex;gap:14px;align-items:center}
+.rplg .logo{width:64px;height:64px;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.rpcv h1{font-size:1.5rem;font-weight:700;margin:0;color:#fff}
+.rpln{display:block;width:36px;height:3px;background:#dc2626;border-radius:2px;margin:8px 0}
+.rpcv small{display:block;font-size:.72rem;color:#9db4cc;line-height:1.6}
+.rphero{display:flex;gap:14px;align-items:center;padding:16px 2px}
+.rpring{flex:none;line-height:0}
+.rpbig{flex:none;width:104px;text-align:center}.rpbig b{display:block;font-size:2rem;font-weight:700;color:var(--br)}.rpbig span{font-size:.75rem;color:var(--mut)}
+.rpst{flex:1;display:grid;gap:10px}
+.rpst div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--ln);padding-bottom:6px}
+.rpst div:last-child{border:0;padding:0}
+.rpst b{font-size:1.15rem;font-weight:700}
+.rpst span{color:var(--mut);font-size:.8rem}
+.rpsec{padding:14px 2px;border-top:1px solid var(--ln)}
+.rpsh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.rpsh h3{font-size:.95rem;font-weight:700;margin:0}
+.rpsh small{font-size:.72rem;color:var(--mut)}
+.rpi{display:grid;grid-template-columns:10px 1fr;gap:10px;padding:10px 2px;border-bottom:1px solid var(--ln);line-height:1.6}
+.rpi:last-child{border:0}
+.rpi i{width:8px;height:8px;border-radius:50%;margin-top:8px;background:var(--br)}
+.rpi.a i{background:var(--rd)}
+.rpi b{font-weight:700;font-size:.9rem}
+.rpi span{display:block;color:var(--mut);font-size:.8rem}
+.rpcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.rpcal i{font-style:normal;font-size:.68rem;color:var(--mut);text-align:center}
+.rpcal div{aspect-ratio:1;border-radius:7px;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+.rpcal .cm{background:var(--br);color:#fff}
+.rpcal .cp{background:#9cc3e0;color:#0a1b2e}
+.rpcal .cg{background:var(--rd);color:#fff}
+.rpcal .cn{border:1px solid var(--ln);color:var(--mut)}
+.rpcal .cf{color:var(--mut);opacity:.45}
+.rplgd{display:flex;gap:12px;flex-wrap:wrap;font-size:.72rem;color:var(--mut);margin-top:10px}
+.rplgd span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:4px;vertical-align:-1px;background:var(--c);border:1px solid var(--bd,transparent)}
+.rphb{display:grid;grid-template-columns:48px 1fr 40px;gap:10px;align-items:center;margin:9px 0;font-size:.85rem}
+.rptr{height:7px;border-radius:4px;background:var(--tint);overflow:hidden}.rptr i{display:block;height:100%;border-radius:4px;background:var(--br)}
+.rptr.r i{background:var(--rd)}
+.rpcols{display:flex;gap:5px;align-items:flex-end}
+.rpcols div{flex:1;text-align:center;font-size:.68rem;color:var(--mut);min-width:0}
+.rpcols b{display:block;font-weight:600;color:var(--tx);font-size:.7rem}
+.rpcols u{display:block;text-decoration:none;border-radius:4px 4px 0 0;margin:2px 0 3px;background:var(--br)}
+.rpcols u.r{background:var(--rd)}
+.rpcols u.d{background:none;border:1px dashed var(--ln)}
+.rpv{display:grid;grid-template-columns:30px 1fr 40px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln)}
+.rpv:last-child{border:0}
+.rpv .av{width:30px;height:30px;font-size:.75rem}
+.rpv.z .av{background:none;border:1px solid var(--rd);color:var(--rd)}
+.rpv em{font-style:normal;font-size:.72rem;color:var(--mut)}
+.rpv .rptr{margin-top:5px}
+.rpv>b{text-align:left}
+.rpft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--ln);font-size:.72rem;color:var(--mut)}
+.rpft div{display:flex;align-items:center;gap:8px}
+.rpft .logo{width:22px;height:22px;border-radius:7px;overflow:hidden;box-shadow:none}
+.rpem{padding:6px 0;color:var(--mut);font-size:.85rem;line-height:1.7}
+.rpact .btn{margin-top:12px}
+.rpact .rpnote{margin:10px 2px 0;color:var(--mut);font-size:.82rem;text-align:center}
+@page{size:A4;margin:12mm}
+@media print{
+  body>*:not(.rp){display:none!important}
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+  .rp{position:static!important;overflow:visible!important;padding:0!important;background:#fff!important;color:#0a1b2e;--bg:#fff;--sf:#fff;--tx:#0a1b2e;--mut:#56687c;--ln:#d9e3ee;--br:#18669B;--tint:#e1edf7;--rd:#d32020;--sh:none}
+  .rp .np{display:none!important}
+  .rpw{max-width:none}
+  .rpdoc{border:0;box-shadow:none;padding:0;border-radius:0;display:table;width:100%}
+  .rpmain{display:table-row-group}
+  .rpft{display:table-footer-group}
+  .rpsec,.rpi{break-inside:avoid}
+}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -1406,7 +1490,7 @@ const sysLoad = async force => {   // background check for admins: ONE read of t
         h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       h("nav", { class: "dnav", "aria-label": "תפריט" },
         h("button", { class: "ditem", onclick: () => { close(); navTab("me"); } }, ico("gear"), h("span", {}, "הגדרות"), ico("cl")),
-        ...(isInst() ? [h("button", { class: "ditem", onclick: () => { close(); openVolunteers(); } }, ico("user"), h("span", { class: "dtt" }, "מתנדבים", h("small", { class: "dsub" }, "רשימה והיסטוריית משמרות")), ico("cl"))] : []),
+        ...(isInst() ? [h("button", { class: "ditem", onclick: () => { close(); openVolunteers(); } }, ico("user"), h("span", { class: "dtt" }, "מתנדבים", h("small", { class: "dsub" }, "יומן פעילות")), ico("cl")), h("button", { class: "ditem", onclick: () => { close(); openReport(); } }, ico("list"), h("span", { class: "dtt" }, "דוח פעילות", h("small", { class: "dsub" }, "סיכום חודשי ושנתי")), ico("cl"))] : []),
         h("button", { class: "ditem", onclick: () => { close(); openContact(); } }, h("i", { class: "dwrap" }, ico("mail"), alOn("sup") ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "צור קשר", h("small", { class: "dsub" }, "תמיכה טכנית והצעות ייעול")), ico("cl")),
         ...(member?.role === "admin" ? [h("button", { class: "ditem", onclick: () => { close(); navTab("admin"); } }, h("i", { class: "dwrap" }, ico("shield"), sysSt?.lv === "bad" ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מצב מערכת", h("small", { class: "dsub" }, SYS_LBL[sysSt?.lv] || "בודק…")), ico("cl"))] : []),
 h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwrap" }, ico("help"), guideNew() ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "מדריך שימוש", guideNew() ? null : h("small", { class: "dsub" }, "נצפה • לחץ לצפיה חוזרת")), ico("cl")),
@@ -1481,6 +1565,232 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         by[id].slice().reverse().map(x => h("div", { class: "hrow" }, h("span", {}, `${new Date(x.y, x.m, x.d).toLocaleDateString("he-IL", { weekday: "short" })} · ${x.d}.${x.m + 1}`),
           h("span", { class: "mut" }, NAMES[x.i], ...(x.h === "ab" ? [] : [" · ", hf(x.h)])))))) : [h("p", { class: "mut sm" }, "אין היסטוריה עדיין.")])];
   }
+  /* ---------- activity report (instructor). Monthly: 1 read per month (+ previous month for comparison) + the directory (cached). Annual: ONE stats/{year} doc of per-month summaries; closed months that are missing from it are computed once from their (permanent) month docs and saved back, best effort. If the Rules refuse stats, everything still works (months are read, nothing is saved). ---------- */
+  /*REP-PURE-START*/
+  const RP_T = NAMES.map(n => n.replace("משמרת ", ""));
+  const RP_WD = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+  const rpPct = (f, r) => r ? Math.round(f * 100 / r) : null;
+  /* all numbers for one month. Only shifts that already ended are counted (so a month in progress shows "until today"). */
+  function repCompute(v, y, mo) {
+    const sh = v?.shifts || {}, nd = new Date(y, mo + 1, 0).getDate();
+    const o = { y, mo, nd, R: 0, F: 0, U: 0, miss: 0, H: 0, G: 0, sw: 0, take: 0, shifts: 0,
+      ty: [0, 1, 2].map(() => ({ R: 0, F: 0, H: 0, U: 0 })), days: [], wd: Array(7).fill(0), wn: Array(7).fill(0), vs: {}, any: {} };
+    for (let d = 0; d <= nd; d++) o.days.push({ R: 0, F: 0, n: 0 });
+    for (const [k, s] of Object.entries(sh)) {
+      const m = /^d(\d+)_s([1-3])$/.exec(k); if (!m || !s) continue;
+      const d = +m[1], t = +m[2] - 1, en = Object.entries(s.s || {});
+      for (const [u] of en) o.any[u] = 1;
+      if (!o.days[d] || !past(s)) continue;
+      let r = 0, f = 0;
+      for (const x of ["a", "b"]) { const mi = s.min?.[x] ?? 0; r += mi; f += Math.min(s.cnt?.[x] ?? 0, mi); }
+      const dd = o.days[d], ty = o.ty[t], w = new Date(y, mo, d).getDay();
+      if (!dd.n) o.wn[w]++;
+      dd.n++; dd.R += r; dd.F += f; o.shifts++;
+      o.R += r; o.F += f; ty.R += r; ty.F += f;
+      if (r > f) { o.U++; ty.U++; o.miss += (r - f) * 4; }
+      for (const [u, e] of en) {
+        const hr = hoursOf(e), z = o.vs[u] || (o.vs[u] = { n: "", h: 0, c: 0 });
+        z.h += hr; z.c++; if (e.n) z.n = e.n;
+        o.H += hr; o.G++; ty.H += hr; o.wd[w] += hr;
+        if (e.sw === true) o.sw++;
+      }
+      for (const l of s.lg || []) if (l?.a === "take") o.take++;
+    }
+    o.A = Object.keys(o.vs).length;
+    o.cov = rpPct(o.F, o.R);
+    return o;
+  }
+  const repSummary = o => ({ v: 1, R: o.R, F: o.F, U: o.U, H: o.H, G: o.G, ty: o.ty.map(t => [t.R, t.F, t.H]),
+    vs: Object.fromEntries(Object.entries(o.vs).map(([u, z]) => [u, [z.n, z.h, z.c]])) });
+  /* index of the weakest weekday (hours per occurrence at least 15% under the average), or -1 */
+  function repWeakDay(o) {
+    const ok = [0, 1, 2, 3, 4, 5, 6].filter(w => o.wn[w] > 0);
+    if (ok.length < 4 || !o.H) return -1;
+    const avg = w => o.wd[w] / o.wn[w], mean = o.H / ok.reduce((a, w) => a + o.wn[w], 0);
+    let w0 = ok[0]; for (const w of ok) if (avg(w) < avg(w0)) w0 = w;
+    return avg(w0) <= mean * .85 ? w0 : -1;
+  }
+  /* weakest shift type: its coverage is at least 10 points under the month's, or -1 */
+  function repWeakType(o) {
+    if (o.cov == null) return -1;
+    let w = -1; o.ty.forEach((t, i) => { if (t.R && (w < 0 || t.F / t.R < o.ty[w].F / o.ty[w].R)) w = i; });
+    return w >= 0 && o.cov - rpPct(o.ty[w].F, o.ty[w].R) >= 10 ? w : -1;
+  }
+  /* insights: only the ones that apply. a:1 = needs attention (red), a:0 = information (blue). c = { live, inact, inactBoth, pn } */
+  function repInsights(o, prev, c) {
+    const L = [], when = c.live ? "עד היום" : "החודש", cov = o.cov;
+    if (o.U > 0) {
+      const parts = o.ty.map((t, i) => t.U ? `${t.U} ב${RP_T[i]}` : null).filter(Boolean);
+      L.push({ a: 1, t: o.U === 1 ? `חוסר אחד לא אויש ${when}` : `${o.U} חוסרים לא אוישו ${when}`, d: `${parts.join(", ")} · חסרו ${o.miss} שעות התנדבות` });
+    }
+    const wt = repWeakType(o);
+    if (wt >= 0) { const tc = rpPct(o.ty[wt].F, o.ty[wt].R); L.push({ a: 1, t: `${NAMES[wt]}: ${tc}% מילוי`, d: `נמוך ב־${cov - tc} נק׳ מהממוצע` }); }
+    if (o.A >= 5 && o.H) {
+      const p = Math.round(Object.values(o.vs).sort((x, y) => y.h - x.h).slice(0, 3).reduce((a, z) => a + z.h, 0) * 100 / o.H);
+      if (p > 40) L.push({ a: 1, t: `3 מתנדבים נושאים ${p}% מהשעות`, d: "תלות גבוהה במעטים" });
+    }
+    if (c.inact > 0) L.push({ a: 1, t: c.inact === 1 ? "מתנדב אחד לא נרשם החודש" : `${c.inact} מתנדבים לא נרשמו החודש`, d: c.inactBoth ? (c.inactBoth === 1 ? "אחד מהם גם לא בחודש הקודם" : `${c.inactBoth} מהם גם לא בחודש הקודם`) : null });
+    const wd = repWeakDay(o);
+    if (wd >= 0) {
+      const ok = [0, 1, 2, 3, 4, 5, 6].filter(w => o.wn[w] > 0), mean = o.H / ok.reduce((a, w) => a + o.wn[w], 0);
+      L.push({ a: 1, t: `יום ${RP_WD[wd]} הוא היום החלש`, d: `ממוצע ${Math.round(o.wd[wd] / o.wn[wd])} שעות ליום, לעומת ${Math.round(mean)} בממוצע` });
+    }
+    if (o.sw > 0) L.push({ a: 1, t: o.sw === 1 ? "משמרת אחת נמסרה להחלפה ולא נלקחה" : `${o.sw} משמרות נמסרו להחלפה ולא נלקחו`, d: null });
+    if (!c.live && prev) {
+      if (cov != null && prev.cov != null && Math.abs(cov - prev.cov) >= 3) {
+        const up = cov > prev.cov;
+        L.push({ a: up ? 0 : 1, t: `הכיסוי ${up ? "עלה" : "ירד"} ב־${Math.abs(cov - prev.cov)} נק׳ לעומת ${c.pn}`, d: `מ־${prev.cov}% ל־${cov}%` });
+      }
+      if (prev.H > 0 && Math.abs(o.H - prev.H) * 100 / prev.H >= 10) {
+        const up = o.H > prev.H;
+        L.push({ a: up ? 0 : 1, t: `סך השעות ${up ? "עלה" : "ירד"} ב־${Math.round(Math.abs(o.H - prev.H) * 100 / prev.H)}%`, d: `מ־${prev.H} ל־${o.H} שעות` });
+      }
+    }
+    const all = L.filter(x => x.a).concat(L.filter(x => !x.a));
+    return { list: all.slice(0, 6), total: all.length };
+  }
+  /* annual totals from per-month summaries { "YYYY-MM": summary } */
+  function repAnnual(sums) {
+    const A = { n: 0, R: 0, F: 0, H: 0, G: 0, vs: {}, mon: {} };
+    for (const id of Object.keys(sums).sort()) {
+      const s = sums[id]; if (!s || s.z) continue;
+      A.n++; A.R += s.R || 0; A.F += s.F || 0; A.H += s.H || 0; A.G += s.G || 0;
+      A.mon[+id.split("-")[1] - 1] = { R: s.R || 0, F: s.F || 0, H: s.H || 0, cov: rpPct(s.F || 0, s.R || 0) };
+      for (const [u, z] of Object.entries(s.vs || {})) { const t = A.vs[u] || (A.vs[u] = { n: "", h: 0, c: 0 }); t.h += z[1] || 0; t.c += z[2] || 0; if (z[0]) t.n = z[0]; }
+    }
+    A.cov = rpPct(A.F, A.R); A.V = Object.keys(A.vs).length;
+    return A;
+  }
+  /*REP-PURE-END*/
+
+  const rpMon = (y, m) => new Date(y, m, 1).toLocaleDateString("he-IL", { month: "long" });
+  const rpTitle = (y, m) => `${rpMon(y, m)} ${y}`;
+  const rpDone = (y, m) => new Date(y, m + 1, 1, 7).getTime() <= Date.now();   // the month is over (its last night shift ends 07:00 on the 1st)
+  const statsC = {}; let statsOff = false;
+  async function rpStats(y) {
+    if (statsC[y]) return statsC[y];
+    let m = {};
+    if (!statsOff) { try { const d = await getDoc(doc(db, NS, GROUP, "stats", String(y))); m = d.exists() ? d.data().m || {} : {}; } catch { statsOff = true; } }
+    return (statsC[y] = m);
+  }
+  async function rpYear(y) {
+    const st = await rpStats(y), out = {}, add = {}, bad = [];
+    await Promise.all([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(m => rpDone(y, m)).map(async m => {
+      const id = idOf(y, m);
+      if (st[id]) { out[id] = st[id]; return; }
+      try {
+        const e = await load(y, m), sum = e.v?.shifts ? repSummary(repCompute(e.v, y, m)) : { z: 1 };
+        out[id] = sum; if (!e.stale) add[id] = sum;
+      } catch { bad.push(m); }
+    }));
+    if (!statsOff && Object.keys(add).length) { try { await setDoc(doc(db, NS, GROUP, "stats", String(y)), { m: add }, { merge: true }); Object.assign(st, add); } catch { statsOff = true; } }
+    return { out, bad: bad.sort((a, b) => a - b) };
+  }
+  const rpRing = (p, lbl) => { const C = 2 * Math.PI * 42, d = (C * Math.max(0, Math.min(100, p)) / 100).toFixed(1);
+    return `<svg viewBox="0 0 104 104" width="104" height="104" aria-hidden="true"><circle cx="52" cy="52" r="42" fill="none" style="stroke:var(--tint)" stroke-width="9"/><circle cx="52" cy="52" r="42" fill="none" style="stroke:var(--br)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 52 52)"/><text x="52" y="53" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor">${p}%</text><text x="52" y="69" text-anchor="middle" font-size="10" style="fill:var(--mut)">${lbl}</text></svg>`; };
+  const rpSec = (t, s, ...kids) => h("section", { class: "rpsec" }, h("div", { class: "rpsh" }, h("h3", {}, t), s ? h("small", {}, s) : null), ...kids);
+  const rpCover = sub => h("div", { class: "rpcv" }, h("div", { class: "rpwm" }, logo()),
+    h("div", { class: "rpin" }, h("div", { class: "rplg" }, logo()),
+      h("div", {}, h("h1", {}, "דוח פעילות"), h("i", { class: "rpln" }), h("small", {}, `${sub} · הופק ב־${new Date().toLocaleDateString("he-IL")}`), h("small", {}, "שיבוץ מתנדבים"))));
+  const rpHero = (cov, big, rows) => { const r = h("div", { class: "rpring" }); r.innerHTML = rpRing(cov, "כיסוי");
+    return h("div", { class: "rphero" }, cov != null ? r : h("div", { class: "rpbig" }, h("b", {}, String(big)), h("span", {}, "שעות התנדבות")),
+      h("div", { class: "rpst" }, rows.map(([l, v, red]) => h("div", {}, h("span", {}, l), h("b", red ? { style: "color:var(--rd)" } : {}, v))))); };
+  const rpIns = list => list.map(x => h("div", { class: "rpi" + (x.a ? " a" : "") }, h("i"), h("div", {}, h("b", {}, x.t), x.d ? h("span", {}, x.d) : null)));
+  const rpVol = (n, sub, hrs, max, zero) => h("div", { class: "rpv" + (zero ? " z" : "") }, h("span", { class: "av" }, ini(n)),
+    h("div", {}, h("b", {}, n || "—"), " ", h("em", {}, sub), zero ? null : h("div", { class: "rptr" }, h("i", { style: `width:${max ? Math.round(hrs * 100 / max) : 0}%` }))), h("b", {}, zero ? "0" : String(hrs)));
+
+  async function rpMonthDoc(y, mo) {
+    const pm = mo ? mo - 1 : 11, py = mo ? y : y - 1;
+    const [e, dir, pe] = await Promise.all([load(y, mo), getDir().catch(() => null), load(py, pm).catch(() => null)]);
+    const title = rpTitle(y, mo), live = !rpDone(y, mo), cover = rpCover(title);
+    if (!e.v?.shifts || !Object.keys(e.v.shifts).length) return { title, has: false, nodes: [cover, rpSec("אין נתונים", null, empty("cal", "אין נתונים לחודש זה", "לא נוצרו משמרות בחודש הזה."))] };
+    const o = repCompute(e.v, y, mo), prev = pe?.v?.shifts ? repCompute(pe.v, py, pm) : null;
+    const vols = dir ? Object.entries(dir).filter(([, z]) => z.st === "active" && z.role === "volunteer") : null;
+    const inactL = vols ? vols.filter(([u]) => !o.any[u]) : [];
+    const ins = repInsights(o, prev, { live, inact: inactL.length, inactBoth: prev ? inactL.filter(([u]) => !prev.any[u]).length : 0, pn: rpMon(py, pm) });
+    const nodes = [cover];
+    if (!o.shifts) { nodes.push(rpSec("אין נתונים להצגה", null, h("p", { class: "rpem" }, "עדיין לא הסתיימו משמרות החודש. הנתונים יופיעו אחרי המשמרת הראשונה.")));
+      return { title, has: false, nodes }; }
+    nodes.push(rpHero(o.cov, o.H, [["שעות התנדבות", String(o.H)], ["מתנדבים פעילים", vols ? `${o.A} מתוך ${vols.length}` : String(o.A)], ...(o.R ? [["חוסרים שלא אוישו", String(o.U), o.U > 0]] : [])]));
+    nodes.push(rpSec("תובנות", `${ins.list.length} מוצגות`, ...(ins.list.length ? rpIns(ins.list) : [h("p", { class: "rpem" }, `אין חריגים ${live ? "עד היום" : "החודש"}`)])));
+    const st = o.days.slice(1).map(dd => !dd.n ? "f" : !dd.R ? "n" : dd.F >= dd.R ? "m" : dd.F > 0 ? "p" : "g");
+    const LG = { m: ["מלא", "var(--br)"], p: ["חלקי", "#9cc3e0"], g: ["חסר", "var(--rd)"], n: ["ללא דרישה", "transparent"] };
+    nodes.push(rpSec("כיסוי יומי", rpMon(y, mo),
+      h("div", { class: "rpcal" }, ...["א", "ב", "ג", "ד", "ה", "ו", "ש"].map(l => h("i", {}, l)), ...Array.from({ length: new Date(y, mo, 1).getDay() }, () => h("span")), ...st.map((c, i) => h("div", { class: "c" + c }, String(i + 1)))),
+      h("div", { class: "rplgd" }, ...["m", "p", "g", "n"].filter(k => st.includes(k)).map(k => h("span", { style: `--c:${LG[k][1]}${k === "n" ? ";--bd:var(--mut)" : ""}` }, LG[k][0])))));
+    if (o.R) { const wt = repWeakType(o);
+      nodes.push(rpSec("לפי משמרת", "אחוז מילוי", ...o.ty.map((t, i) => t.R ? { i, c: rpPct(t.F, t.R) } : null).filter(Boolean).map(x => h("div", { class: "rphb" }, h("span", {}, RP_T[x.i]), h("div", { class: "rptr" + (x.i === wt ? " r" : "") }, h("i", { style: `width:${x.c}%` })), h("b", x.i === wt ? { style: "color:var(--rd)" } : {}, x.c + "%")))));
+    } else if (o.H) { const mx = Math.max(...o.ty.map(t => t.H));
+      nodes.push(rpSec("לפי משמרת", "שעות", ...o.ty.map((t, i) => h("div", { class: "rphb" }, h("span", {}, RP_T[i]), h("div", { class: "rptr" }, h("i", { style: `width:${mx ? Math.round(t.H * 100 / mx) : 0}%` })), h("b", {}, String(t.H)))))); }
+    if (o.H) { const mx = Math.max(...o.wd), wk = repWeakDay(o);
+      nodes.push(rpSec("לפי יום בשבוע", "שעות", h("div", { class: "rpcols", style: "height:116px" }, ...o.wd.map((v, w) => h("div", {}, h("b", {}, String(v)), h("u", { class: w === wk ? "r" : "", style: `height:${mx ? Math.max(2, Math.round(v * 80 / mx)) : 2}px` }), ["א", "ב", "ג", "ד", "ה", "ו", "ש"][w]))))); }
+    const top = Object.entries(o.vs).sort((a, b) => b[1].h - a[1].h || String(a[1].n).localeCompare(String(b[1].n), "he"));
+    const nm = u => o.vs[u]?.n || dir?.[u]?.n || "";
+    if (top.length || inactL.length) nodes.push(rpSec("מתנדבים", "ממוין לפי שעות",
+      ...top.slice(0, 8).map(([u, z]) => rpVol(nm(u), `${z.c} ${z.c === 1 ? "משמרת" : "משמרות"}`, z.h, top[0][1].h)),
+      ...inactL.slice(0, 6).map(([, z]) => rpVol(z.n, "לא נרשם החודש", 0, 0, true)),
+      inactL.length > 6 ? h("p", { class: "rpem" }, `ועוד ${inactL.length - 6} שלא נרשמו`) : null));
+    if (o.sw || o.take) nodes.push(rpSec("החלפות", null, h("div", { class: "rpst" }, h("div", {}, h("span", {}, "נמסרו להחלפה ולא נלקחו"), h("b", {}, String(o.sw))), h("div", {}, h("span", {}, "נלקחו מאחרים"), h("b", {}, String(o.take))))));
+    const text = [`דוח פעילות · ${title}${live ? " (עד היום)" : ""}`, o.cov != null ? `כיסוי: ${o.cov}%` : null, `שעות התנדבות: ${o.H}`, `מתנדבים פעילים: ${o.A}${vols ? " מתוך " + vols.length : ""}`, ...ins.list.map(x => "• " + x.t + (x.d ? " (" + x.d + ")" : ""))].filter(Boolean).join("\n");
+    return { title, has: true, nodes, text };
+  }
+
+  async function rpYearDoc(yr) {
+    const { out: sums, bad } = await rpYear(yr), A = repAnnual(sums), title = "שנת " + yr, cover = rpCover(title);
+    const warn = bad.length ? h("p", { class: "rpem np", role: "alert", style: "color:var(--rd)" }, `לא ניתן היה לקרוא ${bad.length === 1 ? "חודש אחד" : bad.length + " חודשים"} (${bad.map(m => rpMon(yr, m)).join(", ")}), ולכן הסיכום השנתי חלקי. כנראה חסרה למדריך הרשאת קריאה ב-Rules.`) : null;
+    if (!A.n) return { title, has: false, nodes: [cover, warn, rpSec("אין נתונים", null, empty("cal", "אין עדיין נתונים שנתיים", "הסיכום כולל רק חודשים שהסתיימו."))] };
+    const nodes = [cover], list = [];
+    if (warn) nodes.push(warn);
+    nodes.push(rpHero(A.cov, A.H, [["שעות התנדבות", String(A.H)], ["שיבוצים", String(A.G)], ["מתנדבים שהשתתפו", String(A.V)]]));
+    const cs = Object.entries(A.mon).filter(([, z]) => z.cov != null).map(([m, z]) => ({ m: +m, c: z.cov }));
+    if (cs.length >= 2) { const b = cs.reduce((x, y) => y.c > x.c ? y : x), w = cs.reduce((x, y) => y.c < x.c ? y : x);
+      if (b.c - w.c >= 5) { list.push({ a: 0, t: `החודש החזק: ${rpMon(yr, b.m)}`, d: `${b.c}% כיסוי` }, { a: 1, t: `החודש החלש: ${rpMon(yr, w.m)}`, d: `${w.c}% כיסוי` }); } }
+    if (list.length) nodes.push(rpSec("תובנות", null, ...rpIns(list)));
+    nodes.push(rpSec("כיסוי לפי חודש", `${A.n} חודשים שהסתיימו`, h("div", { class: "rpcols", style: "height:112px" }, ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(m => { const z = A.mon[m];
+      return h("div", {}, h("b", {}, z && z.cov != null ? String(z.cov) : ""), h("u", { class: z && z.cov != null ? (cs.length >= 2 && z.cov === Math.min(...cs.map(x => x.c)) && list.length ? "r" : "") : "d", style: `height:${z && z.cov != null ? Math.max(2, Math.round(z.cov * 0.8)) : 10}px` }), String(m + 1)); }))));
+    const top = Object.entries(A.vs).sort((a, b) => b[1].h - a[1].h).slice(0, 5);
+    if (top.length) nodes.push(rpSec("מתנדבים מובילים", "שעות בשנה", ...top.map(([, z]) => rpVol(z.n, `${z.c} ${z.c === 1 ? "משמרת" : "משמרות"}`, z.h, top[0][1].h))));
+    const text = [`דוח פעילות · ${title}`, A.cov != null ? `כיסוי: ${A.cov}%` : null, `שעות התנדבות: ${A.H}`, `מתנדבים שהשתתפו: ${A.V}`, ...list.map(x => "• " + x.t + " (" + x.d + ")")].filter(Boolean).join("\n");
+    return { title, has: true, nodes, text };
+  }
+
+  function openReport() {
+    const T0 = new Date(), nowY = T0.getFullYear();
+    let y = nowY, mo = T0.getMonth(), yr = nowY, tab = "m", seq = 0, cur = null;
+    const close = () => { seq++; back.remove(); };
+    const tabs = [["m", "חודשי"], ["y", "שנתי"]].map(([k, l]) => h("button", { role: "tab", onclick: () => { tab = k; paint(); } }, l));
+    const lab = h("b"), prv = h("button", { "aria-label": "הקודם", onclick: () => step(-1) }, ico("cr")), nxt = h("button", { "aria-label": "הבא", onclick: () => step(1) }, ico("cl"));
+    const box = h("div", { class: "rpdoc" }), act = h("div", { class: "rpact np" });
+    const step = d => { if (tab === "m") { const t = y * 12 + mo + d; if (t > nowYM()) return; y = Math.floor(t / 12); mo = t % 12; } else { if (yr + d > nowY) return; yr += d; } paint(); };
+    const footer = title => h("div", { class: "rpft" }, h("div", {}, logo(), h("span", {}, "שיבוץ מתנדבים")), h("span", {}, title));
+    const pdf = () => { const old = document.title; document.title = "דוח פעילות - " + (cur?.title || ""); addEventListener("afterprint", () => { document.title = old; }, { once: true }); window.print(); };
+    const share = async () => { if (!cur?.text) return;
+      try { if (navigator.share) await navigator.share({ title: "דוח פעילות · " + cur.title, text: cur.text }); else { await navigator.clipboard.writeText(cur.text); toast("הסיכום הועתק"); } }
+      catch (er) { if (er?.name !== "AbortError") toast("לא ניתן לשתף"); } };
+    async function paint() {
+      const t = ++seq, isM = tab === "m";
+      tabs.forEach((b, i) => b.setAttribute("aria-selected", String((i === 0) === isM)));
+      lab.textContent = isM ? rpTitle(y, mo) : "שנת " + yr;
+      nxt.disabled = isM ? y * 12 + mo >= nowYM() : yr >= nowY;
+      box.replaceChildren(loading()); act.replaceChildren(); cur = null;
+      let r;
+      try { r = isM ? await rpMonthDoc(y, mo) : await rpYearDoc(yr); }
+      catch { if (t === seq) box.replaceChildren(empty("alert", "לא ניתן לטעון את הדוח", "בדוק חיבור והרשאות ונסה שוב.")); return; }
+      if (t !== seq) return;
+      cur = r; box.replaceChildren(h("div", { class: "rpmain" }, ...r.nodes), footer(r.title));
+      if (!r.has) return;
+      const ok = isM ? rpDone(y, mo) : rpDone(yr, 11);
+      const b1 = h("button", { class: "btn", onclick: pdf }, "ייצוא PDF"), b2 = h("button", { class: "btn ghost", onclick: share }, "שיתוף סיכום");
+      b1.disabled = b2.disabled = !ok;
+      act.replaceChildren(b1, b2, ok ? null : h("p", { class: "rpnote" }, isM ? "החודש עדיין לא הסתיים. כרגע ניתן לצפות בנתונים בלבד." : "השנה עדיין לא הסתיימה. כרגע ניתן לצפות בנתונים בלבד."));
+    }
+    const back = h("div", { class: "rp", role: "dialog", "aria-modal": "true", "aria-label": "דוח פעילות" },
+      h("div", { class: "rpw" },
+        h("div", { class: "rpbar np" }, h("h2", {}, "דוח פעילות"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+        h("div", { class: "rptabs np", role: "tablist" }, ...tabs), h("div", { class: "rpnav np" }, prv, lab, nxt), box, act));
+    document.body.append(back); paint();
+  }
+
   /* instructor ("אחות אחראית"): list of all active volunteers (the directory: one read, cached 2 min); tapping one opens his shift history (one read) */
   function openVolunteers() {
     const close = () => back.remove(), list = h("div", { class: "list" }, loading());
