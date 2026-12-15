@@ -396,6 +396,12 @@ html,body{overflow-x:clip}
 /* page transitions (View Transitions API; browsers without it fall back to the .fx fade): header + tab bar stay put, only the page slides */
 html[data-vtn="main"] main.main,html[data-vtn="auth"] .auth,html[data-vtn="app"] .auth,html[data-vtn="app"] main.main{view-transition-name:page}
 html[data-vt="l"]{--vx:-1}html[data-vt="r"]{--vx:1}html[data-vt="n"]{--vx:0}
+/* the tab bar gets its own layer: it is painted above the page layer (it is above <main> in z-order), so the sliding page can no longer cover it; only the live new state is shown, so the disc keeps gliding */
+html[data-vtn] nav.tabs{view-transition-name:tabs}
+html[data-vtn] header.bar{view-transition-name:bar}
+::view-transition-group(tabs),::view-transition-group(bar){animation:none}
+::view-transition-old(tabs),::view-transition-old(bar){display:none}
+::view-transition-new(tabs),::view-transition-new(bar){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){display:none}
 ::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-group(page){animation:none}
