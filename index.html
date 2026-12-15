@@ -561,6 +561,7 @@ main.hm .tk.none:before,main.hm .tk.none:after{display:none}
 main.hm .tk.none .tb{border:0}
 main.hm .tk .go{justify-self:center;margin-top:12px;padding:10px 20px;border:0;border-radius:99px;background:var(--br);color:var(--on);font:inherit;font-size:.85rem;font-weight:700}
 
+main.hm{--gl:color-mix(in srgb,var(--mut) 40%,var(--sf))}
 main.hm .mcard{overflow:hidden;border-radius:18px;background:var(--sf);box-shadow:var(--sh)}
 main.hm .mcard .nav{display:flex;justify-content:space-between;align-items:center;margin:0;padding:12px 16px 8px}
 main.hm .mcard .nav h2{display:flex;align-items:baseline;gap:6px;margin:0;font-size:1.45rem;font-weight:700;letter-spacing:-.4px}
@@ -572,13 +573,13 @@ main.hm .nv .tdy{width:auto;height:30px;padding:0 12px;margin-inline-end:6px;bor
 main.hm .nv .tdy[hidden]{display:none}
 
 main.hm .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:0 0 -1px;padding:0}
-main.hm .grid>.wd,main.hm .grid>.bk,main.hm .grid>.sk{border-top:1px solid var(--ln);border-left:1px solid var(--ln);border-radius:0}
+main.hm .grid>.wd,main.hm .grid>.bk,main.hm .grid>.sk{border-top:1px solid var(--gl);border-left:1px solid var(--gl);border-radius:0}
 main.hm .grid>.wd{padding:7px 0;font-size:.72rem;font-weight:600;color:var(--mut);text-align:center}
 main.hm .grid>.bk,main.hm .grid>.sk{min-height:64px}
 main.hm .grid>.sk{aspect-ratio:auto;margin:0}
-main.hm .grid>:nth-child(7n){border-left:0}
-main.hm .day{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;aspect-ratio:auto;min-height:64px;padding:6px;gap:0;border:0;border-top:1px solid var(--ln);border-left:1px solid var(--ln);border-radius:0;background:none;box-shadow:none;text-align:start;color:var(--tx)}
-main.hm .grid>.day:nth-child(7n){border-left:0}
+main.hm .grid>:nth-child(7n+1){border-right:1px solid var(--gl)}
+main.hm .day{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;aspect-ratio:auto;min-height:64px;padding:6px;gap:0;border:0;border-top:1px solid var(--gl);border-left:1px solid var(--gl);border-radius:0;background:none;box-shadow:none;text-align:start;color:var(--tx)}
+main.hm .grid>.day:nth-child(7n+1){border-right:1px solid var(--gl)}
 main.hm .day>b{align-self:flex-start;min-width:22px;height:22px;line-height:22px;padding:0;border-radius:11px;background:none;font-size:.82rem;font-weight:600;text-align:center}
 main.hm .day.today>b{background:var(--br);color:var(--on)}
 main.hm .day.past>b{font-weight:500;color:var(--mut)}
@@ -595,13 +596,13 @@ main.hm .hf u{flex:1;text-decoration:none;background:var(--br)}
 main.hm :is(.cp,.lgd) :is(i,u).pm{background:var(--mn)}
 main.hm :is(.cp,.lgd) :is(i,u).p1{background:var(--am)}
 main.hm :is(.cp,.lgd) :is(i,u).p2{background:repeating-linear-gradient(135deg,var(--rd) 0 4px,color-mix(in srgb,var(--rd) 60%,var(--sf)) 4px 7px)}
-main.hm :is(.cp,.lgd) :is(i,u).pn{background:transparent;box-shadow:inset 0 0 0 1px var(--ln)}
+main.hm :is(.cp,.lgd) :is(i,u).pn{background:transparent;box-shadow:inset 0 0 0 1px var(--gl)}
 main.hm :is(.cp,.lgd) i.hf{display:flex;overflow:hidden;background:none;box-shadow:none}
 main.hm .cp i.nx{outline:2px solid var(--tx);outline-offset:1px}
 main.hm .day.pgc .cp i{animation:cpin calc(.45s*var(--sp)) var(--e-out) backwards;animation-delay:calc(var(--i,0)*28ms);transform-origin:right}
 @keyframes cpin{from{transform:scaleX(0);opacity:0}}
 
-main.hm .lgd{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:6px;padding:12px 12px 14px;font-size:.74rem;white-space:nowrap;color:var(--mut)}
+main.hm .lgd{border-top:1px solid var(--gl);display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:6px;padding:12px 12px 14px;font-size:.74rem;white-space:nowrap;color:var(--mut)}
 main.hm .lgd span{display:inline-flex;align-items:center;gap:4px}
 main.hm .lgd i{width:14px;height:7px}
 @media (max-width:400px){main.hm .lgd{padding:12px 8px 14px;gap:3px;font-size:.68rem}main.hm .lgd span{gap:3px}main.hm .lgd i{width:10px}}
@@ -654,7 +655,7 @@ main.hm .mcard{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .act-sh{margin:18px 2px 8px;font-size:1rem}
 .act-more{margin-top:8px}
 .act-mo{margin:14px 2px 6px;font-size:.85rem;font-weight:800;color:var(--mut)}
-main.hm .tb .h.gp{justify-self:center;margin-top:4px;padding:3px 11px;border-radius:99px;background:var(--amb);color:var(--am);font-weight:650;font-size:.82rem}
+main.hm .tb .h.gpl{justify-self:center;margin-top:4px;color:var(--am);font-weight:650;font-size:.88rem}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -2787,7 +2788,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
           hero.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
         }
       } else if (!inst) {
-        hero.append(h("div", { class: "tb" }, h("div", { class: "t" }, "עדיין אין שיבוץ עתידי"), gapN ? h("div", { class: "h gp" }, `${gapN} משמרות מחכות למתנדבים`) : h("div", { class: "h" }, "כרגע אין חוסרים"),
+        hero.append(h("div", { class: "tb" }, h("div", { class: "t" }, "עדיין אין שיבוץ עתידי"), gapN ? h("div", { class: "h gpl" }, `${gapN} משמרות מחכות למתנדבים`) : h("div", { class: "h" }, "כרגע אין חוסרים"),
           ...(gapN ? [h("button", { class: "go", onclick: () => navTab("gaps") }, "השתבץ עכשיו • מסך חוסרים")] : [])));
       }
     }
