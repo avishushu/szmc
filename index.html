@@ -296,7 +296,76 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .idrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}.idrow small{display:block}.idrow b{overflow-wrap:anywhere}
 .atile.r{border-color:var(--rd);box-shadow:0 0 0 1px var(--rd)}.atile.a{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
 nav.tabs .tab{position:relative}nav.tabs .tab.adot::after{content:"";position:absolute;top:6px;inset-inline-end:calc(50% - 20px);width:10px;height:10px;border-radius:50%;border:2px solid var(--sf);background:var(--am)}nav.tabs .tab.adot.ar::after{background:var(--rd)}
-.lgr{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.lgt{color:var(--mut);font-size:.8rem;min-width:42px;padding-top:2px}.lgx{flex:1;min-width:0;overflow-wrap:anywhere}.lgm{text-align:center}
+/* log screen (two tabs): minimal list, one rounded card per day, tinted icons (green = added, red = removed, amber = shortage, blue = other) */
+.lg2-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:14px 0 0;background:var(--bg);border:1px solid var(--ln);border-radius:14px}
+.lg2-seg button{min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:inherit;font-size:.93rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;transition:background-color .18s,color .18s,box-shadow .18s}
+.lg2-seg button[aria-pressed=true]{background:var(--sf);color:var(--tx);box-shadow:var(--sh)}
+.lg2-seg .ico{width:18px;height:18px}
+.lg2-per{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 0}
+.lg2-per.one{justify-content:center}
+.lg2-per>div{text-align:center;min-width:0}
+.lg2-per b{display:block;font-size:1.08rem}
+.lg2-per small{display:block;margin-top:1px;font-size:.78rem;color:var(--mut)}
+.lg2-per button{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);display:grid;place-items:center}
+.lg2-per button:disabled{opacity:.35}
+.lg2-s{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0 14px;background:var(--sf);border:1.5px solid var(--ln);border-radius:14px;color:var(--mut);transition:border-color .18s,box-shadow .18s}
+.lg2-s:focus-within{border-color:var(--br);box-shadow:0 0 0 3px var(--tint)}
+.lg2-s .ico{width:19px;height:19px}
+.lg2-s input,.lg2-s input:focus{flex:1;min-width:0;margin:0;padding:0;min-height:46px;border:0;border-radius:0;background:transparent;font-size:.98rem}
+.lg2-chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.lg2-chips::-webkit-scrollbar{display:none}
+.lg2-chips:empty{display:none}
+.lg2-c{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid var(--ln);border-radius:99px;background:var(--sf);color:var(--tx);font:inherit;font-size:.86rem;font-weight:700;white-space:nowrap;transition:background-color .18s,color .18s,border-color .18s}
+.lg2-c i{font-style:normal;font-size:.76rem;font-weight:800;color:var(--mut)}
+.lg2-c.zero{opacity:.55}
+.lg2-c[aria-pressed=true]{background:var(--br);border-color:var(--br);color:var(--on);opacity:1}
+.lg2-c[aria-pressed=true] i{color:inherit;opacity:.85}
+.lg2-bar{display:flex;gap:2px;height:6px;margin:14px 2px 8px;border-radius:99px;overflow:hidden;background:var(--ln)}
+.lg2-bar i{display:block;min-width:4px}
+.lg2-bar .g,.lg2-leg .g{background:var(--mn)}
+.lg2-bar .r,.lg2-leg .r{background:var(--rd)}
+.lg2-bar .a,.lg2-leg .a{background:var(--am)}
+.lg2-bar .n,.lg2-leg .n{background:var(--mut);opacity:.55}
+.lg2-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 2px;font-size:.8rem;color:var(--mut);font-weight:700}
+.lg2-leg span{display:inline-flex;align-items:center;gap:6px}
+.lg2-leg i{width:8px;height:8px;border-radius:50%}
+.lg2-leg .t{background:transparent;width:0;margin-inline-end:-6px}
+.lg2-note{margin:8px 2px 0;font-size:.78rem;line-height:1.5;color:var(--mut)}
+.lg2-day{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 8px;font-size:.82rem;color:var(--mut)}
+.lg2-day b{font-weight:800}
+.lg2-day span{font-size:.76rem;font-weight:700;opacity:.85}
+.lg2-card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+.lg2-card>.lg2-row+.lg2-row,.lg2-card>.lg2-ent+.lg2-ent{border-top:1px solid var(--ln)}
+.lg2-row{display:flex;align-items:flex-start;gap:12px;width:100%;padding:13px 14px;border:0;background:none;color:inherit;font:inherit;text-align:start}
+button.lg2-row{cursor:pointer;transition:background-color .15s}
+button.lg2-row:active{background:var(--bg)}
+.lg2-ic{flex:none;width:36px;height:36px;margin-top:1px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--br)}
+.lg2-ic .ico{width:19px;height:19px}
+.lg2-ic.g{background:var(--mnb);color:var(--mn)}
+.lg2-ic.r{background:var(--rdb);color:var(--rd)}
+.lg2-ic.a{background:var(--amb);color:var(--am)}
+.lg2-ic.n{background:var(--bg);color:var(--mut)}
+.lg2-bd{flex:1;min-width:0}
+.lg2-t{font-size:.96rem;line-height:1.5;overflow-wrap:anywhere}
+.lg2-t b{font-weight:800}
+.lg2-s2{margin-top:2px;font-size:.84rem;line-height:1.5;color:var(--mut);overflow-wrap:anywhere}
+.lg2-tm{flex:none;padding-top:2px;font-size:.78rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.lg2-end{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.lg2-chev{display:grid;color:var(--mut);transform:rotate(-90deg);transition:transform .2s}
+.lg2-chev .ico{width:16px;height:16px}
+.lg2-x[aria-expanded=true] .lg2-chev{transform:rotate(90deg)}
+.lg2-st{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lg2-p{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;background:var(--bg);color:var(--mut);font-size:.76rem;font-weight:800;white-space:nowrap}
+.lg2-p.g{background:var(--mnb);color:var(--mn)}
+.lg2-p.r{background:var(--rdb);color:var(--rd)}
+.lg2-p.a{background:var(--amb);color:var(--am)}
+.lg2-ex{padding:2px 14px 6px;background:var(--bg);border-top:1px solid var(--ln);animation:lg2in .18s ease-out}
+.lg2-ex[hidden]{display:none}
+.lg2-rc{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;font-size:.9rem}
+.lg2-rc+.lg2-rc{border-top:1px solid var(--ln)}
+.lg2-more{display:block;width:100%;margin-top:16px;min-height:46px;border:1.5px solid var(--ln);border-radius:14px;background:none;color:var(--br);font:inherit;font-weight:800}
+@keyframes lg2in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lg2-ex{animation:none}.lg2-chev,.lg2-seg button,.lg2-c{transition:none}}
 /* ---------- motion layer: one set of curves/durations for the whole app; deliberately NOT switched off by prefers-reduced-motion ---------- */
 :root{--e-out:cubic-bezier(.22,1,.36,1);--e-in:cubic-bezier(.4,0,1,1);--sp:1.15}   /* --sp: speed knob for entrances; 1 = brisk, 1.3 = relaxed */
 html,body{overflow-x:clip}
@@ -882,6 +951,7 @@ const IC = {
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42",
   moon: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z",
   menu: "M3 6h18M3 12h18M3 18h18",
+  search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
   bell: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0",
   out: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
   install: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
@@ -2963,12 +3033,16 @@ const vBak = () => view("גיבוי ושחזור", null,
   h("div", { class: "panel" }, h("b", {}, "גיבוי"), h("p", { class: "mut sm", style: "margin:6px 0 12px" }, `מוריד קובץ אחד עם נתוני ${isRoot ? "כל הקבוצות" : "הקבוצה שלך"} מ-Firestore: חברים, חודשים ומשמרות, היסטוריה, רשימת חברים, הגדרות, פניות תמיכה ויומן פעולות` + (isRoot ? ", ובקשות הצטרפות" : "") + ". הגיבוי קורא כל מסמך פעם אחת, ולכן מוצגת כמות הקריאות לפני האישור. לא נכללים: קוד ההצטרפות, הגדרות והתראות אישיות של משתמשים, ומשתמשי ההתחברות. הקובץ כולל שמות, טלפונים ומספרי זהות: לשמור במקום בטוח."), bkBtn, bkInfo),
   h("div", { class: "panel", style: "margin-top:12px" }, h("b", {}, "שחזור"), h("p", { class: "mut sm", style: "margin:6px 0 12px" }, "בוחרים קובץ גיבוי ומה לשחזר: הגדרות, חברים, רשימת חברים, חודשים והיסטוריה. השחזור מחליף את המסמכים הקיימים באלה שבקובץ ולא מוחק מסמכים אחרים. משמרות שנרשמו אחרי מועד הגיבוי יימחקו מהחודשים ששוחזרו, ושחזור חברים מחזיר גם תפקיד וסטטוס כפי שהיו בגיבוי. מומלץ לגבות לפני שחזור."), rsPick, rsFile, rsBox));
 
-/* ---- action log: shift events come from the month docs (shared cache), the rest from log/{month}.x (1 read, cached for this visit) ---- */
-const LG_T = [["all", "הכל"], ["vol", "מתנדבים"], ["shift", "משמרות (צוות)"], ["mem", "חברים"], ["cfg", "חודשים והגדרות"], ["sup", "פניות"]];
-let lgY = new Date().getFullYear(), lgM = new Date().getMonth(), lgF = "all", lgN = 80, lgAll = [], lgOk = false, lgT = 0;
+/* ---- action log, two tabs. ACTIONS: shift events come from the month docs (shared cache), the rest from log/{month}.x (1 read, cached for this visit).
+        NOTIFICATIONS: szmc/{gid}/notifLog/{yyyy-MM-dd}.n, written by the SzmcPusher script (who got which notification, its text, how it ended); newest days first, 2 days at a start, 3 more per tap. ---- */
+const LG_T = [["all", "הכל"], ["vol", "מתנדבים"], ["shift", "צוות"], ["mem", "חברים"], ["cfg", "הגדרות"], ["sup", "פניות"]];
+let lgMode = "act", lgY = new Date().getFullYear(), lgM = new Date().getMonth(), lgF = "all", lgN = 80, lgAll = [], lgOk = false, lgT = 0;
+let ntAll = [], ntDays = 0, ntMiss = 0, ntEnd = false, ntOk = false, ntT = 0, ntF = "all", ntN = 40, ntBusy = false, ntNm = {};
+const ntC = {}, ntOpen = new Set();
+const lgPl = (n, one, many) => n === 1 ? one : n + " " + many;   // 1 -> a word, else "N words"
 const lgCur = () => lgY === new Date().getFullYear() && lgM === new Date().getMonth();   // the current month also shows next month's shifts: most sign-ups are for upcoming shifts
-const lgC = {}, lgBox = h("div"), lgTitle = h("b", { class: "lgm" });
-const lgQ = h("input", { type: "search", placeholder: "חיפוש לפי שם או פעולה", autocomplete: "off", "aria-label": "חיפוש ביומן", oninput: () => { lgN = 80; lgPaint(); } }), lgFilt = h("div", { class: "flts" });
+const lgC = {}, lgBox = h("div"), lgChips = h("div", { class: "lg2-chips" }), lgPer = h("div", { class: "lg2-per" }), lgSum = h("div"), lgSeg = h("div", { class: "lg2-seg", role: "group", "aria-label": "תצוגת היומן" });
+const lgQ = h("input", { type: "search", autocomplete: "off", "aria-label": "חיפוש ביומן", oninput: () => { lgN = 80; ntN = 40; lgMode === "act" ? lgPaint() : ntPaint(); } }), lgSearch = h("div", { class: "lg2-s", onclick: () => lgQ.focus() }, ico("search"), lgQ);
 const lgType = it => it.src === "s" ? (it.tg || ["need", "gp", "lock", "unlock"].includes(it.a) ? "shift" : "vol") : ({ mem: "mem", sup: "sup" }[String(it.a).split(".")[0]] || "cfg");
 const lgText = it => {
   const w = it.tn || "משתמש", sh = it.src === "s" ? `${NAMES[it.i]} ${it.d}/${it.m + 1}` : "", hh = it.h ? ` (${HL[it.h]})` : "";
@@ -3002,19 +3076,39 @@ const lgText = it => {
   }
 };
 const lgDet = it => it.a === "mem.sync" && it.v ? it.v : it.a === "need" && it.b ? `דרישה (חצי ראשון/שני): ${it.b} ← ${it.v}` : it.a === "mem.edit" && it.b ? `${it.b} ← ${it.v}` : null;
+const lgLook = it => {   // [icon, tint]: green = added, red = removed, amber = shortage / lock, blue = other, grey = settings
+  const a = String(it.a || "");
+  if (it.src === "x") return a === "mem.approve" ? ["check", "g"] : a === "mem.reject" ? ["x", "r"] : a.startsWith("mem.") ? ["user", "b"] : a.startsWith("sup.") ? ["mail", "b"] : ["gear", "n"];
+  return a === "add" || a === "take" ? ["check", "g"] : a === "rm" ? ["x", "r"] : a === "need" || a === "gp" ? ["alert", "a"] : a === "lock" || a === "unlock" ? ["lock", "a"] : ["clock", "b"];
+};
+const lgChrome = () => {   // tabs + period bar + search hint: cheap, rebuilt on every state change
+  const tab = (m, ic, l) => h("button", { "aria-pressed": String(lgMode === m), onclick: () => { if (lgMode === m) return; lgMode = m; lgQ.value = ""; lgChrome(); lgShow(); } }, ico(ic), l);
+  lgSeg.replaceChildren(tab("act", "list", "פעולות"), tab("ntf", "bell", "התראות"));
+  lgQ.placeholder = lgMode === "act" ? "חיפוש לפי שם או פעולה" : "חיפוש לפי נמען או טקסט";
+  lgPer.className = "lg2-per" + (lgMode === "act" ? "" : " one");
+  if (lgMode === "act") {
+    const t = new Date(), canNext = new Date(lgY, lgM + 1, 1) <= new Date(t.getFullYear(), t.getMonth() + 1, 1);
+    lgPer.replaceChildren(h("button", { "aria-label": "חודש קודם", onclick: lgStep(-1) }, ico("cr")), h("div", {}, h("b", {}, new Date(lgY, lgM, 1).toLocaleDateString("he-IL", { month: "long", year: "numeric" })), lgCur() ? h("small", {}, "כולל משמרות החודש הבא") : null), h("button", { "aria-label": "חודש הבא", disabled: !canNext, onclick: lgStep(1) }, ico("cl")));
+  } else lgPer.replaceChildren(h("div", {}, h("b", {}, "התראות שנשלחו"), h("small", {}, ntDays ? "מהחדש לישן · " + ntDays + " ימים אחרונים" : "מהחדש לישן")));
+};
 const lgPaint = () => {
-  lgFilt.replaceChildren(...LG_T.map(([k, l]) => h("button", { class: "flt", "aria-pressed": String(lgF === k), onclick: () => { lgF = k; lgN = 80; lgPaint(); } }, l)));
+  lgChrome();
   const q = lgQ.value.trim().toLowerCase();
-  const xs = lgAll.filter(it => (lgF === "all" || lgType(it) === lgF) && (!q || (String(it.un || "") + " " + lgText(it)).toLowerCase().includes(q))).sort((a, b) => b.t - a.t);
-  lgTitle.textContent = new Date(lgY, lgM, 1).toLocaleDateString("he-IL", { month: "long", year: "numeric" }) + (lgCur() ? " + החודש הבא" : "") + " · " + xs.length;
-  const out = []; let last = "";
+  const base = lgAll.filter(it => !q || (String(it.un || "") + " " + lgText(it)).toLowerCase().includes(q));
+  const cn = { all: base.length }; for (const it of base) { const k = lgType(it); cn[k] = (cn[k] || 0) + 1; }
+  lgChips.replaceChildren(...LG_T.map(([k, l]) => h("button", { class: "lg2-c" + (cn[k] ? "" : " zero"), "aria-pressed": String(lgF === k), onclick: () => { lgF = k; lgN = 80; lgPaint(); } }, l, h("i", {}, String(cn[k] || 0)))));
+  lgSum.replaceChildren();
+  const xs = base.filter(it => lgF === "all" || lgType(it) === lgF).sort((a, b) => b.t - a.t), perDay = {};
+  for (const it of xs) { const dk = new Date(it.t).toDateString(); perDay[dk] = (perDay[dk] || 0) + 1; }
+  const out = []; let last = "", card = null;
   for (const it of xs.slice(0, lgN)) {
-    const dk = new Date(it.t).toDateString(); if (dk !== last) { last = dk; out.push(h("div", { class: "gday" }, dayLbl(it.t))); }
-    const dt = lgDet(it);
-    out.push(h("div", { class: "lgr" }, h("span", { class: "lgt" }, fmtH(it.t)), h("div", { class: "lgx" }, h("b", {}, it.un || "—"), " " + lgText(it), dt ? h("div", { class: "mut sm" }, dt) : null)));
+    const dk = new Date(it.t).toDateString();
+    if (dk !== last) { last = dk; out.push(h("div", { class: "lg2-day" }, h("b", {}, dayLbl(it.t)), h("span", {}, lgPl(perDay[dk], "פעולה אחת", "פעולות")))); card = h("div", { class: "lg2-card" }); out.push(card); }
+    const [ic, cl] = lgLook(it), dt = lgDet(it);
+    card.append(h("div", { class: "lg2-row" }, h("span", { class: "lg2-ic " + cl }, ico(ic)), h("div", { class: "lg2-bd" }, h("div", { class: "lg2-t" }, h("b", {}, it.un || "—"), " " + lgText(it)), dt ? h("div", { class: "lg2-s2" }, dt) : null), h("span", { class: "lg2-tm" }, fmtH(it.t))));
   }
-  if (!xs.length) out.push(empty("list", "אין פעולות להצגה", "אין רישומים בחודש הזה, או שהסינון מצמצם הכול."));
-  if (xs.length > lgN) out.push(h("button", { class: "btn ghost", onclick: () => { lgN += 80; lgPaint(); } }, "הצג עוד"));
+  if (!xs.length) out.push(empty("list", "אין פעולות להצגה", q || lgF !== "all" ? "החיפוש או הסינון מצמצמים הכול." : "אין רישומים בחודש הזה."));
+  if (xs.length > lgN) out.push(h("button", { class: "lg2-more", onclick: () => { lgN += 80; lgPaint(); } }, "הצג עוד " + Math.min(80, xs.length - lgN)));
   lgBox.replaceChildren(...out);
 };
 const lgPart = async (y, m, force) => {   // one month: the shift log (month doc, shared cache) + admin actions x and push flags from log/{month} (one read)
@@ -3028,17 +3122,82 @@ const lgPart = async (y, m, force) => {   // one month: the shift log (month doc
   return { sh, x: lc.x };
 };
 const lgLoad = async force => {
-  lgBox.replaceChildren(loading());
+  lgChrome(); lgChips.replaceChildren(); lgSum.replaceChildren(); lgBox.replaceChildren(loading());
   try {
     const nx = new Date(lgY, lgM + 1, 1);
     const parts = await Promise.all([lgPart(lgY, lgM, force), ...(lgCur() ? [lgPart(nx.getFullYear(), nx.getMonth(), force).catch(() => null)] : [])]);
-    lgAll = [...parts.flatMap(p => p ? p.sh : []), ...parts[0].x]; lgOk = true; lgT = Date.now(); lgPaint();
-  } catch { failBox(lgBox); }
+    lgAll = [...parts.flatMap(p => p ? p.sh : []), ...parts[0].x]; lgOk = true; lgT = Date.now(); if (lgMode === "act") lgPaint();
+  } catch { if (lgMode === "act") failBox(lgBox); }
 };
 const lgStep = n => () => { const d = new Date(lgY, lgM + n, 1), t = new Date(), lim = new Date(t.getFullYear(), t.getMonth() + 1, 1); if (d > lim) return; lgY = d.getFullYear(); lgM = d.getMonth(); lgN = 80; lgLoad(); };
-const vLog = () => { view("יומן פעולות", refB(() => canRefresh() ? lgLoad(true) : toast("אפשר לרענן שוב בעוד מספר שניות")),
-  h("div", { class: "nav" }, h("button", { "aria-label": "חודש קודם", onclick: lgStep(-1) }, ico("cr")), lgTitle, h("button", { "aria-label": "חודש הבא", onclick: lgStep(1) }, ico("cl"))), lgQ, lgFilt, lgBox);
-  if (lgOk && Date.now() - lgT < MONTH_TTL_MS) lgPaint(); else lgLoad(lgOk); };
+
+/* ---- notifications tab ---- */
+const NT_ST = { ok: ["נשלחה", "g"], dead: ["טוקן לא תקף", "r"], err: ["נכשלה", "r"], nod: ["ללא מכשיר", "a"], off: ["כבוי בהגדרות", ""] };   // recipient status -> [label, tint]
+const NT_G = { ok: "ok", dead: "bad", err: "bad", nod: "nod", off: "off" }, NT_RANK = { err: 0, dead: 1, nod: 2, off: 3, ok: 4 };   // filter group, sort order (problems first)
+const ntDayId = k => { const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date()).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d - k)).toISOString().slice(0, 10); };   // yyyy-MM-dd = the script's day
+const ntParse = raw => { const [u, s, n, ...d] = String(raw).split("|"); return { u, s, n: +n || 0, d: d.join("|") }; };
+const ntName = u => ntNm[u]?.n || "משתמש …" + String(u).slice(-4);
+const ntWhy = r => {
+  if (r.s === "ok") return /^f\d+$/.test(r.d) ? `${r.d.slice(1)} ממכשירי המשתמש נכשלו, האחרים קיבלו` : r.n > 1 ? `${r.n} מכשירים` : "";
+  if (r.s === "dead") return "המכשיר הוסר או שההרשאה להתראות בוטלה. צריך להפעיל התראות מחדש באפליקציה.";
+  if (r.s === "nod") return "אין מכשיר רשום לפוש. ההתראה נשמרה בפעמון בלבד.";
+  if (r.s === "off") return "המשתמש כיבה סוג התראה זה. לא נשלח פוש ולא נשמר בפעמון.";
+  const d = r.d || "";
+  return (d === "batch" ? "תקלת רשת בזמן השליחה. לא נשלח שוב." : d === "unsent" ? "הריצה הופסקה לפני השליחה." : /^429|RESOURCE_EXHAUSTED/.test(d) ? "חריגה זמנית ממכסת השליחה של השירות." : /^5\d\d|UNAVAILABLE|INTERNAL/.test(d) ? "שירות ההתראות של גוגל לא היה זמין זמנית." : /^401|UNAUTHENTICATED/.test(d) ? "הרשאת השליחה של הסקריפט נדחתה." : /SENDER_ID_MISMATCH/.test(d) ? "הטוקן שייך לפרויקט אחר." : /^403/.test(d) ? "אין הרשאה לשלוח למכשיר הזה." : /^400|INVALID_ARGUMENT/.test(d) ? "הבקשה נדחתה כלא תקינה." : "שגיאה בשליחה.") + (d && d !== "batch" && d !== "unsent" ? ` (${d})` : "");
+};
+async function ntGet(id, force) {
+  const c = ntC[id]; if (c && !force && (id !== ntDayId(0) || Date.now() - c.t < MONTH_TTL_MS)) return c;
+  const sn = await getDoc(doc(db, NS, GROUP, "notifLog", id));
+  return (ntC[id] = { t: Date.now(), ex: sn.exists(), n: sn.exists() && Array.isArray(sn.data().n) ? sn.data().n : [] });
+}
+async function ntFetch(cnt, force) {   // the next `cnt` days, one read each (a day with nothing sent has no document); 7 empty days in a row = the end
+  const res = await Promise.all(Array.from({ length: cnt }, (_, i) => ntGet(ntDayId(ntDays + i), force)));
+  for (const r of res) { if (r.ex) { ntMiss = 0; ntAll.push(...r.n.map(e => ({ t: +e.t || 0, y: e.y || "sum", ti: e.ti || "", b: e.b || "", rs: (e.r || []).map(ntParse) }))); } else ntMiss++; }
+  ntDays += cnt; if (ntMiss >= 7) ntEnd = true;
+}
+const ntLoad = async force => {
+  lgChrome(); lgChips.replaceChildren(); lgSum.replaceChildren(); lgBox.replaceChildren(loading());
+  try {
+    ntAll = []; ntDays = 0; ntMiss = 0; ntEnd = false;
+    const [, dm] = await Promise.all([ntFetch(2, force), getDir().catch(() => ({}))]);
+    ntNm = dm || {}; ntOk = true; ntT = Date.now(); if (lgMode === "ntf") ntPaint();
+  } catch { if (lgMode === "ntf") lgBox.replaceChildren(empty("alert", "לא ניתן לטעון את יומן ההתראות", "בדוק חיבור, ושחוקי ה-Firestore בגרסה 16 (הבלוק notifLog) פורסמו.")); }
+};
+const ntMore = async () => { if (ntBusy) return; ntBusy = true; try { await ntFetch(3); if (lgMode === "ntf") ntPaint(); } catch { toast("לא ניתן לטעון ימים נוספים"); } ntBusy = false; };
+const ntPaint = () => {
+  lgChrome();
+  const q = lgQ.value.trim().toLowerCase(), base = ntAll.filter(e => !q || (e.ti + " " + e.b).toLowerCase().includes(q) || e.rs.some(r => ntName(r.u).toLowerCase().includes(q)));
+  const tot = { ok: 0, bad: 0, nod: 0, off: 0 }; for (const e of base) for (const r of e.rs) tot[NT_G[r.s] || "bad"]++;
+  const all = tot.ok + tot.bad + tot.nod + tot.off;
+  lgChips.replaceChildren(...[["all", "הכל", all], ["bad", "נכשלו", tot.bad], ["nod", "ללא מכשיר", tot.nod], ["off", "כבויות", tot.off], ["ok", "נשלחו", tot.ok]].map(([k, l, n]) => h("button", { class: "lg2-c" + (n ? "" : " zero"), "aria-pressed": String(ntF === k), onclick: () => { ntF = k; ntN = 40; ntPaint(); } }, l, h("i", {}, String(n)))));
+  const seg = (n, cl) => n ? h("i", { class: cl, style: "flex:" + n }) : null, key = (n, l, cl) => h("span", {}, h("i", { class: cl }), l + " " + n);
+  lgSum.replaceChildren(...(all ? [h("div", { class: "lg2-bar", role: "img", "aria-label": `${tot.ok} נשלחו, ${tot.bad} נכשלו, ${tot.nod} ללא מכשיר, ${tot.off} כבויות` }, seg(tot.ok, "g"), seg(tot.bad, "r"), seg(tot.nod, "a"), seg(tot.off, "n")),
+    h("div", { class: "lg2-leg" }, key(base.length, "התראות", "t"), key(all, "נמענים", "t"), key(tot.ok, "נשלחו", "g"), key(tot.bad, "נכשלו", "r"), key(tot.nod, "ללא מכשיר", "a"), key(tot.off, "כבויות", "n")),
+    h("div", { class: "lg2-note" }, "״נשלחה״ = שירות ההתראות של גוגל קיבל את ההודעה. אין אישור שהמכשיר הציג אותה.")] : []));
+  const xs = base.filter(e => ntF === "all" || e.rs.some(r => NT_G[r.s] === ntF)).sort((a, b) => b.t - a.t), perDay = {};
+  for (const e of xs) { const dk = new Date(e.t).toDateString(); perDay[dk] = (perDay[dk] || 0) + 1; }
+  const out = []; let last = "", card = null;
+  for (const e of xs.slice(0, ntN)) {
+    const dk = new Date(e.t).toDateString(), id = e.t + "|" + e.ti + "|" + e.b;
+    if (dk !== last) { last = dk; out.push(h("div", { class: "lg2-day" }, h("b", {}, dayLbl(e.t)), h("span", {}, lgPl(perDay[dk], "התראה אחת", "התראות")))); card = h("div", { class: "lg2-card" }); out.push(card); }
+    const c = { ok: 0, bad: 0, nod: 0, off: 0 }; for (const r of e.rs) c[NT_G[r.s] || "bad"]++;
+    const [ic, cl] = c.bad ? ["alert", "r"] : c.nod ? ["bell", "a"] : c.ok ? ["send", "g"] : ["bell", "n"], pill = (n, one, many, t) => n ? h("span", { class: "lg2-p " + t }, lgPl(n, one, many)) : null;
+    const ex = h("div", { class: "lg2-ex", hidden: !ntOpen.has(id) }), fill = () => { if (!ex.firstChild) ex.append(...e.rs.slice().sort((a, b) => (NT_RANK[a.s] ?? 0) - (NT_RANK[b.s] ?? 0) || ntName(a.u).localeCompare(ntName(b.u), "he")).map(r => { const [lb, t] = NT_ST[r.s] || ["?", ""], why = ntWhy(r); return h("div", { class: "lg2-rc" }, h("div", { class: "lg2-bd" }, h("b", {}, ntName(r.u)), why ? h("div", { class: "lg2-s2" }, why) : null), h("span", { class: "lg2-p " + t }, lb)); })); };
+    const row = h("button", { class: "lg2-row lg2-x", "aria-expanded": String(ntOpen.has(id)), onclick: () => { const on = ex.hidden; ex.hidden = !on; row.setAttribute("aria-expanded", String(on)); on ? ntOpen.add(id) : ntOpen.delete(id); if (on) fill(); } },
+      h("span", { class: "lg2-ic " + cl }, ico(ic)), h("div", { class: "lg2-bd" }, h("div", { class: "lg2-t" }, h("b", {}, e.ti || "התראה")), e.b ? h("div", { class: "lg2-s2" }, e.b) : null,
+        h("div", { class: "lg2-st" }, e.y === "skip" ? null : h("span", { class: "lg2-p" }, lgPl(e.rs.length, "נמען אחד", "נמענים")), pill(c.ok, "נשלחה", "נשלחו", "g"), pill(c.bad, "נכשלה", "נכשלו", "r"), pill(c.nod, "ללא מכשיר", "ללא מכשיר", "a"), pill(c.off, e.y === "skip" ? "משתמש אחד" : "כבויה", e.y === "skip" ? "משתמשים" : "כבויות", ""))),
+      h("div", { class: "lg2-end" }, h("span", { class: "lg2-tm" }, fmtH(e.t)), h("span", { class: "lg2-chev" }, ico("cl"))));
+    if (ntOpen.has(id)) fill();
+    card.append(h("div", { class: "lg2-ent" }, row, ex));
+  }
+  if (!xs.length) out.push(ntAll.length || ntDays > 2 ? empty("bell", "אין התראות להצגה", q || ntF !== "all" ? "החיפוש או הסינון מצמצמים הכול." : "לא נשלחו התראות בימים שנטענו.") : empty("bell", "עדיין אין רישום התראות", "הרישום מתחיל אחרי עדכון הסקריפט, ומופיע תוך כמה דקות מההתראה הראשונה."));
+  if (xs.length > ntN) out.push(h("button", { class: "lg2-more", onclick: () => { ntN += 40; ntPaint(); } }, "הצג עוד " + Math.min(40, xs.length - ntN)));
+  else if (!ntEnd) out.push(h("button", { class: "lg2-more", onclick: ntMore }, "טען 3 ימים נוספים"));
+  else out.push(h("div", { class: "lg2-note", style: "text-align:center;margin-top:16px" }, "אין רישומים קודמים"));
+  lgBox.replaceChildren(...out);
+};
+const lgShow = () => { if (lgMode === "act") { if (lgOk && Date.now() - lgT < MONTH_TTL_MS) lgPaint(); else lgLoad(lgOk); } else if (ntOk && Date.now() - ntT < MONTH_TTL_MS) ntPaint(); else ntLoad(ntOk); };
+const vLog = () => { view("יומן פעולות", refB(() => canRefresh() ? (lgMode === "act" ? lgLoad(true) : ntLoad(true)) : toast("אפשר לרענן שוב בעוד מספר שניות")), lgSeg, lgPer, lgSearch, lgChips, lgSum, lgBox); lgChrome(); lgShow(); };
 const order = [
   mkTile("sup", "mail", "פניות משתמשים", "שיחות פתוחות מהמשתמשים", supCnt, vSup),
   mkTile("sys", "shield", "מצב מערכת", "בודק…", sysChip, vSys),
