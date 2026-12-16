@@ -1270,6 +1270,10 @@ if (!FIREBASE_CONFIG.projectId) {
   const now0 = new Date();
   let cur = { y: now0.getFullYear(), m: now0.getMonth() };
 
+  /* connection failures: send the person to the connection check (plugs/diag.html) automatically, with a clear explanation */
+  const DIAG_URL = "plugs/diag.html", DIAG_CODES = ["unavailable", "deadline-exceeded", "auth/network-request-failed"];
+  let diagTimer = 0;
+
   onAuthStateChanged(auth, u => { user = u; member = null; if (!u) { inboxStop(); } Promise.resolve(u ? route() : screenLogin("in")).finally(splashReady); });
 
   async function route() {
@@ -1286,7 +1290,7 @@ if (!FIREBASE_CONFIG.projectId) {
       }
       const r = await getDoc(doc(db, NS + "_requests", user.uid));
       return r.exists() ? screenPending() : screenRegister();
-    } catch (e) { const c = e?.code || e?.name || "unknown"; console.error("route failed:", c, e?.message); screenMsg("שגיאה בטעינה", (c === "permission-denied" ? "אין הרשאת גישה לנתונים. פנה למנהל המערכת." : "בדוק חיבור לרשת ונסה שוב.") + " (קוד: " + c + ")" + (c === "permission-denied" ? "" : " " + String(e?.message || "").slice(0, 140)), true); }
+    } catch (e) { const c = e?.code || e?.name || "unknown"; console.error("route failed:", c, e?.message); if (DIAG_CODES.includes(c)) return screenDiag(c); screenMsg("שגיאה בטעינה", (c === "permission-denied" ? "אין הרשאת גישה לנתונים. פנה למנהל המערכת." : "בדוק חיבור לרשת ונסה שוב.") + " (קוד: " + c + ")" + (c === "permission-denied" ? "" : " " + String(e?.message || "").slice(0, 140)), true); }
   }
 
   /* ---------- auth screens ---------- */
@@ -1300,6 +1304,24 @@ if (!FIREBASE_CONFIG.projectId) {
     authBox(logo(), h("h1", {}, title), h("p", { class: "sub" }, body),
       retry && h("button", { class: "btn", onclick: () => canRefresh() && route() }, "נסה שוב"),
       h("button", { class: "btn ghost", onclick: () => signOut(auth) }, "יציאה"));
+  }
+  function screenDiag(c) {
+    if (!navigator.onLine) return screenMsg("אין חיבור לאינטרנט", "בדוק Wi-Fi או נתונים סלולריים ונסה שוב.", true);
+    authMode = null; clearInterval(diagTimer);
+    let last = 0; try { last = +localStorage.getItem("diagAt") || 0; } catch {}
+    const again = Date.now() - last < 600000;   // already sent to the check in the last 10 minutes: don't bounce the person again
+    let n = 10, t = 0;
+    const go = () => { clearInterval(diagTimer); try { localStorage.setItem("diagAt", String(Date.now())); } catch {} location.href = DIAG_URL + "?from=app&c=" + encodeURIComponent(c); };
+    const cd = h("p", { class: "sub", style: "font-weight:700" }, again ? "" : "מעבירים אותך לבדיקה בעוד " + n + " שניות…");
+    authBox(logo(), h("h1", {}, "אין חיבור לשרת"),
+      h("p", { class: "sub", style: "white-space:pre-line" }, again
+        ? "בדקנו את החיבור לפני רגע ועדיין אין חיבור.\nאפשר לנסות שוב, או להריץ את הבדיקה ולשלוח את הלוג למפתח."
+        : "האפליקציה לא הצליחה להתחבר לשרת. זה לא קשור לשם המשתמש או לסיסמה.\nמה לעשות:\n1. נעביר אותך לבדיקה קצרה (כחצי דקה).\n2. בסיומה לחץ על 'שלח לוג למפתח' ושלח את ההודעה שנפתחת בוואטסאפ.\n3. אחר כך חזור לאפליקציה."),
+      cd,
+      h("button", { class: "btn", onclick: go }, "בדיקת חיבור עכשיו"),
+      h("button", { class: "btn ghost", onclick: () => { clearInterval(diagTimer); canRefresh() && route(); } }, "נסה שוב"),
+      h("button", { class: "btn ghost", onclick: () => { clearInterval(diagTimer); signOut(auth); } }, "יציאה"));
+    if (!again) diagTimer = setInterval(() => { if (++t > 3 && !cd.isConnected) return clearInterval(diagTimer); if (--n <= 0) return go(); cd.textContent = "מעבירים אותך לבדיקה בעוד " + n + " שניות…"; }, 1000);
   }
   function warnPw(go) {
     const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "חזרה");
@@ -2436,21 +2458,21 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
           r.n > 0 ? h("b", { style: "min-width:20px;text-align:center" }, String(r.n)) : null,
           stBtn("הוסף חוסר", "plus", () => { r.n++; paint(); }, r.n >= 20));
         return h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0" },
-          h("div", { style: "display:grid;gap:2px;min-width:0" }, h("b", {}, NAMES[r.i].replace(/^משמרת /, "") + " · " + HL[r.type]),
+          h("div", { style: "display:grid;gap:2px;min-width:0" }, h("div", {}, h("b", { style: "font-size:1.08rem;font-weight:800" }, NAMES[r.i].replace(/^משמרת /, "")), h("span", { class: "mut sm" }, " · " + HL[r.type])),
             ex ? h("span", { class: "mut sm", style: "color:var(--rd)" }, r.n ? `חוסר קיים · יתווסף${r.n === 1 ? " עוד אחד" : `ו עוד ${r.n}`}` : "חוסר קיים, להוספה לחץ +") : null),
           h("div", { style: "display:flex;align-items:center;gap:6px;flex:none" }, pill,
             h("button", { class: "x", style: "background:none;color:var(--rd)", "aria-label": "הסר את החוסר הזה", onclick: () => { items = items.filter(x => x !== r); paint(); } }, ico("x"))));
       };
       const sumDays = days.filter(dy => hours(dy.rows)), GR = "display:grid;grid-template-columns:1fr 1.8fr .7fr;gap:8px";
       dyn.replaceChildren(...[
-        sumDays.length ? h("div", { style: "margin-bottom:20px" }, h("div", { class: "sec2", style: "margin:0 0 10px;font-size:1.05rem" }, "סיכום שעות"),
+        sumDays.length ? h("div", { style: "margin-bottom:20px" }, h("div", { class: "sec2", style: "margin:0 0 10px;font-size:1.05rem;color:var(--br)" }, "סיכום שעות"),
           h("div", { style: "border:1px solid var(--ln);border-radius:14px;overflow:hidden" },
             h("div", { style: GR + ";background:var(--sf);padding:8px 14px;font-size:.78rem;font-weight:700;color:var(--mut)" }, h("span", {}, "יום"), h("span", {}, "שעות"), h("span", { style: "text-align:end" }, "חוסרים")),
             ...sumDays.map(dy => h("div", { style: GR + ";align-items:center;padding:11px 14px;border-top:1px solid var(--ln)" },
               h("span", {}, h("b", {}, new Date(dy.r.y, dy.r.m, dy.r.d).toLocaleDateString("he-IL", { weekday: "long" })), " ", h("small", { class: "mut" }, `${dy.r.d}.${dy.r.m + 1}`)),
               h("b", { style: "font-weight:700" }, hours(dy.rows)), h("b", { style: "text-align:end" }, String(dy.rows.reduce((u, x) => u + x.n, 0))))))) : null,
         ...days.map((dy, j) => h("div", { style: j ? "border-top:1px solid var(--ln);margin-top:10px;padding-top:10px" : "" },
-          h("b", { style: "font-size:1.05rem" }, wd(dy.r)), h("div", { style: "padding-inline-start:16px" }, ...dy.rows.map(rowEl)))),
+          h("b", { style: "font-size:1.05rem;color:var(--br)" }, wd(dy.r)), h("div", { style: "padding-inline-start:16px" }, ...dy.rows.map(rowEl)))),
         !items.length ? h("p", { class: "mut sm" }, "לא נשארו חוסרים להוספה. אפשר לבטל ולפתוח מחדש.") : null,
         skipped ? h("p", { class: "mut sm", style: "margin:10px 0 0" }, "משמרות שכבר התחילו או שלא קיימות לא נכללו.") : null,
         pushSwitch(push, v => { push = v; }, "תישלח התראה אחת על חוסרי סופ\"ש")].filter(c => c != null && c !== false));
