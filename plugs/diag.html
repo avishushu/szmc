@@ -15,57 +15,51 @@
 @media(prefers-color-scheme:dark){:root{--bg:#071626;--sf:#0d2441;--tx:#e6eef7;--mut:#8fa6bd;--ln:#1c3858;--br:#5fb0e8;--br2:#388cc8;--tint:#123252;--on:#04162b;
 --mn:#4cc58a;--mnb:#0f3324;--am:#f0a94a;--amb:#3a2a0c;--rd:#ff7b7b;--rdb:#3d1414;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 button{font:inherit;cursor:pointer;color:inherit}
-.wrap{max-width:440px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
-.logo{width:56px;height:56px;border-radius:14px;display:block;margin-bottom:18px}
-h1{margin:0;font-size:1.7rem;line-height:1.25;font-weight:800}
-.sub{color:var(--mut);margin:6px 0 20px}
-.verdict{border-radius:16px;padding:14px 16px;margin:0 0 16px;font-weight:600;border:1.5px solid var(--ln);background:var(--sf);box-shadow:var(--sh)}
-.verdict.ok{background:var(--mnb);border-color:var(--mn);color:var(--mn)}
-.verdict.warn{background:var(--amb);border-color:var(--am);color:var(--am)}
-.verdict.fail{background:var(--rdb);border-color:var(--rd);color:var(--rd)}
-.verdict small{display:block;font-weight:500;opacity:.85;margin-top:2px}
-.gt{margin:22px 4px 8px;color:var(--mut);font-size:.8rem;font-weight:700;letter-spacing:.02em}
-.card{background:var(--sf);border:1.5px solid var(--ln);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
-.row{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-top:1px solid var(--ln)}
-.row:first-child{border-top:0}
-.ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;margin-top:1px;background:var(--bg);color:var(--mut)}
-.ic[data-s=run]{border:3px solid var(--ln);border-top-color:var(--br);background:none;animation:sp .8s linear infinite}
-.ic[data-s=ok]{background:var(--mnb);color:var(--mn)}.ic[data-s=ok]::before{content:"\2713"}
-.ic[data-s=fail]{background:var(--rdb);color:var(--rd)}.ic[data-s=fail]::before{content:"\2715"}
-.ic[data-s=warn]{background:var(--amb);color:var(--am)}.ic[data-s=warn]::before{content:"!"}
-.ic[data-s=info]{background:var(--tint);color:var(--br)}.ic[data-s=info]::before{content:"i"}
+.wrap{max-width:440px;margin:0 auto;min-height:100vh;padding:calc(48px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.logo{width:56px;height:56px;border-radius:14px;display:block;margin-bottom:20px}
+.stage{background:var(--sf);border:1.5px solid var(--ln);border-radius:22px;box-shadow:var(--sh);padding:28px 22px;text-align:center}
+.big{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:2.2rem;font-weight:800}
+.big[data-s=run]{border:6px solid var(--ln);border-top-color:var(--br);animation:sp .9s linear infinite}
+.big[data-s=ok]{background:var(--mnb);color:var(--mn)}.big[data-s=ok]::before{content:"\2713"}
+.big[data-s=warn]{background:var(--amb);color:var(--am)}.big[data-s=warn]::before{content:"!"}
+.big[data-s=fail]{background:var(--rdb);color:var(--rd)}.big[data-s=fail]::before{content:"\2715"}
 @keyframes sp{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.ic[data-s=run]{animation:none}}
-.tx{flex:1;min-width:0}
-.tt{font-weight:700;font-size:.95rem}
-.tt.h{direction:ltr;text-align:start;unicode-bidi:plaintext}
-.dd{color:var(--mut);font-size:.82rem;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
-.ms{flex:none;color:var(--mut);font-size:.75rem;direction:ltr;margin-top:3px}
+@media(prefers-reduced-motion:reduce){.big[data-s=run]{animation:none}}
+h1{margin:0;font-size:1.55rem;line-height:1.25;font-weight:800}
+.msg{color:var(--mut);margin:10px 0 0}
+.bar{height:10px;background:var(--ln);border-radius:99px;overflow:hidden;margin:22px 0 0}
+.bar i{display:block;height:100%;width:0;background:var(--br);border-radius:99px;transition:width .35s ease}
+.stepn{margin-top:10px;font-size:.85rem;font-weight:700;color:var(--br)}
+.acts{display:flex;flex-direction:column;margin-top:6px}
 .btn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--br);color:var(--on);font-weight:700;font-size:1.02rem;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.btn:disabled{opacity:.45}
 .btn.ghost{background:none;color:var(--br);border:1.5px solid var(--ln);margin-top:10px}
-.note{min-height:1.4em;margin:10px 0 0;text-align:center;color:var(--mut);font-size:.85rem}
-.foot{margin-top:22px;text-align:center;color:var(--mut);font-size:.78rem}
+.foot{margin-top:auto;padding-top:28px;text-align:center;color:var(--mut);font-size:.78rem}
 </style>
 </head>
 <body>
 <main class="wrap">
   <img class="logo" src="icons/icon.svg" alt="">
-  <h1>בדיקת חיבור</h1>
-  <p class="sub">בודק שהמכשיר מגיע לשרתי האפליקציה. הבדיקה אורכת עד כ-20 שניות.</p>
 
-  <div id="verdict" class="verdict" role="status" aria-live="polite">בודק…</div>
-  <div id="list"></div>
+  <section class="stage" aria-live="polite">
+    <div id="big" class="big" data-s="idle" hidden></div>
+    <h1 id="head">בדיקת חיבור</h1>
+    <p id="msg" class="msg">הבדיקה מנקה את נתוני האפליקציה בדפדפן ובודקת שהחיבור לשרת תקין. בסיומה תצטרכו להתחבר מחדש.</p>
+    <div id="bar" class="bar" hidden><i id="fill"></i></div>
+    <div id="stepn" class="stepn" hidden></div>
+  </section>
 
-  <button id="again" class="btn" type="button" disabled>הרץ שוב</button>
-  <button id="copy" class="btn ghost" type="button" disabled>העתק דוח</button>
-  <a id="wa" class="btn ghost" href="#" target="_blank" rel="noopener" aria-disabled="true">שלח דוח בוואטסאפ</a>
-  <a class="btn ghost" href="./">חזרה לאפליקציה</a>
-  <p id="note" class="note" role="status"></p>
-  <p class="foot">הדוח כולל תוצאות בדיקה, שעה ודגם דפדפן בלבד, ללא פרטים אישיים.</p>
+  <div id="acts" class="acts">
+    <button id="start" class="btn" type="button">התחל בדיקה</button>
+    <a id="send" class="btn" href="#" target="_blank" rel="noopener" hidden>שלח לוג למפתח</a>
+    <button id="again" class="btn ghost" type="button" hidden>הרץ שוב</button>
+    <a id="back" class="btn ghost" href="./" hidden>חזרה לאפליקציה</a>
+  </div>
+
+  <p class="foot">הלוג כולל תוצאות בדיקה, שעה ודגם דפדפן בלבד, ללא פרטים אישיים.</p>
 </main>
 
 <script type="module">
@@ -77,6 +71,7 @@ const CFG = {
   messagingSenderId: "303165146059",
   appId: "1:303165146059:web:cf698f5837c0ee96702c4e"
 };
+const DEV_PHONE = "972507565061";
 const V = "10.12.2";
 const SDK_APP = `https://www.gstatic.com/firebasejs/${V}/firebase-app.js`;
 const SDK_FS = `https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`;
@@ -87,78 +82,83 @@ const HOSTS = {
   h_tk: "securetoken.googleapis.com",
   h_gs: "www.gstatic.com"
 };
+// used only for the developer log
 const GROUPS = [
+  { t: "ניקוי", rows: [["clean", "ניקוי נתוני האפליקציה"]] },
   { t: "המכשיר", rows: [["env", "חיבור ודפדפן"], ["idb", "אחסון מקומי (IndexedDB)"], ["sw", "Service Worker"], ["clock", "שעון המכשיר"]] },
-  { t: "הגעה לשרתים", rows: Object.entries(HOSTS).map(([id, h]) => [id, h, true]) },
-  { t: "בקשות רגילות (REST)", rows: [["r_au", "אימות: בדיקת מפתח API"], ["r_fs", "Firestore: מפתח והרשאות"]] },
-  { t: "חיבור האפליקציה (SDK)", rows: [["s_wc", "חיבור streaming (ברירת מחדל)"], ["s_lp", "חיבור long-polling"], ["s_app", "ההגדרה הנוכחית של האפליקציה"]] }
+  { t: "הגעה לשרתים", rows: Object.entries(HOSTS) },
+  { t: "בקשות REST", rows: [["r_au", "Auth: בדיקת מפתח API"], ["r_fs", "Firestore: מפתח והרשאות"]] },
+  { t: "SDK", rows: [["s_wc", "streaming (ברירת מחדל)"], ["s_lp", "long-polling"], ["s_app", "הגדרת האפליקציה הנוכחית"]] }
 ];
+const titles = {};
+for (const g of GROUPS) for (const [id, t] of g.rows) titles[id] = t;
 
 const $ = id => document.getElementById(id);
-const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const res = {};
-const titles = {};
-let verdictText = "";
 let running = false;
 let runId = 0;
+let creepT = null;
 
-// ---------- UI ----------
-function build() {
-  const list = $("list"); list.textContent = "";
-  for (const g of GROUPS) {
-    list.appendChild(el("div", "gt", g.t));
-    const card = el("div", "card");
-    for (const [id, title, isHost] of g.rows) {
-      titles[id] = title;
-      const row = el("div", "row"); row.id = "row_" + id;
-      const ic = el("span", "ic"); ic.dataset.s = "run";
-      const tx = el("div", "tx");
-      tx.appendChild(el("div", isHost ? "tt h" : "tt", title));
-      const dd = el("div", "dd", "בודק…"); dd.id = "dd_" + id;
-      tx.appendChild(dd);
-      const ms = el("div", "ms"); ms.id = "ms_" + id;
-      row.append(ic, tx, ms);
-      card.appendChild(row);
-    }
-    list.appendChild(card);
-  }
-}
-function reset() {
-  for (const k of Object.keys(res)) delete res[k];
-  for (const g of GROUPS) for (const [id] of g.rows) {
-    $("row_" + id).querySelector(".ic").dataset.s = "run";
-    $("dd_" + id).textContent = "בודק…";
-    $("ms_" + id).textContent = "";
-  }
-  const v = $("verdict"); v.className = "verdict"; v.textContent = "בודק…";
-  verdictText = "";
-}
-function set(id, s, d, ms) {
-  res[id] = { s, d, ms };
-  $("row_" + id).querySelector(".ic").dataset.s = s;
-  $("dd_" + id).textContent = d;
-  $("ms_" + id).textContent = ms != null ? ms + " ms" : "";
-}
+const set = (id, s, d, ms) => { res[id] = { s, d, ms }; };
 const msSince = t0 => Math.round(performance.now() - t0);
 const errText = e => String(e && (e.message || e.name) || e).slice(0, 160);
-
 const withTimeout = (p, ms) => new Promise((ok, no) => {
   const t = setTimeout(() => no(Object.assign(new Error("timeout"), { code: "timeout" })), ms);
   p.then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); });
 });
 
+// ---------- UI ----------
+function progress(p) { $("fill").style.width = Math.max(0, Math.min(100, p)) + "%"; }
+function creep(from, to, ms) {
+  clearInterval(creepT);
+  const t0 = Date.now();
+  progress(from);
+  creepT = setInterval(() => progress(from + (to - from) * Math.min(1, (Date.now() - t0) / ms) * 0.92), 250);
+}
+function step(n, text) {
+  $("head").textContent = "בודקים…";
+  $("msg").textContent = text;
+  $("stepn").textContent = `שלב ${n} מתוך 4`;
+}
+function showRunning() {
+  const big = $("big"); big.hidden = false; big.dataset.s = "run";
+  $("bar").hidden = false; $("stepn").hidden = false;
+  for (const id of ["start", "send", "again", "back"]) $(id).hidden = true;
+}
+
+// ---------- cleanup ----------
+const delIdb = name => new Promise(ok => {
+  let done = false; const fin = v => { if (!done) { done = true; ok(v); } };
+  try {
+    const r = indexedDB.deleteDatabase(name);
+    r.onsuccess = () => fin(true);
+    r.onerror = () => fin(false);
+    setTimeout(() => fin(false), 3000);
+  } catch { fin(false); }
+});
+async function cleanup() {
+  const t0 = performance.now();
+  const out = { sw: 0, caches: 0, idbOk: 0, idbFail: 0, storage: false };
+  try { const regs = (navigator.serviceWorker && await navigator.serviceWorker.getRegistrations()) || []; for (const r of regs) { try { if (await r.unregister()) out.sw++; } catch {} } } catch {}
+  try { if (self.caches) for (const k of await caches.keys()) { try { if (await caches.delete(k)) out.caches++; } catch {} } } catch {}
+  try { localStorage.clear(); sessionStorage.clear(); out.storage = true; } catch {}
+  const names = new Set(["firebaseLocalStorageDb", "firebase-heartbeat-database", "firebase-installations-database", "firebase-messaging-database", `firestore/[DEFAULT]/${CFG.projectId}/main`]);
+  try { if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) names.add(d.name); } catch {}
+  await Promise.all([...names].map(n => delIdb(n).then(ok => { ok ? out.idbOk++ : out.idbFail++; })));
+  set("clean", out.idbFail ? "warn" : "ok",
+    `Service Worker שהוסרו: ${out.sw} · מטמונים: ${out.caches} · IndexedDB: ${out.idbOk} נמחקו, ${out.idbFail} נכשלו · אחסון דפדפן: ${out.storage ? "נוקה" : "לא נוקה"}`, msSince(t0));
+}
+
 // ---------- device ----------
 async function envTests() {
   const c = navigator.connection;
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const parts = [
+  set("env", navigator.onLine ? "info" : "fail", [
     navigator.onLine ? "המכשיר מדווח שיש רשת" : "המכשיר מדווח שאין רשת",
     c && c.effectiveType ? "סוג חיבור: " + c.effectiveType : null,
     c && c.saveData ? "חיסכון בנתונים פעיל" : null,
     standalone ? "מותקן כאפליקציה" : "פתוח בדפדפן"
-  ].filter(Boolean);
-  set("env", navigator.onLine ? "info" : "fail", parts.join(" · "));
-
+  ].filter(Boolean).join(" · "));
   try {
     const t0 = performance.now();
     await new Promise((ok, no) => {
@@ -170,17 +170,12 @@ async function envTests() {
     });
     set("idb", "ok", "פועל", msSince(t0));
   } catch (e) { set("idb", "fail", "לא זמין: " + errText(e)); }
-
   try {
     if (!("serviceWorker" in navigator)) set("sw", "warn", "לא נתמך בדפדפן הזה");
-    else {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      set("sw", "info", `רשומים: ${regs.length} · שולט על הדף: ${navigator.serviceWorker.controller ? "כן" : "לא"}`);
-    }
+    else { const regs = await navigator.serviceWorker.getRegistrations(); set("sw", "info", `רשומים אחרי הניקוי: ${regs.length}`); }
   } catch (e) { set("sw", "warn", errText(e)); }
-
   const off = -new Date().getTimezoneOffset() / 60;
-  set("clock", "info", `${new Date().toLocaleString("he-IL")} · UTC${off >= 0 ? "+" : ""}${off}. שעה שגויה במכשיר עלולה לשבש התחברות.`);
+  set("clock", "info", `${new Date().toLocaleString("he-IL")} · UTC${off >= 0 ? "+" : ""}${off}`);
 }
 
 // ---------- reachability ----------
@@ -259,82 +254,94 @@ async function sdkTests(rid) {
     one("s_lp", () => ({ experimentalForceLongPolling: true })),
     one("s_app", () => ({ localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }), experimentalForceLongPolling: true }))
   ]);
+  await delIdb(`firestore/diag_s_app_${rid}/${CFG.projectId}/main`);   // remove the test cache we just created
 }
 
-// ---------- verdict ----------
+// ---------- verdict (plain language) ----------
 function verdict() {
   const f = id => res[id] && res[id].s === "fail";
   const hostsBad = Object.keys(HOSTS).filter(f);
-  let sev, txt;
-  if (f("env")) { sev = "fail"; txt = "המכשיר מדווח שאין חיבור לרשת. בדוק Wi-Fi או נתונים סלולריים ונסה שוב."; }
-  else if (hostsBad.length) { sev = "fail"; txt = `המכשיר לא מגיע אל: ${hostsBad.map(h => HOSTS[h]).join(", ")}. זה אופייני לסינון תוכן, VPN, DNS פרטי או חסימה ברשת. נסה רשת אחרת (סלולר במקום Wi-Fi או להפך) או מכשיר אחר.`; }
-  else if (f("r_au") || f("r_fs")) { sev = "fail"; txt = "השרתים נגישים, אבל בקשה עם מפתח האפליקציה נדחתה. כנראה מגבלה על מפתח ה-API ב-Google Cloud (Referrer או APIs מורשים). הפירוט בשורות למעלה."; }
-  else if (["s_wc", "s_lp", "s_app"].every(f)) { sev = "fail"; txt = "בקשות רגילות עוברות, אבל חיבור ה-SDK של Firestore נכשל בכל המצבים. כנראה פרוקסי או סינון שחוסמים חיבורים ארוכים. נסה רשת אחרת."; }
-  else if (f("s_app") && !f("s_lp")) { sev = "warn"; txt = "החיבור עצמו תקין, אבל ההגדרה הנוכחית של האפליקציה (אחסון מקומי) נכשלה. כנראה בעיית IndexedDB. נסה לנקות את נתוני האתר ולפתוח מחדש."; }
-  else if (f("s_wc") && !f("s_lp")) { sev = "warn"; txt = "חיבור ה-streaming נחסם, אבל long-polling עובד. בהגדרה הנוכחית האפליקציה אמורה לעבוד."; }
-  else if (Object.values(res).some(r => r.s === "fail")) { sev = "warn"; txt = "נמצאו כשלים חלקיים. ראה את השורות באדום."; }
-  else { sev = "ok"; txt = "הכול תקין במכשיר וברשת הזו. אם האפליקציה עדיין מציגה שגיאה, ייתכן שנשמרה גרסה ישנה במטמון: סגור את האפליקציה, פתח מחדש ושלח צילום."; }
-  verdictText = txt;
-  const v = $("verdict"); v.className = "verdict " + sev; v.textContent = txt;
+  const sdkAll = ["s_wc", "s_lp", "s_app"].every(f);
+  let r;
+  if (f("env")) r = ["fail", "NO_NETWORK", "אין חיבור לאינטרנט", "בדקו שה-Wi-Fi או הנתונים הסלולריים פעילים ונסו שוב."];
+  else if (hostsBad.length || sdkAll) r = ["fail", "SERVER_UNREACHABLE" + (hostsBad.length ? ": " + hostsBad.map(h => HOSTS[h]).join(", ") : ""), "לא מצליחים להתחבר לשרת", "נראה שהרשת או הסינון במכשיר חוסמים את החיבור לאפליקציה. נסו לעבור מ-Wi-Fi לנתונים סלולריים (או להפך). אם זה לא עוזר, שלחו את הלוג למפתח."];
+  else if (f("r_au") || f("r_fs")) r = ["fail", "API_KEY_REJECTED", "יש תקלה בצד האפליקציה", "השרת זמין אבל מסרב לבקשה. זו לא תקלה שלכם. שלחו את הלוג למפתח ונטפל בזה."];
+  else if (f("s_app") && !f("s_lp")) r = ["warn", "STORAGE_ISSUE", "החיבור תקין, אבל יש בעיה באחסון במכשיר", "סגרו את האפליקציה לגמרי, פתחו אותה שוב ונסו להתחבר. אם עדיין יש שגיאה, שלחו את הלוג למפתח."];
+  else if (f("s_wc") && !f("s_lp")) r = ["warn", "STREAM_BLOCKED_LONGPOLL_OK", "החיבור עובד בדרך חלופית", "האפליקציה אמורה לעבוד. נסו לפתוח אותה ולהתחבר. אם יש שגיאה, שלחו את הלוג למפתח."];
+  else if (Object.values(res).some(x => x.s === "fail")) r = ["warn", "PARTIAL", "נמצאה תקלה קלה", "נסו לפתוח את האפליקציה. אם יש שגיאה, שלחו את הלוג למפתח."];
+  else if (res.clean && res.clean.s === "warn") r = ["warn", "CLEANUP_PARTIAL", "החיבור תקין, אבל לא ניקינו הכול", "ייתכן שהאפליקציה פתוחה ברקע. סגרו אותה לגמרי מרשימת האפליקציות האחרונות והריצו את הבדיקה שוב."];
+  else r = ["ok", "OK", "הכול תקין", "החיבור לשרתי האפליקציה עובד. אפשר לחזור לאפליקציה ולהתחבר מחדש."];
+  return { sev: r[0], code: r[1], title: r[2], text: r[3] };
 }
 
-// ---------- report ----------
-const ICON = { ok: "[OK]", fail: "[X]", warn: "[!]", info: "[i]", run: "[..]" };
-function report() {
-  const L = ["בדיקת חיבור: שיבוץ מתנדבים", new Date().toISOString() + " | " + location.host, navigator.userAgent, ""];
+// ---------- developer log ----------
+const ICON = { ok: "[OK]", fail: "[X]", warn: "[!]", info: "[i]" };
+function buildLog(v) {
+  const L = [
+    "לוג בדיקת חיבור: שיבוץ מתנדבים",
+    new Date().toISOString() + " | " + location.host,
+    navigator.userAgent,
+    "תוצאה: " + v.code + " (" + v.title + ")",
+    ""
+  ];
   for (const g of GROUPS) {
     L.push(g.t);
     for (const [id] of g.rows) {
-      const r = res[id] || { s: "run", d: "" };
-      L.push(`${ICON[r.s]} ${titles[id]}: ${r.d}${r.ms != null ? " (" + r.ms + "ms)" : ""}`);
+      const r = res[id]; if (!r) continue;
+      L.push(`${ICON[r.s] || "[?]"} ${titles[id]}: ${r.d}${r.ms != null ? " (" + r.ms + "ms)" : ""}`);
     }
     L.push("");
   }
-  L.push("סיכום: " + verdictText);
+  if (res.fatal) L.push("[X] תקלה בבדיקה: " + res.fatal.d);
   return L.join("\n");
-}
-async function copyText(t) {
-  try { await navigator.clipboard.writeText(t); return true; }
-  catch {
-    const ta = document.createElement("textarea");
-    ta.value = t; ta.style.cssText = "position:fixed;opacity:0;top:0";
-    document.body.appendChild(ta); ta.select();
-    let ok = false; try { ok = document.execCommand("copy"); } catch {}
-    ta.remove(); return ok;
-  }
-}
-function setBusy(b) {
-  running = b;
-  $("again").disabled = b; $("copy").disabled = b;
-  $("wa").setAttribute("aria-disabled", String(b));
-  $("wa").style.opacity = b ? ".45" : ""; $("wa").style.pointerEvents = b ? "none" : "";
-  $("again").textContent = b ? "בודק…" : "הרץ שוב";
 }
 
 // ---------- run ----------
+function finish(v) {
+  clearInterval(creepT);
+  progress(100);
+  setTimeout(() => { $("bar").hidden = true; }, 350);
+  $("stepn").hidden = true;
+  $("big").dataset.s = v.sev;
+  $("head").textContent = v.title;
+  $("msg").textContent = v.text;
+  $("send").href = `https://wa.me/${DEV_PHONE}?text=${encodeURIComponent(buildLog(v))}`;
+  const ok = v.sev === "ok";
+  $("back").style.order = ok ? 1 : 3;
+  $("send").style.order = ok ? 2 : 1;
+  $("again").style.order = ok ? 3 : 2;
+  $("send").className = ok ? "btn ghost" : "btn";
+  $("back").className = ok ? "btn" : "btn ghost";
+  $("again").className = "btn ghost";
+  for (const id of ["send", "again", "back"]) $(id).hidden = false;
+}
 async function run() {
   if (running) return;
+  running = true;
   const rid = ++runId;
-  setBusy(true); reset(); $("note").textContent = "";
-  await Promise.allSettled([
-    envTests(),
-    ...Object.keys(HOSTS).map(reach),
-    restAuth(), restFs(),
-    sdkTests(rid)
-  ]);
-  verdict();
-  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(report());
-  setBusy(false);
+  for (const k of Object.keys(res)) delete res[k];
+  showRunning();
+  let v;
+  try {
+    step(1, "מנקים נתונים ישנים של האפליקציה…"); creep(0, 15, 4000);
+    await cleanup();
+    step(2, "בודקים חיבור לאינטרנט…"); creep(15, 35, 9000);
+    await Promise.allSettled([envTests(), ...Object.keys(HOSTS).map(reach)]);
+    step(3, "בודקים חיבור לשרתי האפליקציה…"); creep(35, 55, 11000);
+    await Promise.allSettled([restAuth(), restFs()]);
+    step(4, "בודקים את החיבור המלא. זה עשוי לקחת עד חצי דקה…"); creep(55, 98, 18000);
+    await sdkTests(rid);
+    v = verdict();
+  } catch (e) {
+    set("fatal", "fail", errText(e));
+    v = { sev: "fail", code: "FATAL", title: "אירעה תקלה בבדיקה", text: "שלחו את הלוג למפתח ונבדוק." };
+  }
+  finish(v);
+  running = false;
 }
 
+$("start").addEventListener("click", run);
 $("again").addEventListener("click", run);
-$("copy").addEventListener("click", async () => {
-  $("note").textContent = (await copyText(report())) ? "הדוח הועתק" : "ההעתקה נכשלה. צלם את המסך במקום.";
-});
-$("wa").addEventListener("click", e => { if (running) e.preventDefault(); });
-
-build();
-run();
 </script>
 </body>
 </html>
