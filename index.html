@@ -1296,16 +1296,7 @@ if (!FIREBASE_CONFIG.projectId) {
       const go = async () => {
         busy(btn, true); msg.textContent = "";
         try { await (isIn ? signInWithEmailAndPassword : createUserWithEmailAndPassword)(auth, id + MAIL, pw.value); }
-        catch (e) {
-          const c = e?.code || "unknown"; console.error("auth failed:", c, e?.message);
-          const bad = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-login-credentials"].includes(c);
-          msg.textContent = (c === "auth/email-already-in-use" ? "המספר כבר רשום. עבור למסך 'כבר יש לי חשבון'."
-            : c === "auth/network-request-failed" ? "אין חיבור לשרת. בדוק את הרשת ונסה שוב."
-            : c === "auth/too-many-requests" ? "יותר מדי ניסיונות. המתן כמה דקות ונסה שוב."
-            : isIn ? (bad ? "מספר עובד או סיסמה שגויים." : "הכניסה נכשלה. נסה שוב.")
-            : "לא ניתן ליצור חשבון.") + " (קוד: " + c.replace("auth/", "") + ")";
-          busy(btn, false);
-        }
+        catch { msg.textContent = isIn ? "מספר עובד או סיסמה שגויים." : "לא ניתן ליצור חשבון. ייתכן שהמספר כבר רשום."; busy(btn, false); }
       };
       if (isIn) go(); else warnPw(go);   // creating an account: warn first that the password cannot be recovered
     } }, h("label", {}, "מספר עובד", emp), h("label", {}, "סיסמה", h("div", { class: "pw" }, pw, eye)), msg, btn);
