@@ -234,7 +234,7 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .vbtn{flex:none;min-height:38px;padding:0 22px;border:0;border-radius:10px;background:var(--br);color:var(--on);font-weight:700;font-size:.92rem}.vbtn.gap{background:var(--am)}.vbtn.red{background:var(--rd)}.vbtn:disabled{opacity:.45}
 .vg{flex:none;font-weight:700}.vg.gap{color:var(--am)}.vg.red{color:var(--rd)}
 .vlb{display:flex;align-items:center;gap:8px;margin:4px 2px 0;font-size:.8rem;font-weight:800;color:var(--mut)}
-.vrow .wl{background:none;border:0;padding:0;margin-top:0}.vrow .who{padding:9px 0;border-top:0}
+.vrow .wl{background:none;border:0;padding:0;margin-top:0}.vrow .who{padding:9px 0;padding-inline-start:44px;border-top:0}   /* no avatar: indent keeps the names where they were (sub-list under the label) */
 .vjoin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-size:.9rem;color:var(--mut)}
 .vsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:8px}
 .vsc{min-width:0}.vsh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.vsl2{min-width:0}.vsl2 b{display:block;font-size:.88rem;color:var(--tx)}.vsl2 small{display:block;color:var(--mut);font-size:.76rem;font-weight:600}
@@ -4041,7 +4041,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         };
         const st0 = started ? "הסתיימה" : mine ? null : cfg.closed ? "ההרשמה סגורה" : s.lk ? "חסומה" : full ? "מלאה" : null;
         const right = mine && !started ? h("span", { class: "vst mine" }, ico("check"), mine.sw ? "מוצעת למסירה" : "נרשמת") : st0 ? h("span", { class: "vst" }, st0) : null;
-        const rows = Object.entries(s.s || {}).sort(([, p], [, q]) => (q === mine) - (p === mine)).map(([pu, p]) => h("div", { class: "who" }, h("span", { class: "av" }, ini(p.n)),
+        const rows = Object.entries(s.s || {}).sort(([, p], [, q]) => (q === mine) - (p === mine)).map(([pu, p]) => h("div", { class: "who" },
           h("div", { class: "wn" }, h("b", {}, p.n), capLine(p)),
           p === mine ? h("span", { class: "chip mn" }, "אני") : null,
           p === mine ? h("div", { class: "vmine" },
