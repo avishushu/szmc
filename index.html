@@ -2394,14 +2394,16 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const winter = D => { try { return /GMT\+2$/.test(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", timeZoneName: "shortOffset" }).format(new Date(D.getFullYear(), D.getMonth(), D.getDate(), 12))); } catch { return D.getTimezoneOffset() >= -120; } };   // Israel winter time (GMT+2)
     const keyOf = r => `d${r.d}_s${r.i + 1}`;
     let items = [], push = false, skipped = false;   // items: one row per shift; n = shortages to add
-    const baseOf = T => PLAN.filter(([dd, i, ty]) => !(dd === 1 && i === 1 && ty === "a" && winter(addD(T, 1)))).map(([dd, i, type]) => {   // Friday evening (first half) is part of the set only in summer time
-      const D = addD(T, dd), y = D.getFullYear(), m = D.getMonth(), d = D.getDate(), s = shOf(idOf(y, m), d, i + 1);
+    const baseOf = T => PLAN.filter(([dd, i, ty]) => !(dd === 1 && i === 1 && ty === "a" && winter(addD(T, 1)))).map(([dd, i, type]) => {   // summer time only: Friday evening first half is added, and Saturday evening is the second half only
+      const D = addD(T, dd); if (dd === 2 && i === 1 && !winter(D)) type = "b";
+      const y = D.getFullYear(), m = D.getMonth(), d = D.getDate(), s = shOf(idOf(y, m), d, i + 1);
       return { y, m, d, i, type, s, live: !!s && startMs(s) > Date.now() };
     });
-    const span = r => [startMs(r.s), startMs(r.s) + (r.type === "ab" ? 8 : 4) * H];
+    const span = r => { const o = r.type === "b" ? 4 : 0; return [startMs(r.s) + o * H, startMs(r.s) + (o + (r.type === "ab" ? 8 : 4)) * H]; };
     const hm = (ms, night) => { const D = new Date(ms), mm = String(D.getMinutes()).padStart(2, "0"); return night ? `${D.getHours()}:${mm} בלילה` : `${String(D.getHours()).padStart(2, "0")}:${mm}`; };
     const rng = (a, b) => `${hm(a)} עד ${hm(b, new Date(b - 1).getDate() !== new Date(a).getDate())}`;
     const err = h("p", { class: "msg", role: "alert" }), dyn = h("div", {}, loading());
+    const season = h("span", { class: "chip gray", hidden: true, style: "position:static;margin-inline-start:auto;flex:none" });   // winter / summer time of the shown weekend
     const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
     const total = () => items.reduce((u, r) => u + r.n, 0);
     const ok = h("button", { class: "btn ok", disabled: true, onclick: async e => {
@@ -2428,28 +2430,29 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       };
       const stBtn = (lbl, ic, fn, dis) => h("button", { class: "x", style: "background:none;color:var(--br)" + (dis ? ";opacity:.35" : ""), "aria-label": lbl, disabled: !!dis, onclick: fn }, ico(ic));
       const rowEl = r => {
-        const ex = gapSlots(r.s).open.length, min = ex ? 0 : 1, sp = span(r);
+        const ex = gapSlots(r.s).open.length, min = ex ? 0 : 1;
         const pill = h("div", { style: "display:flex;align-items:center;background:var(--tint);border-radius:999px" },
           r.n > 0 ? stBtn("הפחת חוסר", "minus", () => { r.n--; paint(); }, r.n <= min) : null,
           r.n > 0 ? h("b", { style: "min-width:20px;text-align:center" }, String(r.n)) : null,
           stBtn("הוסף חוסר", "plus", () => { r.n++; paint(); }, r.n >= 20));
         return h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0" },
-          h("div", { style: "display:grid;gap:2px;min-width:0" }, h("b", {}, NAMES[r.i].replace(/^משמרת /, "") + " · " + (r.type === "ab" ? "משמרת מלאה" : HL.a)),
-            h("span", { class: "mut sm" }, rng(sp[0], sp[1])),
+          h("div", { style: "display:grid;gap:2px;min-width:0" }, h("b", {}, NAMES[r.i].replace(/^משמרת /, "") + " · " + HL[r.type]),
             ex ? h("span", { class: "mut sm", style: "color:var(--rd)" }, r.n ? `חוסר קיים · יתווסף${r.n === 1 ? " עוד אחד" : `ו עוד ${r.n}`}` : "חוסר קיים, להוספה לחץ +") : null),
           h("div", { style: "display:flex;align-items:center;gap:6px;flex:none" }, pill,
-            ex ? h("span", { style: "width:40px;flex:none" }) : h("button", { class: "x", style: "background:none;color:var(--rd)", "aria-label": "הסר את החוסר הזה", onclick: () => { items = items.filter(x => x !== r); paint(); } }, ico("x"))));
+            h("button", { class: "x", style: "background:none;color:var(--rd)", "aria-label": "הסר את החוסר הזה", onclick: () => { items = items.filter(x => x !== r); paint(); } }, ico("x"))));
       };
+      const sumDays = days.filter(dy => hours(dy.rows));
       dyn.replaceChildren(...[
-        ...days.map((dy, j) => h("div", { style: `border:1px solid var(--ln);border-radius:14px;padding:6px 14px;margin-top:${j ? 12 : 0}px` },
-          h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 2px" }, h("b", { style: "font-size:1.05rem" }, wd(dy.r)), h("b", {}, hours(dy.rows))),
-          ...dy.rows.map(rowEl))),
+        sumDays.length ? h("div", { style: "padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--ln)" }, h("div", { class: "sec2", style: "margin-top:0" }, "סיכום שעות"),
+          ...sumDays.map(dy => h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0" }, h("b", {}, wd(dy.r)), h("b", {}, hours(dy.rows))))) : null,
+        ...days.map((dy, j) => h("div", { style: j ? "border-top:1px solid var(--ln);margin-top:10px;padding-top:10px" : "" },
+          h("b", { style: "font-size:1.05rem" }, wd(dy.r)), h("div", { style: "padding-inline-start:16px" }, ...dy.rows.map(rowEl)))),
         !items.length ? h("p", { class: "mut sm" }, "לא נשארו חוסרים להוספה. אפשר לבטל ולפתוח מחדש.") : null,
         skipped ? h("p", { class: "mut sm", style: "margin:10px 0 0" }, "משמרות שכבר התחילו או שלא קיימות לא נכללו.") : null,
         pushSwitch(push, v => { push = v; }, "תישלח התראה אחת על חוסרי סופ\"ש")].filter(c => c != null && c !== false));
     };
     const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", tabindex: "-1" },
-      h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("candles")), h("h2", {}, "חוסרי סוף שבוע")), dyn, err, h("div", { class: "dact" }, ok, no));
+      h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("candles")), h("h2", {}, "חוסרי סוף שבוע"), season), dyn, err, h("div", { class: "dact" }, ok, no));
     const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg);
     document.body.append(cf); dlg.focus();
     (async () => {
@@ -2457,6 +2460,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       let T = null;   // the nearest weekend that still has something to add
       for (let c = addD(today, -((today.getDay() + 3) % 7)); addD(c, 2) <= last; c = addD(c, 7)) if (baseOf(c).some(r => r.live)) { T = c; break; }
       if (!T) { dyn.replaceChildren(h("p", { class: "mut sm" }, "אין סוף שבוע קרוב שאפשר להוסיף לו חוסרים. החודש עדיין לא נוצר.")); return; }
+      const w = winter(addD(T, 1)), ic = ico(w ? "moon" : "sun"); ic.style.cssText = "width:14px;height:14px"; season.replaceChildren(ic, w ? "שעון חורף" : "שעון קיץ"); season.hidden = false;
       const all = baseOf(T); skipped = all.some(r => !r.live);
       items = all.filter(r => r.live).map(r => ({ ...r, n: gapSlots(r.s).open.length ? 0 : 1 }));
       paint();
