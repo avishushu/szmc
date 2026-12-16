@@ -626,8 +626,13 @@ main.hm .day.mine{box-shadow:inset 0 0 0 2px var(--mn)}
 main.hm .day.mine.s1{box-shadow:inset 0 0 0 2px var(--mn),inset 0 0 0 3px var(--am)}
 main.hm .day.mine.s2{box-shadow:inset 0 0 0 2px var(--mn),inset 0 0 0 3px var(--rd)}
 /* month grid: every cell enclosed on 4 sides; past days fade content only, borders stay full strength */
-main.hm .grid:not(.wkv){border-right:1px solid var(--gl);border-bottom:1px solid var(--gl);margin:0}
-main.hm .grid:not(.wkv)>:nth-child(7n){border-left:1px solid var(--gl)}
+main.hm{--gw:color-mix(in srgb,var(--gl) 45%,transparent);--gs:color-mix(in srgb,var(--mut) 70%,var(--sf))}
+/* no outer left/right vertical lines; lines between inactive cells are weak; active days + weekday header get a strong 4-side outline */
+main.hm .grid:not(.wkv){border-bottom:1px solid var(--gw)}
+main.hm .grid:not(.wkv)>*{border-top-color:var(--gw);border-left-color:var(--gw);position:relative}
+main.hm .grid:not(.wkv)>.wd::after,main.hm .grid:not(.wkv)>.day:not(.past):not(:disabled)::after{content:"";position:absolute;inset:-1px;border:1px solid var(--gs);pointer-events:none;z-index:2;box-sizing:border-box}
+main.hm .grid:not(.wkv)>:nth-child(7n+1):is(.wd,.day)::after{right:0;border-right:0}
+main.hm .grid:not(.wkv)>:nth-child(7n):is(.wd,.day)::after{left:0;border-left:0}
 main.hm .day.past,main.hm .day:disabled{opacity:1}
 main.hm .day.past.s2{background:color-mix(in srgb,var(--rdb) 50%,transparent)}
 main.hm .day.past.s1:not(.mine){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--am) 50%,transparent)}
