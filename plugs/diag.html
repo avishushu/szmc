@@ -31,6 +31,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 @media(prefers-reduced-motion:reduce){.big[data-s=run]{animation:none}}
 h1{margin:0;font-size:1.55rem;line-height:1.25;font-weight:800}
 .msg{color:var(--mut);margin:10px 0 0}
+.hint{margin:16px 0 0;font-weight:700;font-size:.93rem;line-height:1.5}
 .bar{height:10px;background:var(--ln);border-radius:99px;overflow:hidden;margin:22px 0 0}
 .bar i{display:block;height:100%;width:0;background:var(--br);border-radius:99px;transition:width .35s ease}
 .stepn{margin-top:10px;font-size:.85rem;font-weight:700;color:var(--br)}
@@ -50,6 +51,7 @@ h1{margin:0;font-size:1.55rem;line-height:1.25;font-weight:800}
     <p id="msg" class="msg">הבדיקה רק בודקת שהחיבור לשרת תקין. היא לא מוחקת שום מידע ולא מנתקת מהחשבון.</p>
     <div id="bar" class="bar" hidden><i id="fill"></i></div>
     <div id="stepn" class="stepn" hidden></div>
+    <p id="hint" class="hint" hidden></p>
   </section>
 
   <div id="acts" class="acts">
@@ -72,6 +74,9 @@ const CFG = {
   appId: "1:303165146059:web:cf698f5837c0ee96702c4e"
 };
 const DEV_PHONE = "972507565061";
+const qs = new URLSearchParams(location.search);
+const fromApp = qs.get("from") === "app";
+const appCode = (qs.get("c") || "").replace(/[^\w\/-]/g, "").slice(0, 40);
 const V = "10.12.2";
 const SDK_APP = `https://www.gstatic.com/firebasejs/${V}/firebase-app.js`;
 const SDK_FS = `https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`;
@@ -172,7 +177,7 @@ async function reach(id) {
   const c = new AbortController();
   const to = setTimeout(() => c.abort(), 8000);
   const t0 = performance.now();
-  const url = id === "h_gs" ? SDK_APP : `https://${HOSTS[id]}/`;
+  const url = id === "h_gs" ? `${SDK_APP}?diag=${Date.now()}` : `https://${HOSTS[id]}/`;   // unique query: the app's service worker caches gstatic files, a plain URL would be answered from cache and never touch the network
   try {
     await fetch(url, { mode: "no-cors", cache: "no-store", signal: c.signal });
     set(id, "ok", "הגעה לשרת הצליחה", msSince(t0));
@@ -318,6 +323,7 @@ function buildLog(v) {
     "לוג בדיקת חיבור: שיבוץ מתנדבים",
     new Date().toISOString() + " | " + location.host,
     navigator.userAgent,
+    fromApp ? "הופנה מהאפליקציה, קוד: " + (appCode || "?") : "נפתח ישירות",
     "תוצאה: " + v.code + " (" + v.title + ")",
     ""
   ];
@@ -351,6 +357,11 @@ function finish(v) {
   $("back").className = ok ? "btn" : "btn ghost";
   $("again").className = "btn ghost";
   for (const id of ["send", "again", "back"]) $(id).hidden = false;
+  if (fromApp) {
+    $("hint").hidden = false;
+    $("hint").textContent = ok ? "הבדיקה במכשיר הזה עברה. אפשר לחזור לאפליקציה ולנסות שוב."
+      : "כדי שנוכל לטפל בזה, לחץ על 'שלח לוג למפתח' ושלח את ההודעה שנפתחת בוואטסאפ.";
+  }
 }
 async function run() {
   if (running) return;
@@ -375,6 +386,14 @@ async function run() {
   running = false;
 }
 
+if (fromApp) {
+  $("start").hidden = true;
+  $("head").textContent = "בודקים למה אין חיבור";
+  $("msg").textContent = "האפליקציה לא הצליחה להתחבר לשרת.";
+  $("hint").hidden = false;
+  $("hint").textContent = "הבדיקה רצה עכשיו ולוקחת כחצי דקה. אל תסגור את המסך.";
+  setTimeout(run, 400);
+}
 $("start").addEventListener("click", run);
 $("again").addEventListener("click", run);
 </script>
