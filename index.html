@@ -229,12 +229,12 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .dsh.vol .spane{display:block;padding-top:2px}
 .vsum{flex:none;margin:4px 2px 0;font-weight:600}
 .vrow{padding:22px 2px 18px;border-top:1px solid color-mix(in srgb,var(--mut) 30%,var(--ln))}.vrow:first-child{border-top:0}.vrow.end,.vrow.none{opacity:.5}
-.vh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}.vt{min-width:0;display:flex;flex-direction:column;gap:2px}.vt b{font-size:1.25rem;font-weight:800;line-height:1.15;color:var(--br)}.vt small{margin:0;color:var(--mut);font-weight:600;font-size:.84rem}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}.vt{min-width:0;display:flex;align-items:baseline;gap:10px}.vt b{font-size:1.25rem;font-weight:800;line-height:1.15;color:var(--br)}.vt small{margin:0;color:var(--mut);font-weight:600;font-size:.84rem}
 .vst{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-weight:700;font-size:.88rem;flex:none}.vst.mine{color:var(--mn)}.vst .ico{width:16px;height:16px}
 .vbtn{flex:none;min-height:38px;padding:0 22px;border:0;border-radius:10px;background:var(--br);color:var(--on);font-weight:700;font-size:.92rem}.vbtn.gap{background:var(--am)}.vbtn.red{background:var(--rd)}.vbtn:disabled{opacity:.45}
 .vg{flex:none;font-weight:700}.vg.gap{color:var(--am)}.vg.red{color:var(--rd)}
 .vlb{display:flex;align-items:center;gap:8px;margin:4px 2px 0;font-size:.8rem;font-weight:800;color:var(--mut)}
-.vrow .wl{background:none;border:0;padding:0;margin-top:0}.vrow .who{padding:9px 0;padding-inline-start:44px;border-top:0}   /* no avatar: indent keeps the names where they were (sub-list under the label) */
+.vrow .wl{background:none;border:0;padding:0;margin-top:0}.vrow .who{padding:9px 0;border-top:0}
 .vjoin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-size:.9rem;color:var(--mut)}
 .vsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:8px}
 .vsc{min-width:0}.vsh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.vsl2{min-width:0}.vsl2 b{display:block;font-size:.88rem;color:var(--tx)}.vsl2 small{display:block;color:var(--mut);font-size:.76rem;font-weight:600}
@@ -245,6 +245,8 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .cl{display:flex;align-items:center;gap:6px}.cl .d{color:var(--mut);font-size:.7rem;line-height:1}
 .vcp{display:flex;flex:none;width:44px;height:12px;border-radius:6px;overflow:hidden;background:var(--ln)}
 .vrow>:not(.vh){margin-inline-start:44px}   /* everything under a shift title is indented so the titles stand out */.vcp i{flex:1;display:block}.vcp i.f{background:var(--br)}
+.vjt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lock.nx{font-weight:700;background:color-mix(in srgb,var(--am) 16%,transparent);border-color:color-mix(in srgb,var(--am) 55%,transparent);color:var(--tx)}.lock.nx .ico{color:var(--am)}
 .vmine{display:flex;gap:6px;flex:none}.vb2{min-height:32px;padding:0 12px;border-radius:9px;border:1.5px solid currentColor;background:none;font-weight:700;font-size:.82rem;color:var(--br)}.vb2.rm{color:var(--rd)}.vb2.dis{opacity:.4}.vb2:disabled{opacity:.4}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:14px}.ph b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis}.ph .tm{color:var(--mut);font-size:.9rem;font-weight:600;flex:none}
 .gp{display:flex;align-items:center;gap:12px;background:var(--amb);color:var(--am);border-radius:14px;padding:10px 12px;margin-top:10px}.gp.red{background:var(--rdb);color:var(--rd)}
@@ -3954,7 +3956,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
           dyn.replaceChildren(
             h("div", { class: "dhero" }, h("div", { class: "hr1" }, h("b", {}, NAMES[i]), choose ? h("span", { class: "pill warn" }, "בחר חצי משמרת") : x === "ab" ? null : h("span", { class: "pill hf" }, HL[x])), h("div", { class: "hr2 mut" }, fday(a0))),
             h("div", { class: "tl" }, tb("התחלה", a0), h("span", { class: "ar" }, ico("arr")), tb("סיום", a1)),
-            ...(i === 2 ? [h("p", { class: "lock" }, ico("alert"), h("span", {}, x === "b" ? `שים לב: משמרת הלילה של ${fday(st)} נמשכת עד הבוקר. החצי הזה מתחיל ב-${tm(a0)} של ${fday(a0)}.` : `שים לב: משמרת הלילה מתחילה ב-${tm(a0)} של ${fday(a0)} ומסתיימת ב-${tm(a1)} של ${fday(a1)}, אחרי חצות.`))] : []));
+            ...(i === 2 ? [h("p", { class: "lock nx" }, ico("alert"), h("span", {}, x === "b" ? `שים לב: משמרת הלילה של ${fday(st)} נמשכת עד הבוקר. החצי הזה מתחיל ב-${tm(a0)} של ${fday(a0)}.` : `שים לב: משמרת הלילה מתחילה ב-${tm(a0)} של ${fday(a0)} ומסתיימת ב-${tm(a1)} של ${fday(a1)}, אחרי חצות.`))] : []));
           ok.disabled = choose;
         };
         const paintCtl = () => {
@@ -4062,10 +4064,10 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         const tailTxt = [!list.length ? h("span", {}, "אין משובצים") : null, showGap ? h("span", { class: "vg " + tone }, gTxt) : null].filter(Boolean);
         const tail = started || mine ? null : split
           ? h("div", {}, !list.length ? h("div", { class: "vjoin" }, h("span", {}, "אין משובצים")) : null, h("div", { class: "vsplit" }, vhalf("a"), vhalf("b")))
-          : h("div", { class: "vjoin" }, h("span", { class: "vjt" }, ...(tailTxt.length ? tailTxt.flatMap((x, k) => k ? [" · ", x] : [x]) : ["יש מקום פנוי"])),
+          : h("div", { class: "vjoin" }, h("span", { class: "vjt" }, ...(tailTxt.length ? tailTxt : [h("span", {}, "יש מקום פנוי")])),
             canJoin ? h("button", { class: "vbtn" + (gaps.length ? " " + tone : ""), disabled: off, onclick: () => confirmJoin("ab", true) }, "השתבץ") : null);
         panels[i] = h("section", { class: "spanel vrow" + (started ? " end" : ""), id: `${sid}p${i}`, role: "group", "aria-label": NAMES[i] },
-          h("div", { class: "vh" }, h("div", { class: "vt" }, h("b", {}, NAMES[i].replace(/^משמרת /, "")), h("small", {}, tr(st, st + 8 * H), pre(i))), right),
+          h("div", { class: "vh" }, h("div", { class: "vt" }, h("b", {}, NAMES[i].replace(/^משמרת /, "")), h("small", {}, tr(st, st + 8 * H))), right),
           !started && rows.length ? h("div", { class: "vlb" }, "משובצים", h("span", { class: "cnt" }, String(rows.length))) : null,
           !started && rows.length ? h("div", { class: "wl" }, ...rows) : null, tail, msg);
         pane.append(panels[i]); return;
