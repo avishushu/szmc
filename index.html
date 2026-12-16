@@ -228,20 +228,22 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 /* volunteer day sheet: one flat list, a row per shift */
 .dsh.vol .spane{display:block;padding-top:2px}
 .vsum{flex:none;margin:4px 2px 0;font-weight:600}
-.vrow{padding:14px 2px 10px;border-top:1px solid var(--ln)}.vrow:first-child{border-top:0}.vrow.end,.vrow.none{opacity:.5}
-.vh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}.vt{min-width:0}.vt b{font-size:1.1rem}.vt small{margin-inline-start:8px;color:var(--mut);font-weight:600;font-size:.86rem}
+.vrow{padding:20px 2px 14px;border-top:1px solid var(--ln)}.vrow:first-child{border-top:0}.vrow.end,.vrow.none{opacity:.5}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}.vt{min-width:0;display:flex;flex-direction:column;gap:2px}.vt b{font-size:1.25rem;font-weight:800;line-height:1.15}.vt small{margin:0;color:var(--mut);font-weight:600;font-size:.84rem}
 .vst{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-weight:700;font-size:.88rem;flex:none}.vst.mine{color:var(--mn)}.vst .ico{width:16px;height:16px}
 .vbtn{flex:none;min-height:38px;padding:0 22px;border:0;border-radius:10px;background:var(--br);color:var(--on);font-weight:700;font-size:.92rem}.vbtn.gap{background:var(--am)}.vbtn.red{background:var(--rd)}.vbtn:disabled{opacity:.45}
 .vg{flex:none;font-weight:700}.vg.gap{color:var(--am)}.vg.red{color:var(--rd)}
 .vlb{display:flex;align-items:center;gap:8px;margin:4px 2px 0;font-size:.8rem;font-weight:800;color:var(--mut)}
-.vrow .wl{background:none;border:0;padding:0;margin-top:0}.vrow .who{padding:9px 0}.vrow .who:first-child{border-top:0}
-.vjoin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-size:.9rem;color:var(--mut)}.wl+.vjoin{border-top:1px solid var(--ln)}
-.vsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:8px}.wl+div .vsplit{border-top:1px solid var(--ln);margin-top:2px;padding-top:12px}
+.vrow .wl{background:none;border:0;padding:0;margin-top:0}.vrow .who{padding:9px 0;border-top:0}
+.vjoin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-size:.9rem;color:var(--mut)}
+.vsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:8px}
 .vsc{min-width:0}.vsh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.vsl2{min-width:0}.vsl2 b{display:block;font-size:.88rem;color:var(--tx)}.vsl2 small{display:block;color:var(--mut);font-size:.76rem;font-weight:600}
 .vbtn.sm{min-height:34px;padding:0 14px;font-size:.86rem}
 .vtrk{height:6px;border-radius:99px;background:color-mix(in srgb,var(--br) 18%,transparent);overflow:hidden;margin-top:8px}.vtrk i{display:block;height:100%;border-radius:99px;background:var(--br)}
 .vtrk.gap{background:color-mix(in srgb,var(--am) 24%,transparent)}.vtrk.gap i{background:var(--am)}.vtrk.red{background:color-mix(in srgb,var(--rd) 24%,transparent)}.vtrk.red i{background:var(--rd)}
 .vss{margin-top:6px;font-size:.78rem;color:var(--mut);font-weight:600}.vss .vg{font-size:.78rem}
+.cl{display:flex;align-items:center;gap:6px}.cl .d{color:var(--mut);font-size:.7rem;line-height:1}
+.vcp{display:flex;flex:none;width:30px;height:8px;border-radius:4px;overflow:hidden;background:var(--ln)}.vcp i{flex:1;display:block}.vcp i.f{background:var(--br)}
 .vmine{display:flex;gap:6px;flex:none}.vb2{min-height:32px;padding:0 12px;border-radius:9px;border:1.5px solid currentColor;background:none;font-weight:700;font-size:.82rem;color:var(--br)}.vb2.rm{color:var(--rd)}.vb2.dis{opacity:.4}.vb2:disabled{opacity:.4}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:14px}.ph b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis}.ph .tm{color:var(--mut);font-size:.9rem;font-weight:600;flex:none}
 .gp{display:flex;align-items:center;gap:12px;background:var(--amb);color:var(--am);border-radius:14px;padding:10px 12px;margin-top:10px}.gp.red{background:var(--rdb);color:var(--rd)}
@@ -1439,6 +1441,9 @@ if (!FIREBASE_CONFIG.projectId) {
   }
   const ERR = { full: "החצי הזה כבר מלא.", locked: "אי אפשר לבטל פחות מ-24 שעות לפני המשמרת.", started: "המשמרת כבר הסתיימה.", closed: "ההרשמה סגורה כרגע.", registered: "כבר נרשמת למשמרת הזו.", gone: "המשמרת לא נמצאה.", blk: "המשמרת חסומה להרשמה." };
   const HL = { a: "חצי ראשון", b: "חצי שני", ab: "משמרת מלאה" };
+  /* who-line under a volunteer's name: capsule (whole = full, first half = right half, second half = left half) • label */
+  const capLine = p => h("small", { class: "cl" }, h("span", { class: "vcp", "aria-hidden": "true" }, h("i", { class: p.h !== "b" ? "f" : "" }), h("i", { class: p.h !== "a" ? "f" : "" })), h("span", { class: "d", "aria-hidden": "true" }, "•"),
+    p.h === "ab" ? "משמרת מלאה" : HL[p.h], p.p ? ` (${p.p.from}–${p.p.to})` : null, p.sw ? " · להחלפה" : null);
   const hf = x => x === "a" || x === "b" ? h("span", { class: "hf" }, HL[x]) : null;   // red half-shift label; a whole shift is the default, so it gets no label
 
   /* ---------- shift swap: hand my shift over (flag sw) / take a handed-over shift. Mirrors szVolOwn + szVolSwap in the Rules ---------- */
@@ -3925,7 +3930,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         !blocked && !mine && !isInst() ? h("button", { class: "b2 fill gb", disabled: off || !(x === "ab" ? room("a") && room("b") : room(x)), onclick: () => confirmJoin(x, false) }, "השתבץ") : null);
 
       const people = Object.entries(s.s || {}).map(([pu, p]) => h("div", { class: "who" }, h("span", { class: "av" }, ini(p.n)),
-        h("div", { class: "wn" }, h("b", {}, p.n), (p.h !== "ab" || p.p || p.sw) ? h("small", {}, hf(p.h), p.p ? ` (${p.p.from}–${p.p.to})` : null, p.sw ? (p.h === "ab" && !p.p ? "להחלפה" : " · להחלפה") : null) : null),
+        h("div", { class: "wn" }, h("b", {}, p.n), capLine(p)),
         p === mine ? h("span", { class: "chip mn" }, "אני") : null,
         p.sw && p !== mine && !blocked && !mine && !isInst() ? h("button", { class: "b2 fill", disabled: off, onclick: () => confirmTake({ id, k, y, m, d, i, st }, pu, p, reopen) }, "קח") : null,
         p.ph && contactBtns(p.ph, p.n)));
@@ -4037,7 +4042,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         const st0 = started ? "הסתיימה" : mine ? null : cfg.closed ? "ההרשמה סגורה" : s.lk ? "חסומה" : full ? "מלאה" : null;
         const right = mine && !started ? h("span", { class: "vst mine" }, ico("check"), mine.sw ? "מוצעת למסירה" : "נרשמת") : st0 ? h("span", { class: "vst" }, st0) : null;
         const rows = Object.entries(s.s || {}).sort(([, p], [, q]) => (q === mine) - (p === mine)).map(([pu, p]) => h("div", { class: "who" }, h("span", { class: "av" }, ini(p.n)),
-          h("div", { class: "wn" }, h("b", {}, p.n), (p.h !== "ab" || p.p || p.sw) ? h("small", {}, hf(p.h), p.p ? ` (${p.p.from}–${p.p.to})` : null, p.sw ? (p.h === "ab" && !p.p ? "להחלפה" : " · להחלפה") : null) : null),
+          h("div", { class: "wn" }, h("b", {}, p.n), capLine(p)),
           p === mine ? h("span", { class: "chip mn" }, "אני") : null,
           p === mine ? h("div", { class: "vmine" },
             h("button", { class: "vb2" + (blocked ? " dis" : ""), "aria-disabled": blocked ? "true" : null, disabled: off, onclick: () => blocked ? lockNote() : confirmSwap(!mine.sw) }, mine.sw ? "בטל מסירה" : "החלף"),
