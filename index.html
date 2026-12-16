@@ -1193,6 +1193,7 @@ const IC = {
   home: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10",
   arr: "M19 12H5m6-6-6 6 6 6",
   plus: "M12 5v14M5 12h14",
+  candles: "M6 12h3v9H6zM15 12h3v9h-3zM4 21h16M7.5 9v3M16.5 9v3M7.5 3.5c1.3 1.4 1.6 2.6 0 4-1.6-1.4-1.3-2.6 0-4zM16.5 3.5c1.3 1.4 1.6 2.6 0 4-1.6-1.4-1.3-2.6 0-4z",
   gear: "M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42",
   moon: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z",
@@ -2376,6 +2377,72 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg);
     document.body.append(cf); dlg.focus(); onDate();
   }
+  /* weekend shortages (staff): one tap raises the standard weekend set, one whole-shift or first-half shortage per line:
+     Thu evening + first half of night, Fri morning + first half of evening, Sat evening + first half of night. Same effect as "+" for each of them */
+  const needEdit = (s1, t, n, pu) => {
+    const c1 = s1.cnt || {}, ga = Math.max(0, (s1.min?.a ?? 0) - (c1.a ?? 0)) + (t === "b" ? 0 : n), gb = Math.max(0, (s1.min?.b ?? 0) - (c1.b ?? 0)) + (t === "a" ? 0 : n);
+    const mn = { a: ga > 0 ? (c1.a ?? 0) + ga : 0, b: gb > 0 ? (c1.b ?? 0) + gb : 0 };
+    const cp = { a: Math.max(s1.cap?.a ?? 4, c1.a ?? 0, mn.a), b: Math.max(s1.cap?.b ?? 4, c1.b ?? 0, mn.b) };
+    const ts = Date.now();
+    return { upd: { "min.a": mn.a, "min.b": mn.b, "cap.a": cp.a, "cap.b": cp.b, ...(pu ? { gp: ts } : {}) }, ns: { ...s1, min: mn, cap: cp, ...(pu ? { gp: ts } : {}) }, act: "need", p: pu };
+  };
+  function openAddWeekend() {
+    const H = 36e5, now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), last = new Date(now.getFullYear(), now.getMonth() + 2, 0);
+    const PLAN = [[0, 1, "ab"], [0, 2, "a"], [1, 0, "ab"], [1, 1, "a"], [2, 1, "ab"], [2, 2, "a"]];   // [days after Thursday, shift 0 morning / 1 evening / 2 night, "ab" whole / "a" first half]
+    const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    let wks = [], wi = 0, push = false;
+    const rowsOf = T => PLAN.map(([dd, i, type]) => {
+      const D = addD(T, dd), y = D.getFullYear(), m = D.getMonth(), d = D.getDate(), s = shOf(idOf(y, m), d, i + 1);
+      return { y, m, d, i, type, s, live: !!s && startMs(s) > Date.now() };
+    });
+    const err = h("p", { class: "msg", role: "alert" }), dyn = h("div", {}, loading());
+    const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
+    const ok = h("button", { class: "btn ok", disabled: true, onclick: async e => {
+      const btn = e.currentTarget, pu = push, todo = rowsOf(wks[wi]).filter(r => r.live); if (!todo.length) return;
+      err.textContent = ""; no.disabled = true; busy(btn, true);
+      let done = 0;
+      try {
+        for (const r of todo) { await staffEdit(idOf(r.y, r.m), `d${r.d}_s${r.i + 1}`, s1 => needEdit(s1, r.type, 1, pu)); done++; }
+        cf.remove(); toast(pu ? `נוספו ${done} חוסרים, והתראות יישלחו למתנדבים` : `נוספו ${done} חוסרים לסוף השבוע`, pu ? 3200 : 2400); shell();
+      } catch (er) {
+        err.textContent = (done ? `נוספו ${done} מתוך ${todo.length} חוסרים לפני שהפעולה נעצרה. ` : "") + (ERR[er.message] || (er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. רענן ונסה שוב."));
+        busy(btn, false); no.disabled = false; if (done) { paint(); shell(); }
+      }
+    } }, "הוסף חוסרי סוף שבוע");
+    const paint = () => {
+      const T = wks[wi], rows = rowsOf(T), n = rows.filter(r => r.live).length, E = addD(T, 2), dm = x => `${x.getDate()}.${x.getMonth() + 1}`;
+      ok.disabled = !n;
+      dyn.replaceChildren(...[
+        h("div", { class: "kv2", style: "border-top:0" }, h("b", {}, "סוף שבוע"), h("div", { class: "step" },
+          h("button", { "aria-label": "סוף השבוע הקודם", disabled: wi <= 0, onclick: () => { wi--; paint(); } }, "›"),
+          h("b", { style: "min-width:92px;text-align:center" }, h("bdi", { dir: "ltr" }, `${dm(T)} – ${dm(E)}`)),
+          h("button", { "aria-label": "סוף השבוע הבא", disabled: wi >= wks.length - 1, onclick: () => { wi++; paint(); } }, "‹"))),
+        ...rows.map(r => {
+          const D = new Date(r.y, r.m, r.d), op = r.live ? gapSlots(r.s).open.length : 0;
+          return h("div", { class: "kv2", style: r.live ? "" : "opacity:.55" },
+            h("div", { style: "display:grid;gap:2px" }, h("b", {}, D.toLocaleDateString("he-IL", { weekday: "long" }) + ` ${r.d}.${r.m + 1} · ` + NAMES[r.i].replace(/^משמרת /, "")),
+              h("span", { class: "mut sm" }, r.type === "ab" ? "משמרת מלאה" : [HL.a, " · ", r.s ? tr(startMs(r.s), startMs(r.s) + 4 * H) : ""])),
+            !r.live ? h("span", { class: "chip gray" }, r.s ? "כבר התחילה" : "לא קיימת") : op ? h("span", { class: "chip amber" }, "כבר יש חוסר") : null);
+        }),
+        rows.some(r => r.live && gapSlots(r.s).open.length) ? h("p", { class: "mut sm" }, "במשמרות שמסומנות \"כבר יש חוסר\" החוסר החדש יתווסף לקיים.") : null,
+        rows.some(r => !r.live) ? h("p", { class: "mut sm", style: "margin:0" }, "משמרות שלא קיימות או שכבר התחילו מדולגות.") : null,
+        h("p", { class: "mut sm", style: "margin:0" }, `יתווספו ${n} חוסרים, מתנדב אחד בכל שורה.`),
+        pushSwitch(push, v => { push = v; })].filter(c => c != null && c !== false));
+    };
+    const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", tabindex: "-1" },
+      h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("candles")), h("h2", {}, "חוסרי סוף שבוע")), dyn, err, h("div", { class: "dact" }, ok, no));
+    const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg);
+    document.body.append(cf); dlg.focus();
+    (async () => {
+      try {
+        for (let k = 0; k < 2; k++) { const x = new Date(now.getFullYear(), now.getMonth() + k, 1); await load(x.getFullYear(), x.getMonth()); }
+      } catch {}
+      for (let T = addD(today, -((today.getDay() + 3) % 7)); addD(T, 2) <= last; T = addD(T, 7)) if (rowsOf(T).some(r => r.live)) wks.push(T);
+      if (!wks.length) { dyn.replaceChildren(h("p", { class: "mut sm" }, "אין סוף שבוע קרוב שאפשר להוסיף לו חוסרים. החודש עדיין לא נוצר.")); return; }
+      wi = Math.max(0, wks.findIndex(T => rowsOf(T).every(r => r.live)));
+      paint();
+    })();
+  }
   let gFilter = "all";
   /* "shifts up for handover" block at the top of the shortages tab: who hands over which shift, and a take button for everyone who may */
   function swapSection(xs) {
@@ -2397,7 +2464,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   function tGaps(main) {
     gFilter = "all";
     const list = h("div", {}, loading());
-    main.append(h("div", { class: "gtop" }, h("h1", {}, "חוסרים"), isStaff() ? h("button", { class: "fab", "aria-label": "הוסף חוסר חדש", onclick: openAddGap }, ico("plus")) : null), list);
+    main.append(h("div", { class: "gtop" }, h("h1", {}, "חוסרים"), isStaff() ? h("div", { style: "display:flex;align-items:center;gap:10px" }, h("button", { class: "fab", "aria-label": "הוסף חוסרי סוף שבוע", title: "חוסרי סוף שבוע", onclick: openAddWeekend }, ico("candles")), h("button", { class: "fab", "aria-label": "הוסף חוסר חדש", onclick: openAddGap }, ico("plus"))) : null), list);
     (async () => {
       try {
         const n = Date.now(), all = await loadTwo(), xs = all.filter(x => x.st > n && need(x.s) > 0).sort((a, b) => a.st - b.st);   // started shifts are not shown
