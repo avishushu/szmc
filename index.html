@@ -184,6 +184,7 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .ntx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ntx b{font-size:.98rem}.ntx span{color:var(--mut);font-size:.9rem;line-height:1.45}.ntm{color:var(--mut);font-size:.75rem;flex:none;margin-top:3px;padding-inline-end:16px}
 .nlist .empty .ico{display:block;margin:0 auto 10px}.nlist .empty b{display:block;margin-bottom:4px}
 .nfoot{display:flex;flex-direction:column;gap:2px;margin-top:6px}.nfoot .btn{margin-top:10px}.nfoot .btn[hidden]{display:none}
+.nacts{display:flex;align-items:center;gap:8px}.nbt{width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:var(--br);display:grid;place-items:center;flex:none}.nbt .ico{width:22px;height:22px}.nbt.del{background:var(--rdb);color:var(--rd)}.nbt:disabled{opacity:.35}.nbt:not(:disabled):active{transform:scale(.93)}
 .drawer{background:var(--bg);width:min(82vw,300px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:calc(16px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));border-radius:0 20px 20px 0;box-shadow:0 0 40px rgba(0,0,0,.3);animation:dslide .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes dslide{from{transform:translateX(-100%);opacity:.85}}
 .dtop{display:flex;align-items:center;gap:12px;padding:0 6px 16px;margin-bottom:4px;border-bottom:1px solid var(--ln)}.dtop .av{width:46px;height:46px;font-size:1rem;background:linear-gradient(135deg,var(--br),var(--br2));color:var(--on)}
@@ -1204,7 +1205,9 @@ const IC = {
   out: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
   install: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
   send: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
-  mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"
+  mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6",
+  dcheck: "M18 6L7 17l-5-5M22 10l-7.5 7.5L13 16",
+  trash: "M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"
 };
 const ico = n => {
   const NS_ = "http://www.w3.org/2000/svg", s = document.createElementNS(NS_, "svg"), p = document.createElementNS(NS_, "path");
@@ -2708,14 +2711,22 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     if (!user || !member) return;
     document.querySelector(".back.inb:not(.bk-ghost)")?.remove();
     const close = () => { inboxDraw = null; document.removeEventListener("visibilitychange", onVis); clearTimeout(pc); back.remove(); }, list = h("div", { class: "nlist" });
-    let armed = 0, pc = 0;
+    let pc = 0;
     const clearPush = () => { clearTimeout(pc); pc = setTimeout(pushClearShown, 300); }, onVis = () => { if (document.visibilityState === "visible") clearPush(); };
-    const clr = h("button", { class: "btn", onclick: () => {   // 1) mark everything read  2) the same button becomes "delete history"  3) asks to press again  4) deletes
-      if (inboxVisible().some(inboxIsUnread)) { inboxMarkSeen(); draw(); return; }
-      if (!armed) { armed = setTimeout(() => { armed = 0; draw(); }, 4000); draw(); return; }
-      clearTimeout(armed); armed = 0; const m = inboxStamp(); inbox.clr = m; inbox.seen = m; inboxRd = new Set(); lss(rdKey(), null); bellSync(); draw();
+    const rd = h("button", { class: "nbt", type: "button", title: "סמן הכל כנקרא", "aria-label": "סמן הכל כנקרא", onclick: () => { if (inboxVisible().some(inboxIsUnread)) { inboxMarkSeen(); draw(); } } }, ico("dcheck"));   // mark everything read
+    const clearAll = () => {   // deletes the history (after the confirmation below)
+      const m = inboxStamp(); inbox.clr = m; inbox.seen = m; inboxRd = new Set(); lss(rdKey(), null); bellSync(); draw();
       setDoc(inboxRef(), { seen: m, clr: m }, { merge: true }).catch(() => toast("הניקוי לא נשמר. אפשר לנסות שוב"));
-    } }, "סמן הכל כנקרא");
+    };
+    const confirmClear = () => {
+      if (!inboxVisible().length || document.querySelector(".back.cf:not(.bk-ghost)")) return;
+      const no = h("button", { class: "btn ghost", type: "button", onclick: () => cf.remove() }, "ביטול"), yes = h("button", { class: "btn rmv", type: "button", onclick: () => { cf.remove(); clearAll(); } }, "אישור");
+      const dlg = h("div", { class: "dlg", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "inb-cf-t", "aria-describedby": "inb-cf-q", tabindex: "-1" },
+        h("div", { class: "dhd" }, h("span", { class: "dic bad" }, ico("trash")), h("h2", { id: "inb-cf-t" }, "מחיקת היסטוריית התראות")),
+        h("p", { class: "dq", id: "inb-cf-q" }, "היסטוריית ההתראות תימחק. אי אפשר לשחזר אותה."), h("div", { class: "dact" }, yes, no));
+      const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg); document.body.append(cf); dlg.focus();
+    };
+    const del = h("button", { class: "nbt del", type: "button", title: "מחיקת היסטוריית התראות", "aria-label": "מחיקת היסטוריית התראות", onclick: confirmClear }, ico("trash"));
     const banner = h("div", { class: "pnb", hidden: true });
     const missing = () => {   // the push types this person would get, by role and by their own switches
       const p = pushPrefsOf(pushDoc || {}), out = [];
@@ -2754,9 +2765,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       return diff <= 0 ? "היום" : diff === 1 ? "אתמול" : d.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" }); };
     const draw = () => {
       const items = inboxVisible().slice().sort((a, b) => b.t - a.t);
-      clr.hidden = !items.length; drawBanner();
-      if (items.some(inboxIsUnread)) { if (armed) { clearTimeout(armed); armed = 0; } clr.className = "btn"; clr.textContent = "סמן הכל כנקרא"; }
-      else { clr.className = "btn rmv"; clr.textContent = armed ? "נא ללחוץ שוב למחיקה" : "מחיקת היסטוריית התראות"; }
+      rd.disabled = !items.some(inboxIsUnread); del.disabled = !items.length; drawBanner();
       if (!items.length) { list.replaceChildren(h("div", { class: "empty" }, ico("bell"), h("b", {}, "אין התראות"), h("p", { class: "mut sm" }, "כאן יופיעו עדכוני שיבוץ, חוסרים ותזכורות למשמרות."))); return; }
       let last = "", out = [];
       items.forEach(x => {
@@ -2769,8 +2778,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       list.replaceChildren(...out);
     };
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "התראות" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "התראות"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
-      banner, list, h("div", { class: "nfoot" }, clr));
+      h("div", { class: "row" }, h("h2", {}, "התראות"), h("div", { class: "nacts" }, rd, del, h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x")))),
+      banner, list);
     const back = h("div", { class: "back inb", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     inboxDraw = () => { draw(); clearPush(); };   // a new notification arriving while the screen is open: its push disappears too
     draw(); pushClearShown(); document.addEventListener("visibilitychange", onVis);   // entering the screen clears every push still in the tray
