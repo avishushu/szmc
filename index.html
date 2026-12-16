@@ -1193,6 +1193,7 @@ const IC = {
   home: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10",
   arr: "M19 12H5m6-6-6 6 6 6",
   plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
   candles: "M6 12h3v9H6zM15 12h3v9h-3zM4 21h16M7.5 9v3M16.5 9v3M7.5 3.5c1.3 1.4 1.6 2.6 0 4-1.6-1.4-1.3-2.6 0-4zM16.5 3.5c1.3 1.4 1.6 2.6 0 4-1.6-1.4-1.3-2.6 0-4z",
   gear: "M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42",
@@ -2296,7 +2297,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       ...(mode === "open" ? [] : done).map(p => h("div", { class: "gseg f" }, ico("check"), h("div", {}, h("b", {}, p.n), (p.h !== "ab" || p.p) ? h("small", {}, hf(p.h), p.p ? ` (${p.p.from}–${p.p.to})` : null) : null))));
   }
   /* "send a push" switch shared by the shortage dialogs */
-  const pushSwitch = (on, onchg) => { const i = h("input", { type: "checkbox", role: "switch" }); i.checked = !!on; i.addEventListener("change", () => onchg(i.checked)); return h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "שלח התראת פוש למתנדבים"), h("small", {}, "אפשר גם לשמור את החוסר בלי להתריע")), i, h("i", { class: "trk" })); };
+  const pushSwitch = (on, onchg, sub = "אפשר גם לשמור את החוסר בלי להתריע") => { const i = h("input", { type: "checkbox", role: "switch" }); i.checked = !!on; i.addEventListener("change", () => onchg(i.checked)); return h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "שלח התראת פוש למתנדבים"), h("small", {}, sub)), i, h("i", { class: "trk" })); };
   /* shortages tab (staff): a push goes out only when someone asks for it (switch when raising a shortage, or this button). Shows when the last one was requested; sending again is always a deliberate tap + confirmation */
   function gapPushBar(x) {
     const id = idOf(x.y, x.m), k = `d${x.d}_s${x.i + 1}`, closed = !!mem.get(id)?.v?.cfg?.closed;
@@ -2390,57 +2391,62 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const H = 36e5, now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), last = new Date(now.getFullYear(), now.getMonth() + 2, 0);
     const PLAN = [[0, 1, "ab"], [0, 2, "a"], [1, 0, "ab"], [1, 1, "a"], [2, 1, "ab"], [2, 2, "a"]];   // [days after Thursday, shift 0 morning / 1 evening / 2 night, "ab" whole / "a" first half]
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-    const keyOf = r => `d${r.d}_s${r.i + 1}`, mkey = r => idOf(r.y, r.m) + keyOf(r);
-    let items = [], seq = 0, push = false, skipped = false;   // items: one row per shortage (a shift can have several)
-    const baseOf = T => PLAN.map(([dd, i, type]) => {
+    const winter = D => { try { return /GMT\+2$/.test(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", timeZoneName: "shortOffset" }).format(new Date(D.getFullYear(), D.getMonth(), D.getDate(), 12))); } catch { return D.getTimezoneOffset() >= -120; } };   // Israel winter time (GMT+2)
+    const keyOf = r => `d${r.d}_s${r.i + 1}`;
+    let items = [], push = false, skipped = false;   // items: one row per shift; n = shortages to add
+    const baseOf = T => PLAN.filter(([dd, i, ty]) => !(dd === 1 && i === 1 && ty === "a" && winter(addD(T, 1)))).map(([dd, i, type]) => {   // Friday evening (first half) is part of the set only in summer time
       const D = addD(T, dd), y = D.getFullYear(), m = D.getMonth(), d = D.getDate(), s = shOf(idOf(y, m), d, i + 1);
       return { y, m, d, i, type, s, live: !!s && startMs(s) > Date.now() };
     });
     const span = r => [startMs(r.s), startMs(r.s) + (r.type === "ab" ? 8 : 4) * H];
+    const hm = (ms, night) => { const D = new Date(ms), mm = String(D.getMinutes()).padStart(2, "0"); return night ? `${D.getHours()}:${mm} בלילה` : `${String(D.getHours()).padStart(2, "0")}:${mm}`; };
+    const rng = (a, b) => `${hm(a)} עד ${hm(b, new Date(b - 1).getDate() !== new Date(a).getDate())}`;
     const err = h("p", { class: "msg", role: "alert" }), dyn = h("div", {}, loading());
     const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
+    const total = () => items.reduce((u, r) => u + r.n, 0);
     const ok = h("button", { class: "btn ok", disabled: true, onclick: async e => {
-      if (!items.length) return;
-      const btn = e.currentTarget, pu = push, g = new Map(); err.textContent = "";
-      for (const r of items) { const k = mkey(r); g.has(k) ? g.get(k).n++ : g.set(k, { r, n: 1 }); }
-      no.disabled = true; busy(btn, true);
+      const todo = items.filter(r => r.n > 0); if (!todo.length) return;
+      const btn = e.currentTarget, pu = push; err.textContent = ""; no.disabled = true; busy(btn, true);
       let done = 0; const fin = new Set();
       try {
-        for (const [k, { r, n }] of g) { await staffEdit(idOf(r.y, r.m), keyOf(r), s1 => needEdit(s1, r.type, n, pu)); fin.add(k); done += n; }
-        cf.remove(); toast(pu ? `נוספו ${done} חוסרים, והתראות יישלחו למתנדבים` : `נוספו ${done} חוסרים לסוף השבוע`, pu ? 3200 : 2400); shell();
+        for (const r of todo) { await staffEdit(idOf(r.y, r.m), keyOf(r), s1 => needEdit(s1, r.type, r.n, pu)); fin.add(r); done += r.n; }   // every write carries the normal push request; SzmcPusher handles the grouping
+        cf.remove(); toast(pu ? `נוספו ${done} חוסרים, והתראה תישלח למתנדבים` : `נוספו ${done} חוסרים לסוף השבוע`, pu ? 3200 : 2400); shell();
       } catch (er) {
         err.textContent = (done ? `נוספו ${done} חוסרים לפני שהפעולה נעצרה. ` : "") + (ERR[er.message] || (er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. רענן ונסה שוב."));
-        busy(btn, false); no.disabled = false; if (done) { items = items.filter(r => !fin.has(mkey(r))); paint(); shell(); }
+        busy(btn, false); no.disabled = false; if (done) { items = items.filter(r => !fin.has(r)); paint(); shell(); }
       }
     } }, "הוסף חוסרים");
-    const wd = r => new Date(r.y, r.m, r.d).toLocaleDateString("he-IL", { weekday: "long" });
+    const wd = r => new Date(r.y, r.m, r.d).toLocaleDateString("he-IL", { weekday: "long" }) + ` ${r.d}.${r.m + 1}`;
     const paint = () => {
-      ok.disabled = !items.length; ok.textContent = items.length ? `הוסף ${items.length} ${items.length === 1 ? "חוסר" : "חוסרים"}` : "הוסף חוסרים";
-      const days = [];   // [{ r (first row of the day), rows }]
+      const n0 = total(); ok.disabled = !n0; ok.textContent = n0 ? `הוסף ${n0} ${n0 === 1 ? "חוסר" : "חוסרים"}` : "הוסף חוסרים";
+      const days = [];
       for (const r of items) { const l = days[days.length - 1]; l && l.r.d === r.d && l.r.m === r.m ? l.rows.push(r) : days.push({ r, rows: [r] }); }
-      const range = rows => {   // merged hours of one day: 15:00–03:00 when the evening and the first half of the night join up
-        const iv = [...new Map(rows.map(x => [x.i + x.type, span(x)])).values()].sort((x, y) => x[0] - y[0]), m = [];
+      const hours = rows => {   // merged hours of the day's new shortages, e.g. 15:00 עד 3:00 בלילה
+        const iv = rows.filter(x => x.n > 0).map(span).sort((x, y) => x[0] - y[0]), m = [];
         for (const v of iv) { const l = m[m.length - 1]; l && v[0] <= l[1] ? l[1] = Math.max(l[1], v[1]) : m.push([...v]); }
-        return m.map(v => h("span", {}, tr(v[0], v[1]), new Date(v[1] - 1).getDate() !== new Date(v[0]).getDate() ? h("small", { class: "mut" }, " למחרת") : null));
+        return m.map(v => rng(v[0], v[1])).join(" · ");
       };
+      const stBtn = (lbl, ic, fn, dis) => h("button", { class: "x", style: "background:none;color:var(--br)" + (dis ? ";opacity:.35" : ""), "aria-label": lbl, disabled: !!dis, onclick: fn }, ico(ic));
       const rowEl = r => {
-        const op = gapSlots(r.s).open.length, sp = span(r);
-        return h("div", { class: "kv2" },
-          h("div", { style: "display:grid;gap:2px" }, h("b", {}, NAMES[r.i].replace(/^משמרת /, "") + " · " + (r.type === "ab" ? "משמרת מלאה" : HL.a)),
-            h("span", { class: "mut sm" }, tr(sp[0], sp[1]), op ? " · כבר יש חוסר פתוח" : null)),
-          h("div", { style: "display:flex;gap:8px;align-items:center" },
-            h("button", { class: "x", style: "color:var(--br)", "aria-label": "הוסף חוסר נוסף במשמרת הזו", onclick: () => { items.splice(items.indexOf(r) + 1, 0, { ...r, id: ++seq }); paint(); } }, ico("plus")),
-            h("button", { class: "x", "aria-label": "הסר את החוסר הזה", onclick: () => { items = items.filter(x => x !== r); paint(); } }, ico("x"))));
+        const ex = gapSlots(r.s).open.length, min = ex ? 0 : 1, sp = span(r);
+        const pill = h("div", { style: "display:flex;align-items:center;background:var(--tint);border-radius:999px" },
+          r.n > 0 ? stBtn("הפחת חוסר", "minus", () => { r.n--; paint(); }, r.n <= min) : null,
+          r.n > 0 ? h("b", { style: "min-width:20px;text-align:center" }, String(r.n)) : null,
+          stBtn("הוסף חוסר", "plus", () => { r.n++; paint(); }, r.n >= 20));
+        return h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0" },
+          h("div", { style: "display:grid;gap:2px;min-width:0" }, h("b", {}, NAMES[r.i].replace(/^משמרת /, "") + " · " + (r.type === "ab" ? "משמרת מלאה" : HL.a)),
+            h("span", { class: "mut sm" }, rng(sp[0], sp[1])),
+            ex ? h("span", { class: "mut sm", style: "color:var(--rd)" }, r.n ? `חוסר קיים · יתווסף${r.n === 1 ? " עוד אחד" : `ו עוד ${r.n}`}` : "חוסר קיים, להוספה לחץ +") : null),
+          h("div", { style: "display:flex;align-items:center;gap:6px;flex:none" }, pill,
+            ex ? h("span", { style: "width:40px;flex:none" }) : h("button", { class: "x", style: "background:none;color:var(--rd)", "aria-label": "הסר את החוסר הזה", onclick: () => { items = items.filter(x => x !== r); paint(); } }, ico("x"))));
       };
       dyn.replaceChildren(...[
-        items.length ? h("div", { class: "sec2", style: "margin-top:0" }, "סיכום שעות") : null,
-        items.length ? h("div", { style: "border:1px solid var(--ln);border-radius:14px;padding:0 14px;margin:6px 0 4px" }, ...days.map((dy, j) =>
-          h("div", { class: "kv2", style: j ? "" : "border-top:0" }, h("b", {}, `${wd(dy.r)} ${dy.r.d}.${dy.r.m + 1}`), h("b", { style: "font-variant-numeric:tabular-nums" }, ...range(dy.rows))))) : null,
-        items.length ? h("div", { class: "sec2" }, "חוסרים") : null,
-        ...days.flatMap(dy => [h("div", { class: "mut sm", style: "margin:12px 0 0;font-weight:700" }, `${wd(dy.r)} ${dy.r.d}.${dy.r.m + 1}`), ...dy.rows.map(rowEl)]),
-        !items.length ? h("p", { class: "mut sm" }, "לא נשארו חוסרים להוספה. אפשר לבטל, או לפתוח מחדש כדי להתחיל מההתחלה.") : null,
+        ...days.map((dy, j) => h("div", { style: `border:1px solid var(--ln);border-radius:14px;padding:6px 14px;margin-top:${j ? 12 : 0}px` },
+          h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 2px" }, h("b", { style: "font-size:1.05rem" }, wd(dy.r)), h("b", {}, hours(dy.rows))),
+          ...dy.rows.map(rowEl))),
+        !items.length ? h("p", { class: "mut sm" }, "לא נשארו חוסרים להוספה. אפשר לבטל ולפתוח מחדש.") : null,
         skipped ? h("p", { class: "mut sm", style: "margin:10px 0 0" }, "משמרות שכבר התחילו או שלא קיימות לא נכללו.") : null,
-        pushSwitch(push, v => { push = v; })].filter(c => c != null && c !== false));
+        pushSwitch(push, v => { push = v; }, "תישלח התראה אחת על חוסרי סופ\"ש")].filter(c => c != null && c !== false));
     };
     const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", tabindex: "-1" },
       h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("candles")), h("h2", {}, "חוסרי סוף שבוע")), dyn, err, h("div", { class: "dact" }, ok, no));
@@ -2452,7 +2458,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       for (let c = addD(today, -((today.getDay() + 3) % 7)); addD(c, 2) <= last; c = addD(c, 7)) if (baseOf(c).some(r => r.live)) { T = c; break; }
       if (!T) { dyn.replaceChildren(h("p", { class: "mut sm" }, "אין סוף שבוע קרוב שאפשר להוסיף לו חוסרים. החודש עדיין לא נוצר.")); return; }
       const all = baseOf(T); skipped = all.some(r => !r.live);
-      items = all.filter(r => r.live).map(r => ({ ...r, id: ++seq }));
+      items = all.filter(r => r.live).map(r => ({ ...r, n: gapSlots(r.s).open.length ? 0 : 1 }));
       paint();
     })();
   }
