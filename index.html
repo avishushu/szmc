@@ -225,6 +225,16 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .pips.st .cap i.p1::after,.pips.st .cap i.p2::after{width:2px;height:6px;background:linear-gradient(var(--on) 3.5px,transparent 3.5px 4.5px,var(--on) 4.5px)}
 .sbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -3px;padding:0 3px calc(20px + env(safe-area-inset-bottom))}
 .spane{display:grid}.spanel{grid-area:1/1;min-width:0}.spanel.off{visibility:hidden}
+/* volunteer day sheet: the three shifts as stacked cards */
+.dsh.vol .spane{display:flex;flex-direction:column;gap:12px;padding-top:12px}.dsh.vol .spanel{grid-area:auto}
+.vsum{flex:none;margin:4px 2px 0;font-weight:600}
+.vcard{background:var(--sf);border:1px solid var(--ln);border-inline-start:4px solid var(--br);border-radius:16px;padding:14px;scroll-margin-top:4px;box-shadow:var(--sh)}
+.vcard.mine{border-inline-start-color:var(--mn)}.vcard.gap{border-inline-start-color:var(--am)}.vcard.red{border-inline-start-color:var(--rd)}.vcard.mute{border-inline-start-color:var(--ln)}
+.vcard.end,.vcard.none{opacity:.62;box-shadow:none}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:10px}.vt{min-width:0}.vt b{display:block;font-size:1.05rem;line-height:1.25}.vt small{display:block;color:var(--mut);font-weight:600;margin-top:2px}
+.vs{flex:none;border-radius:99px;padding:3px 11px;font-size:.76rem;font-weight:800;background:var(--tint);color:var(--br);white-space:nowrap}
+.vs.mine{background:var(--mnb);color:var(--mn)}.vs.gap{background:var(--amb);color:var(--am)}.vs.red{background:var(--rdb);color:var(--rd)}.vs.mute{background:var(--ln);color:var(--mut)}
+.vcard .gp{margin-top:12px}.vcard .lbl{margin:14px 2px 6px}.vcard .wl{background:var(--bg);border:0}.vcard .ab{margin-top:12px}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:14px}.ph b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis}.ph .tm{color:var(--mut);font-size:.9rem;font-weight:600;flex:none}
 .gp{display:flex;align-items:center;gap:12px;background:var(--amb);color:var(--am);border-radius:14px;padding:10px 12px;margin-top:10px}.gp.red{background:var(--rdb);color:var(--rd)}
 .gp>.ico{width:22px;height:22px}.gp .gt{flex:1;min-width:0}.gp .gt b{display:block;line-height:1.3;font-size:.92rem}.gp .gt small{display:block;opacity:.85;font-weight:600}.gp .gb{min-height:40px;padding:6px 14px;flex:none}
@@ -3851,7 +3861,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
 
   /* ---------- day sheet: tabs for the three shifts of the day ---------- */
   function openSheet(id, y, m, d, shifts, onDone, sel0, again) {
-    const close = () => back.remove(), cfg = mem.get(id)?.v?.cfg || {}, sid = "ds" + (openSheet.n = (openSheet.n || 0) + 1);
+    const close = () => back.remove(), cfg = mem.get(id)?.v?.cfg || {}, sid = "ds" + (openSheet.n = (openSheet.n || 0) + 1), vol = !isStaff();   // volunteers: all three shifts at once, as cards
     const live = i => shifts[i] && !past(shifts[i]), mineAt = i => shifts[i]?.s?.[user.uid];
     // opening tab: the one asked for; else a shift with a shortage (one I am not on first, most urgent first); else my upcoming shift; else the first upcoming; else any
     const gapIdx = [0, 1, 2].filter(i => live(i) && shiftState(shifts[i]) > 0).sort((p, q) => !!mineAt(p) - !!mineAt(q) || shiftState(shifts[q]) - shiftState(shifts[p]) || p - q)[0];
@@ -3861,9 +3871,9 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
     const choose = (i, focus) => {
       const pv = sel; sel = i;
       tabs.forEach((t, j) => { t.classList.toggle("on", j === i); t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
-      panels.forEach((p, j) => p && p.classList.toggle("off", j !== i));
-      if (pv !== i && panels[i]) fx(panels[i], (i > pv ? -1 : 1) * 12);
-      scroller.scrollTop = 0; if (focus) tabs[i].focus();
+      panels.forEach((p, j) => p && p.classList.toggle("off", !vol && j !== i));
+      if (!vol && pv !== i && panels[i]) fx(panels[i], (i > pv ? -1 : 1) * 12);
+      if (!vol) scroller.scrollTop = 0; if (focus && !vol) tabs[i].focus();
     };
     [0, 1, 2].forEach(i => {
       const s = shifts[i], dot = isStaff() ? staffPip(s) : !s || past(s) || !need(s) ? "pn" : shiftState(s) ? "p" + shiftState(s) : "";
@@ -3877,9 +3887,11 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         s ? h("span", { class: "tm" }, tr(startMs(s), startMs(s) + 8 * 36e5)) : null));
     });
     const pane = h("div", { class: "spane" }), scroller = h("div", { class: "sbody" }, pane);
-    const body = h("div", { class: "sheet dsh", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
+    const vN = [0, 1, 2].filter(i => live(i) && mineAt(i)).length, vG = [0, 1, 2].filter(i => live(i) && !mineAt(i) && shiftState(shifts[i]) > 0).length;
+    const vTxt = ![0, 1, 2].some(live) ? "כל המשמרות ביום הזה הסתיימו" : (vN ? (vN === 1 ? "נרשמת למשמרת אחת" : `נרשמת ל-${vN} משמרות`) : "לא נרשמת למשמרת ביום הזה") + (vG ? (vG === 1 ? " · חוסר במשמרת אחת" : ` · חוסר ב-${vG} משמרות`) : "");
+    const body = h("div", { class: "sheet dsh" + (vol ? " vol" : ""), role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
       h("div", { class: "row" }, h("h2", {}, dlabel(y, m, d)), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
-      h("div", { class: "stabs", role: "tablist", "aria-label": "משמרות היום" }, ...tabs), scroller);
+      vol ? h("p", { class: "vsum mut sm" }, vTxt) : h("div", { class: "stabs", role: "tablist", "aria-label": "משמרות היום" }, ...tabs), scroller);
     if (again) body.style.animation = "none";
     const reopen = () => { back.dataset.nx = "1"; close(); onDone(); openSheet(id, y, m, d, [1, 2, 3].map(j => shOf(id, d, j)), onDone, sel, true); };
     const fday = ms => new Date(ms).toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" });
@@ -3887,7 +3899,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
     const hh = ms => h("bdi", { dir: "ltr" }, tm(ms));
     const SPAN = { a: [0, 4], b: [4, 8], ab: [0, 8] };
     shifts.forEach((s, i) => {
-      if (!s) return;
+      if (!s) { if (vol) { panels[i] = h("section", { class: "spanel vcard none mute", role: "group", "aria-label": NAMES[i] }, h("div", { class: "vh" }, h("div", { class: "vt" }, h("b", {}, NAMES[i])), h("span", { class: "vs mute" }, "אין משמרת"))); pane.append(panels[i]); } return; }
       const H = 36e5, st = startMs(s), k = `d${d}_s${i + 1}`, mine = s.s?.[user.uid];
       const lockH = cfg.lockH ?? 24, started = st + 8 * H <= Date.now(), inLock = st - lockH * H <= Date.now();
       const blocked = !!cfg.closed || (mine ? inLock : started || !!s.lk), off = !navigator.onLine;
@@ -3998,9 +4010,12 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
       else act.append(h("button", { class: "btn", disabled: off, onclick: () => confirmJoin("ab", true) }, "השתבץ למשמרת"));
 
       if (blocked && mine?.sw && !cfg.closed) act.append(h("div", { class: "reg", style: "margin-top:8px" }, ico("check"), h("span", { class: "rt" }, "המשמרת שלך מוצעת למסירה, ועדיין אפשר לקחת אותה. בדוק בהמשך אם נמסרה.")));
-      panels[i] = h("section", { class: "spanel", role: "tabpanel", id: `${sid}p${i}`, "aria-labelledby": `${sid}t${i}` },
-        h("div", { class: "ph" }, h("b", {}, NAMES[i]), h("span", { class: "tm" }, tr(st, st + 8 * H), pre(i))),
-        gapSummary(s),
+      const stt = started ? ["הסתיימה", "mute"] : mine ? (mine.sw ? ["מוצעת למסירה", "gap"] : ["נרשמת", "mine"]) : cfg.closed ? ["הרשמה סגורה", "mute"] : s.lk ? ["חסומה", "mute"]
+        : !room("a") && !room("b") ? ["מלאה", "mute"] : gap("a") > 0 || gap("b") > 0 ? (urgent(s) ? ["חוסר דחוף", "red"] : ["חוסר", "gap"]) : ["פנויה", ""];
+      panels[i] = h("section", Object.assign({ id: `${sid}p${i}` }, vol ? { class: "spanel vcard " + stt[1] + (started ? " end" : ""), role: "group", "aria-label": NAMES[i] } : { class: "spanel", role: "tabpanel", "aria-labelledby": `${sid}t${i}` }),
+        vol ? h("div", { class: "vh" }, h("div", { class: "vt" }, h("b", {}, NAMES[i]), h("small", {}, tr(st, st + 8 * H), pre(i))), h("span", { class: "vs " + stt[1] }, stt[0]))
+          : h("div", { class: "ph" }, h("b", {}, NAMES[i]), h("span", { class: "tm" }, tr(st, st + 8 * H), pre(i))),
+        vol ? null : gapSummary(s),
         ...gaps.map(([x, n]) => gapRow(x, n)),
         list.length ? h("div", { class: "lbl" }, "משובצים", h("span", { class: "cnt" }, String(list.length))) : null,
         list.length ? h("div", { class: "wl" }, ...people) : null,
@@ -4011,6 +4026,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
     });
     const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body);
     choose(sel); if (again) back.style.animation = "none"; document.body.append(back); swipeClose(back, body, close);
+    if (vol && sel > 0) requestAnimationFrame(() => panels[sel]?.scrollIntoView({ block: "start" }));
   }
   /* ---------- back button (phone "back" / browser back) ----------
      History: [base] [g = guard, where the user always sits] [o = one entry per open sheet/dialog].
