@@ -88,7 +88,9 @@ const GROUPS = [
   { t: "המכשיר", rows: [["env", "חיבור ודפדפן"], ["idb", "אחסון מקומי (IndexedDB)"], ["sw", "Service Worker"], ["clock", "שעון המכשיר"]] },
   { t: "הגעה לשרתים", rows: Object.entries(HOSTS) },
   { t: "בקשות REST", rows: [["r_au", "Auth: בדיקת מפתח API"], ["r_fs", "Firestore: מפתח והרשאות"]] },
-  { t: "SDK", rows: [["s_wc", "streaming (ברירת מחדל)"], ["s_lp", "long-polling"], ["s_app", "הגדרת האפליקציה הנוכחית"]] }
+  { t: "ערוץ Firestore (בדיקה ישירה)", rows: [["c_nc", "POST לערוץ, ללא קריאת תוכן"], ["c_cors", "POST לערוץ, עם קריאת תוכן"]] },
+  { t: "SDK", rows: [["s_wc", "streaming (ברירת מחדל)"], ["s_lp", "long-polling"], ["s_app", "הגדרת האפליקציה הנוכחית"], ["s_nf", "ללא fetch streams"]] },
+  { t: "SDK debug", rows: [["dbg", "הודעות Firestore"]] }
 ];
 const titles = {};
 for (const g of GROUPS) for (const [id, t] of g.rows) titles[id] = t;
@@ -210,6 +212,23 @@ async function restFs() {
   } catch (e) { set("r_fs", "fail", e.name === "AbortError" ? "אין תשובה תוך 10 שניות" : "הבקשה נכשלה: " + errText(e), msSince(t0)); }
 }
 
+// ---------- direct probe of the Firestore streaming channel ----------
+const CH = `https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2F${CFG.projectId}%2Fdatabases%2F(default)&RID=rpc&CVER=22&X-HTTP-Session-Id=gsessionid&zx=diag&t=1`;
+async function channelProbe() {
+  for (const [id, mode] of [["c_nc", "no-cors"], ["c_cors", "cors"]]) {
+    const c = new AbortController();
+    const to = setTimeout(() => c.abort(), 9000);
+    const t0 = performance.now();
+    try {
+      const r = await fetch(CH, { method: "POST", mode, body: new URLSearchParams({ count: "0" }), cache: "no-store", signal: c.signal });
+      if (mode === "no-cors") set(id, "info", "התקבלה תשובת HTTP (התוכן חסוי)", msSince(t0));
+      else { const t = (await r.text()).replace(/\s+/g, " ").slice(0, 110); set(id, "info", `HTTP ${r.status}: ${t}`, msSince(t0)); }
+    } catch (e) {
+      set(id, "info", e.name === "AbortError" ? "אין תשובה תוך 9 שניות" : "נכשל: " + errText(e), msSince(t0));
+    } finally { clearTimeout(to); }
+  }
+}
+
 // ---------- SDK ----------
 async function sdkTests(rid) {
   let A, F;
@@ -219,7 +238,7 @@ async function sdkTests(rid) {
     for (const id of ["s_wc", "s_lp", "s_app"]) set(id, "fail", m);
     return;
   }
-  const one = async (id, settings) => {
+  const one = async (id, settings, soft) => {
     const t0 = performance.now();
     let app, db;
     try {
@@ -230,17 +249,35 @@ async function sdkTests(rid) {
     } catch (e) {
       const code = e && (e.code || e.name) || "error";
       if (code === "permission-denied") set(id, "ok", "השרת ענה (הגישה נדחתה כצפוי), כלומר החיבור תקין", msSince(t0));
-      else set(id, "fail", `${code}: ${errText(e)}`, msSince(t0));
+      else set(id, soft ? "info" : "fail", `${code}: ${errText(e)}`, msSince(t0));
     } finally {
       try { if (db) await F.terminate(db); } catch {}
       try { if (app) await A.deleteApp(app); } catch {}
     }
   };
-  await Promise.all([
-    one("s_wc", () => ({})),
-    one("s_lp", () => ({ experimentalForceLongPolling: true })),
-    one("s_app", () => ({ localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }), experimentalForceLongPolling: true }))
-  ]);
+  const dbg = [];
+  const saved = { log: console.log, debug: console.debug, warn: console.warn, error: console.error };
+  const hook = orig => function (...a) {
+    try {
+      const t = a.map(x => typeof x === "string" ? x : (x && x.message) || JSON.stringify(x)).join(" ");
+      if (dbg.length < 14 && /WebChannel|stream|transport|RPC|offline|Listen/i.test(t)) dbg.push(t.slice(0, 260));
+    } catch {}
+    return orig.apply(console, a);
+  };
+  for (const k of Object.keys(saved)) console[k] = hook(saved[k]);
+  try { F.setLogLevel("debug"); } catch {}
+  try {
+    await Promise.all([
+      one("s_wc", () => ({})),
+      one("s_lp", () => ({ experimentalForceLongPolling: true })),
+      one("s_app", () => ({ localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }), experimentalForceLongPolling: true })),
+      one("s_nf", () => ({ useFetchStreams: false }), true)
+    ]);
+  } finally {
+    for (const k of Object.keys(saved)) console[k] = saved[k];
+    try { F.setLogLevel("error"); } catch {}
+    if (dbg.length) set("dbg", "info", dbg.join("\n"));
+  }
   await delIdb(`firestore/diag_s_app_${rid}/${CFG.projectId}/main`);   // remove the test cache we just created
 }
 
@@ -251,6 +288,7 @@ function verdict() {
   const sdkAll = ["s_wc", "s_lp", "s_app"].every(f);
   let r;
   if (f("env")) r = ["fail", "NO_NETWORK", "אין חיבור לאינטרנט", "בדקו שה-Wi-Fi או הנתונים הסלולריים פעילים ונסו שוב."];
+  else if (sdkAll && res.s_nf && res.s_nf.s === "ok") r = ["warn", "ONLY_NO_FETCH_STREAMS_OK", "החיבור עובד בהגדרה חלופית", "שלחו את הלוג למפתח כדי שנעדכן את האפליקציה."];
   else if (hostsBad.length || sdkAll) r = ["fail", "SERVER_UNREACHABLE" + (hostsBad.length ? ": " + hostsBad.map(h => HOSTS[h]).join(", ") : ""), "לא מצליחים להתחבר לשרת", "נראה שהרשת או הסינון במכשיר חוסמים את החיבור לאפליקציה. נסו לעבור מ-Wi-Fi לנתונים סלולריים (או להפך). אם זה לא עוזר, שלחו את הלוג למפתח."];
   else if (f("r_au") || f("r_fs")) r = ["fail", "API_KEY_REJECTED", "יש תקלה בצד האפליקציה", "השרת זמין אבל מסרב לבקשה. זו לא תקלה שלכם. שלחו את הלוג למפתח ונטפל בזה."];
   else if (f("s_app") && !f("s_lp")) r = ["warn", "STORAGE_ISSUE", "החיבור תקין, אבל יש בעיה באחסון במכשיר", "סגרו את האפליקציה לגמרי, פתחו אותה שוב ונסו להתחבר. אם עדיין יש שגיאה, שלחו את הלוג למפתח."];
@@ -313,7 +351,7 @@ async function run() {
     step(1, "בודקים חיבור לאינטרנט…"); creep(0, 25, 9000);
     await Promise.allSettled([envTests(), ...Object.keys(HOSTS).map(reach)]);
     step(2, "בודקים חיבור לשרתי האפליקציה…"); creep(25, 50, 11000);
-    await Promise.allSettled([restAuth(), restFs()]);
+    await Promise.allSettled([restAuth(), restFs(), channelProbe()]);
     step(3, "בודקים את החיבור המלא. זה עשוי לקחת עד חצי דקה…"); creep(50, 98, 18000);
     await sdkTests(rid);
     v = verdict();
