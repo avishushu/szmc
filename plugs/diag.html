@@ -47,7 +47,7 @@ h1{margin:0;font-size:1.55rem;line-height:1.25;font-weight:800}
   <section class="stage" aria-live="polite">
     <div id="big" class="big" data-s="idle" hidden></div>
     <h1 id="head">בדיקת חיבור</h1>
-    <p id="msg" class="msg">הבדיקה מנקה את נתוני האפליקציה בדפדפן ובודקת שהחיבור לשרת תקין. בסיומה תצטרכו להתחבר מחדש.</p>
+    <p id="msg" class="msg">הבדיקה רק בודקת שהחיבור לשרת תקין. היא לא מוחקת שום מידע ולא מנתקת מהחשבון.</p>
     <div id="bar" class="bar" hidden><i id="fill"></i></div>
     <div id="stepn" class="stepn" hidden></div>
   </section>
@@ -118,7 +118,7 @@ function creep(from, to, ms) {
 function step(n, text) {
   $("head").textContent = "בודקים…";
   $("msg").textContent = text;
-  $("stepn").textContent = `שלב ${n} מתוך 4`;
+  $("stepn").textContent = `שלב ${n} מתוך 3`;
 }
 function showRunning() {
   const big = $("big"); big.hidden = false; big.dataset.s = "run";
@@ -126,7 +126,7 @@ function showRunning() {
   for (const id of ["start", "send", "again", "back"]) $(id).hidden = true;
 }
 
-// ---------- cleanup ----------
+// ---------- helper: delete only the diagnostic test cache ----------
 const delIdb = name => new Promise(ok => {
   let done = false; const fin = v => { if (!done) { done = true; ok(v); } };
   try {
@@ -136,19 +136,6 @@ const delIdb = name => new Promise(ok => {
     setTimeout(() => fin(false), 3000);
   } catch { fin(false); }
 });
-async function cleanup() {
-  const t0 = performance.now();
-  const out = { sw: 0, caches: 0, idbOk: 0, idbFail: 0, storage: false };
-  try { const regs = (navigator.serviceWorker && await navigator.serviceWorker.getRegistrations()) || []; for (const r of regs) { try { if (await r.unregister()) out.sw++; } catch {} } } catch {}
-  try { if (self.caches) for (const k of await caches.keys()) { try { if (await caches.delete(k)) out.caches++; } catch {} } } catch {}
-  try { localStorage.clear(); sessionStorage.clear(); out.storage = true; } catch {}
-  const names = new Set(["firebaseLocalStorageDb", "firebase-heartbeat-database", "firebase-installations-database", "firebase-messaging-database", `firestore/[DEFAULT]/${CFG.projectId}/main`]);
-  try { if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) names.add(d.name); } catch {}
-  await Promise.all([...names].map(n => delIdb(n).then(ok => { ok ? out.idbOk++ : out.idbFail++; })));
-  set("clean", out.idbFail ? "warn" : "ok",
-    `Service Worker שהוסרו: ${out.sw} · מטמונים: ${out.caches} · IndexedDB: ${out.idbOk} נמחקו, ${out.idbFail} נכשלו · אחסון דפדפן: ${out.storage ? "נוקה" : "לא נוקה"}`, msSince(t0));
-}
-
 // ---------- device ----------
 async function envTests() {
   const c = navigator.connection;
@@ -172,7 +159,7 @@ async function envTests() {
   } catch (e) { set("idb", "fail", "לא זמין: " + errText(e)); }
   try {
     if (!("serviceWorker" in navigator)) set("sw", "warn", "לא נתמך בדפדפן הזה");
-    else { const regs = await navigator.serviceWorker.getRegistrations(); set("sw", "info", `רשומים אחרי הניקוי: ${regs.length}`); }
+    else { const regs = await navigator.serviceWorker.getRegistrations(); set("sw", "info", `רשומים: ${regs.length}`); }
   } catch (e) { set("sw", "warn", errText(e)); }
   const off = -new Date().getTimezoneOffset() / 60;
   set("clock", "info", `${new Date().toLocaleString("he-IL")} · UTC${off >= 0 ? "+" : ""}${off}`);
@@ -323,13 +310,11 @@ async function run() {
   showRunning();
   let v;
   try {
-    step(1, "מנקים נתונים ישנים של האפליקציה…"); creep(0, 15, 4000);
-    await cleanup();
-    step(2, "בודקים חיבור לאינטרנט…"); creep(15, 35, 9000);
+    step(1, "בודקים חיבור לאינטרנט…"); creep(0, 25, 9000);
     await Promise.allSettled([envTests(), ...Object.keys(HOSTS).map(reach)]);
-    step(3, "בודקים חיבור לשרתי האפליקציה…"); creep(35, 55, 11000);
+    step(2, "בודקים חיבור לשרתי האפליקציה…"); creep(25, 50, 11000);
     await Promise.allSettled([restAuth(), restFs()]);
-    step(4, "בודקים את החיבור המלא. זה עשוי לקחת עד חצי דקה…"); creep(55, 98, 18000);
+    step(3, "בודקים את החיבור המלא. זה עשוי לקחת עד חצי דקה…"); creep(50, 98, 18000);
     await sdkTests(rid);
     v = verdict();
   } catch (e) {
