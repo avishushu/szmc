@@ -1,7 +1,7 @@
-const V = "szmc-shell-v5.3.7";
+const V = "szmc-shell-v5.3.8";
 const CORE = ["./", "./index.html", "./manifest.json"];
 const ICONS = ["./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/notif-icon.png", "./icons/notif-badge.png"];
-const PLUGS = ["./plugs/volunteer-guide.html", "./plugs/nurse-guide.html", "./plugs/whats-new.html", "./plugs/updates.js", "./plugs/story-state.js"];   // guides + update stories: best-effort precache (work offline)
+const PLUGS = ["./plugs/volunteer-guide.html", "./plugs/nurse-guide.html", "./plugs/whats-new.html", "./plugs/diag.html", "./plugs/updates.js", "./plugs/story-state.js"];   // guides + update stories + connection check: best-effort precache (work offline)
 const fresh = u => new Request(u, { cache: "reload" });   // עוקף את מטמון ה-HTTP (ב-GitHub Pages הוא עד 10 דקות)
 // CORE must succeed (install fails otherwise); icons are best-effort so a missing icon never breaks install.
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(async c => { await Promise.all(CORE.map(u => c.add(fresh(u)))); await Promise.allSettled([...ICONS, ...PLUGS].map(u => c.add(fresh(u)))); })); self.skipWaiting(); });
@@ -69,4 +69,3 @@ self.addEventListener("fetch", e => {
     return hit || net;
   }));
 });
-  
