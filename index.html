@@ -2390,43 +2390,56 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const H = 36e5, now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), last = new Date(now.getFullYear(), now.getMonth() + 2, 0);
     const PLAN = [[0, 1, "ab"], [0, 2, "a"], [1, 0, "ab"], [1, 1, "a"], [2, 1, "ab"], [2, 2, "a"]];   // [days after Thursday, shift 0 morning / 1 evening / 2 night, "ab" whole / "a" first half]
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-    let wks = [], wi = 0, push = false;
-    const rowsOf = T => PLAN.map(([dd, i, type]) => {
+    const keyOf = r => `d${r.d}_s${r.i + 1}`, mkey = r => idOf(r.y, r.m) + keyOf(r);
+    let items = [], seq = 0, push = false, skipped = false;   // items: one row per shortage (a shift can have several)
+    const baseOf = T => PLAN.map(([dd, i, type]) => {
       const D = addD(T, dd), y = D.getFullYear(), m = D.getMonth(), d = D.getDate(), s = shOf(idOf(y, m), d, i + 1);
       return { y, m, d, i, type, s, live: !!s && startMs(s) > Date.now() };
     });
+    const span = r => [startMs(r.s), startMs(r.s) + (r.type === "ab" ? 8 : 4) * H];
     const err = h("p", { class: "msg", role: "alert" }), dyn = h("div", {}, loading());
     const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
     const ok = h("button", { class: "btn ok", disabled: true, onclick: async e => {
-      const btn = e.currentTarget, pu = push, todo = rowsOf(wks[wi]).filter(r => r.live); if (!todo.length) return;
-      err.textContent = ""; no.disabled = true; busy(btn, true);
-      let done = 0;
+      if (!items.length) return;
+      const btn = e.currentTarget, pu = push, g = new Map(); err.textContent = "";
+      for (const r of items) { const k = mkey(r); g.has(k) ? g.get(k).n++ : g.set(k, { r, n: 1 }); }
+      no.disabled = true; busy(btn, true);
+      let done = 0; const fin = new Set();
       try {
-        for (const r of todo) { await staffEdit(idOf(r.y, r.m), `d${r.d}_s${r.i + 1}`, s1 => needEdit(s1, r.type, 1, pu)); done++; }
+        for (const [k, { r, n }] of g) { await staffEdit(idOf(r.y, r.m), keyOf(r), s1 => needEdit(s1, r.type, n, pu)); fin.add(k); done += n; }
         cf.remove(); toast(pu ? `נוספו ${done} חוסרים, והתראות יישלחו למתנדבים` : `נוספו ${done} חוסרים לסוף השבוע`, pu ? 3200 : 2400); shell();
       } catch (er) {
-        err.textContent = (done ? `נוספו ${done} מתוך ${todo.length} חוסרים לפני שהפעולה נעצרה. ` : "") + (ERR[er.message] || (er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. רענן ונסה שוב."));
-        busy(btn, false); no.disabled = false; if (done) { paint(); shell(); }
+        err.textContent = (done ? `נוספו ${done} חוסרים לפני שהפעולה נעצרה. ` : "") + (ERR[er.message] || (er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. רענן ונסה שוב."));
+        busy(btn, false); no.disabled = false; if (done) { items = items.filter(r => !fin.has(mkey(r))); paint(); shell(); }
       }
-    } }, "הוסף חוסרי סוף שבוע");
+    } }, "הוסף חוסרים");
+    const wd = r => new Date(r.y, r.m, r.d).toLocaleDateString("he-IL", { weekday: "long" });
     const paint = () => {
-      const T = wks[wi], rows = rowsOf(T), n = rows.filter(r => r.live).length, E = addD(T, 2), dm = x => `${x.getDate()}.${x.getMonth() + 1}`;
-      ok.disabled = !n;
+      ok.disabled = !items.length; ok.textContent = items.length ? `הוסף ${items.length} ${items.length === 1 ? "חוסר" : "חוסרים"}` : "הוסף חוסרים";
+      const days = [];   // [{ r (first row of the day), rows }]
+      for (const r of items) { const l = days[days.length - 1]; l && l.r.d === r.d && l.r.m === r.m ? l.rows.push(r) : days.push({ r, rows: [r] }); }
+      const range = rows => {   // merged hours of one day: 15:00–03:00 when the evening and the first half of the night join up
+        const iv = [...new Map(rows.map(x => [x.i + x.type, span(x)])).values()].sort((x, y) => x[0] - y[0]), m = [];
+        for (const v of iv) { const l = m[m.length - 1]; l && v[0] <= l[1] ? l[1] = Math.max(l[1], v[1]) : m.push([...v]); }
+        return m.map(v => h("span", {}, tr(v[0], v[1]), new Date(v[1] - 1).getDate() !== new Date(v[0]).getDate() ? h("small", { class: "mut" }, " למחרת") : null));
+      };
+      const rowEl = r => {
+        const op = gapSlots(r.s).open.length, sp = span(r);
+        return h("div", { class: "kv2" },
+          h("div", { style: "display:grid;gap:2px" }, h("b", {}, NAMES[r.i].replace(/^משמרת /, "") + " · " + (r.type === "ab" ? "משמרת מלאה" : HL.a)),
+            h("span", { class: "mut sm" }, tr(sp[0], sp[1]), op ? " · כבר יש חוסר פתוח" : null)),
+          h("div", { style: "display:flex;gap:8px;align-items:center" },
+            h("button", { class: "x", style: "color:var(--br)", "aria-label": "הוסף חוסר נוסף במשמרת הזו", onclick: () => { items.splice(items.indexOf(r) + 1, 0, { ...r, id: ++seq }); paint(); } }, ico("plus")),
+            h("button", { class: "x", "aria-label": "הסר את החוסר הזה", onclick: () => { items = items.filter(x => x !== r); paint(); } }, ico("x"))));
+      };
       dyn.replaceChildren(...[
-        h("div", { class: "kv2", style: "border-top:0" }, h("b", {}, "סוף שבוע"), h("div", { class: "step" },
-          h("button", { "aria-label": "סוף השבוע הקודם", disabled: wi <= 0, onclick: () => { wi--; paint(); } }, "›"),
-          h("b", { style: "min-width:92px;text-align:center" }, h("bdi", { dir: "ltr" }, `${dm(T)} – ${dm(E)}`)),
-          h("button", { "aria-label": "סוף השבוע הבא", disabled: wi >= wks.length - 1, onclick: () => { wi++; paint(); } }, "‹"))),
-        ...rows.map(r => {
-          const D = new Date(r.y, r.m, r.d), op = r.live ? gapSlots(r.s).open.length : 0;
-          return h("div", { class: "kv2", style: r.live ? "" : "opacity:.55" },
-            h("div", { style: "display:grid;gap:2px" }, h("b", {}, D.toLocaleDateString("he-IL", { weekday: "long" }) + ` ${r.d}.${r.m + 1} · ` + NAMES[r.i].replace(/^משמרת /, "")),
-              h("span", { class: "mut sm" }, r.type === "ab" ? "משמרת מלאה" : [HL.a, " · ", r.s ? tr(startMs(r.s), startMs(r.s) + 4 * H) : ""])),
-            !r.live ? h("span", { class: "chip gray" }, r.s ? "כבר התחילה" : "לא קיימת") : op ? h("span", { class: "chip amber" }, "כבר יש חוסר") : null);
-        }),
-        rows.some(r => r.live && gapSlots(r.s).open.length) ? h("p", { class: "mut sm" }, "במשמרות שמסומנות \"כבר יש חוסר\" החוסר החדש יתווסף לקיים.") : null,
-        rows.some(r => !r.live) ? h("p", { class: "mut sm", style: "margin:0" }, "משמרות שלא קיימות או שכבר התחילו מדולגות.") : null,
-        h("p", { class: "mut sm", style: "margin:0" }, `יתווספו ${n} חוסרים, מתנדב אחד בכל שורה.`),
+        items.length ? h("div", { class: "sec2", style: "margin-top:0" }, "סיכום שעות") : null,
+        items.length ? h("div", { style: "border:1px solid var(--ln);border-radius:14px;padding:0 14px;margin:6px 0 4px" }, ...days.map((dy, j) =>
+          h("div", { class: "kv2", style: j ? "" : "border-top:0" }, h("b", {}, `${wd(dy.r)} ${dy.r.d}.${dy.r.m + 1}`), h("b", { style: "font-variant-numeric:tabular-nums" }, ...range(dy.rows))))) : null,
+        items.length ? h("div", { class: "sec2" }, "חוסרים") : null,
+        ...days.flatMap(dy => [h("div", { class: "mut sm", style: "margin:12px 0 0;font-weight:700" }, `${wd(dy.r)} ${dy.r.d}.${dy.r.m + 1}`), ...dy.rows.map(rowEl)]),
+        !items.length ? h("p", { class: "mut sm" }, "לא נשארו חוסרים להוספה. אפשר לבטל, או לפתוח מחדש כדי להתחיל מההתחלה.") : null,
+        skipped ? h("p", { class: "mut sm", style: "margin:10px 0 0" }, "משמרות שכבר התחילו או שלא קיימות לא נכללו.") : null,
         pushSwitch(push, v => { push = v; })].filter(c => c != null && c !== false));
     };
     const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", tabindex: "-1" },
@@ -2434,12 +2447,12 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg);
     document.body.append(cf); dlg.focus();
     (async () => {
-      try {
-        for (let k = 0; k < 2; k++) { const x = new Date(now.getFullYear(), now.getMonth() + k, 1); await load(x.getFullYear(), x.getMonth()); }
-      } catch {}
-      for (let T = addD(today, -((today.getDay() + 3) % 7)); addD(T, 2) <= last; T = addD(T, 7)) if (rowsOf(T).some(r => r.live)) wks.push(T);
-      if (!wks.length) { dyn.replaceChildren(h("p", { class: "mut sm" }, "אין סוף שבוע קרוב שאפשר להוסיף לו חוסרים. החודש עדיין לא נוצר.")); return; }
-      wi = Math.max(0, wks.findIndex(T => rowsOf(T).every(r => r.live)));
+      try { for (let k = 0; k < 2; k++) { const x = new Date(now.getFullYear(), now.getMonth() + k, 1); await load(x.getFullYear(), x.getMonth()); } } catch {}
+      let T = null;   // the nearest weekend that still has something to add
+      for (let c = addD(today, -((today.getDay() + 3) % 7)); addD(c, 2) <= last; c = addD(c, 7)) if (baseOf(c).some(r => r.live)) { T = c; break; }
+      if (!T) { dyn.replaceChildren(h("p", { class: "mut sm" }, "אין סוף שבוע קרוב שאפשר להוסיף לו חוסרים. החודש עדיין לא נוצר.")); return; }
+      const all = baseOf(T); skipped = all.some(r => !r.live);
+      items = all.filter(r => r.live).map(r => ({ ...r, id: ++seq }));
       paint();
     })();
   }
