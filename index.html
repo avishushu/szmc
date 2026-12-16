@@ -236,6 +236,12 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .vlb{display:flex;align-items:center;gap:8px;margin:4px 2px 0;font-size:.8rem;font-weight:800;color:var(--mut)}
 .vrow .wl{background:none;border:0;padding:0;margin-top:0}.vrow .who{padding:9px 0}.vrow .who:first-child{border-top:0}
 .vjoin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-size:.9rem;color:var(--mut)}.wl+.vjoin{border-top:1px solid var(--ln)}
+.vsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:8px}.wl+div .vsplit{border-top:1px solid var(--ln);margin-top:2px;padding-top:12px}
+.vsc{min-width:0}.vsh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.vsl2{min-width:0}.vsl2 b{display:block;font-size:.88rem;color:var(--tx)}.vsl2 small{display:block;color:var(--mut);font-size:.76rem;font-weight:600}
+.vbtn.sm{min-height:34px;padding:0 14px;font-size:.86rem}
+.vtrk{height:6px;border-radius:99px;background:color-mix(in srgb,var(--br) 18%,transparent);overflow:hidden;margin-top:8px}.vtrk i{display:block;height:100%;border-radius:99px;background:var(--br)}
+.vtrk.gap{background:color-mix(in srgb,var(--am) 24%,transparent)}.vtrk.gap i{background:var(--am)}.vtrk.red{background:color-mix(in srgb,var(--rd) 24%,transparent)}.vtrk.red i{background:var(--rd)}
+.vss{margin-top:6px;font-size:.78rem;color:var(--mut);font-weight:600}.vss .vg{font-size:.78rem}
 .vmine{display:flex;gap:6px;flex:none}.vb2{min-height:32px;padding:0 12px;border-radius:9px;border:1.5px solid currentColor;background:none;font-weight:700;font-size:.82rem;color:var(--br)}.vb2.rm{color:var(--rd)}.vb2.dis{opacity:.4}.vb2:disabled{opacity:.4}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:14px}.ph b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis}.ph .tm{color:var(--mut);font-size:.9rem;font-weight:600;flex:none}
 .gp{display:flex;align-items:center;gap:12px;background:var(--amb);color:var(--am);border-radius:14px;padding:10px 12px;margin-top:10px}.gp.red{background:var(--rdb);color:var(--rd)}
@@ -3925,10 +3931,10 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         p.ph && contactBtns(p.ph, p.n)));
 
       /* confirmation window. x0 = what is being joined (ab / a / b); canPartial = offer "partial" (only from the bottom button) */
-      const confirmJoin = (x0, canPartial) => {
+      const confirmJoin = (x0, canPartial, canFull) => {
         const forced = canPartial && !(room("a") && room("b"));     // only one half has room left → partial only
-        let partial = forced, pick = forced ? (room("a") ? "a" : "b") : null;
-        const cur = () => partial ? (pick || "ab") : x0;
+        let partial = forced, pick = forced ? (room("a") ? "a" : "b") : null, whole = false;   // whole = switched to the full shift (only offered when joining from a single half)
+        const cur = () => partial ? (pick || "ab") : whole ? "ab" : x0;
         const err = h("p", { class: "msg", role: "alert" }), no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
         const ok = h("button", { class: "btn ok", onclick: async e => {
           const btn = e.currentTarget, x = cur(); err.textContent = ""; no.disabled = true; busy(btn, true);
@@ -3947,6 +3953,8 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         };
         const paintCtl = () => {
           const rows = [];
+          if (canFull && room("a") && room("b")) rows.push(h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "שיבוץ מלא"), h("small", {}, "כל המשמרת, שני החצאים")),
+            h("input", { type: "checkbox", role: "switch", checked: whole, onchange: e => { whole = e.target.checked; paint(); paintCtl(); ctl.querySelector("input")?.focus(); } }), h("i", { class: "trk" })));
           if (canPartial && !forced) rows.push(h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "שיבוץ חלקי"), h("small", {}, "חצי משמרת בלבד")),
             h("input", { type: "checkbox", role: "switch", checked: partial, onchange: e => { partial = e.target.checked; pick = null; paint(); paintCtl(); ctl.querySelector("input")?.focus(); } }), h("i", { class: "trk" })));
           if (partial) rows.push(h("div", { class: "seg", role: "radiogroup", "aria-label": "בחירת חצי משמרת" }, ...["a", "b"].map(x =>
@@ -4035,9 +4043,21 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
             h("button", { class: "vb2" + (blocked ? " dis" : ""), "aria-disabled": blocked ? "true" : null, disabled: off, onclick: () => blocked ? lockNote() : confirmSwap(!mine.sw) }, mine.sw ? "בטל מסירה" : "החלף"),
             h("button", { class: "vb2 rm" + (blocked ? " dis" : ""), "aria-disabled": blocked ? "true" : null, disabled: off, onclick: () => blocked ? lockNote() : confirmRemove() }, "הסר"))
           : [p.sw && !blocked && !mine && !isInst() ? h("button", { class: "b2 fill", disabled: off, onclick: () => confirmTake({ id, k, y, m, d, i, st }, pu, p, reopen) }, "קח") : null, p.ph && contactBtns(p.ph, p.n)]));
+        const vA = gap("a"), vB = gap("b"), split = !started && !mine && need(s) > 0 && vA !== vB;   // halves differ → two columns with a fill bar and a join button each
+        const vhalf = x => {
+          const q = s.min?.[x] ?? 0, n = s.cnt?.[x] ?? 0, g = x === "a" ? vA : vB;
+          return h("div", { class: "vsc" },
+            h("div", { class: "vsh" }, h("div", { class: "vsl2" }, h("b", {}, HL[x]), h("small", {}, span(x))),
+              !room(x) ? h("span", { class: "vst" }, "מלא") : blocked || isInst() ? null
+                : h("button", { class: "vbtn sm" + (g ? " " + tone : ""), disabled: off, onclick: () => confirmJoin(x, false, true) }, "השתבץ")),
+            h("div", { class: "vtrk" + (g ? " " + tone : "") }, h("i", { style: `width:${q ? Math.min(100, n / q * 100) : 0}%` })),
+            h("div", { class: "vss" }, g ? h("span", { class: "vg " + tone }, g === 1 ? "חסר מתנדב" : `חסרים ${g} מתנדבים`) : (q ? "מאויש" : "ללא דרישה")));
+        };
         const tailTxt = [!list.length ? h("span", {}, "אין משובצים") : null, showGap ? h("span", { class: "vg " + tone }, gTxt) : null].filter(Boolean);
-        const tail = started || mine ? null : h("div", { class: "vjoin" }, h("span", { class: "vjt" }, ...(tailTxt.length ? tailTxt.flatMap((x, k) => k ? [" · ", x] : [x]) : ["יש מקום פנוי"])),
-          canJoin ? h("button", { class: "vbtn" + (gaps.length ? " " + tone : ""), disabled: off, onclick: () => confirmJoin("ab", true) }, "השתבץ") : null);
+        const tail = started || mine ? null : split
+          ? h("div", {}, !list.length ? h("div", { class: "vjoin" }, h("span", {}, "אין משובצים")) : null, h("div", { class: "vsplit" }, vhalf("a"), vhalf("b")))
+          : h("div", { class: "vjoin" }, h("span", { class: "vjt" }, ...(tailTxt.length ? tailTxt.flatMap((x, k) => k ? [" · ", x] : [x]) : ["יש מקום פנוי"])),
+            canJoin ? h("button", { class: "vbtn" + (gaps.length ? " " + tone : ""), disabled: off, onclick: () => confirmJoin("ab", true) }, "השתבץ") : null);
         panels[i] = h("section", { class: "spanel vrow" + (started ? " end" : ""), id: `${sid}p${i}`, role: "group", "aria-label": NAMES[i] },
           h("div", { class: "vh" }, h("div", { class: "vt" }, h("b", {}, NAMES[i].replace(/^משמרת /, "")), h("small", {}, tr(st, st + 8 * H), pre(i))), right),
           !started && rows.length ? h("div", { class: "vlb" }, "משובצים", h("span", { class: "cnt" }, String(rows.length))) : null,
