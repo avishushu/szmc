@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#eef3f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#071626" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <title>בדיקת חיבור</title>
 <style>
 :root{--bg:#eef3f8;--sf:#fff;--tx:#0a1b2e;--mut:#56687c;--ln:#d9e3ee;--br:#18669B;--br2:#054775;--tint:#e1edf7;--on:#fff;
@@ -42,7 +42,7 @@ h1{margin:0;font-size:1.55rem;line-height:1.25;font-weight:800}
 </head>
 <body>
 <main class="wrap">
-  <img class="logo" src="icons/icon.svg" alt="">
+  <img class="logo" src="../icons/icon.svg" alt="">
 
   <section class="stage" aria-live="polite">
     <div id="big" class="big" data-s="idle" hidden></div>
@@ -56,7 +56,7 @@ h1{margin:0;font-size:1.55rem;line-height:1.25;font-weight:800}
     <button id="start" class="btn" type="button">התחל בדיקה</button>
     <a id="send" class="btn" href="#" target="_blank" rel="noopener" hidden>שלח לוג למפתח</a>
     <button id="again" class="btn ghost" type="button" hidden>הרץ שוב</button>
-    <a id="back" class="btn ghost" href="./" hidden>חזרה לאפליקציה</a>
+    <a id="back" class="btn ghost" href="../" hidden>חזרה לאפליקציה</a>
   </div>
 
   <p class="foot">הלוג כולל תוצאות בדיקה, שעה ודגם דפדפן בלבד, ללא פרטים אישיים.</p>
@@ -241,15 +241,26 @@ async function sdkTests(rid) {
   const one = async (id, settings, soft) => {
     const t0 = performance.now();
     let app, db;
+    const read = () => withTimeout(F.getDoc(F.doc(db, "szmc_requests", "diag")), 16000);
     try {
       app = A.initializeApp(CFG, `diag_${id}_${rid}`);
       db = F.initializeFirestore(app, settings());
-      await withTimeout(F.getDoc(F.doc(db, "szmc_requests", "diag")), 16000);
-      set(id, "ok", "קריאה הצליחה", msSince(t0));
+      try {
+        await read();
+        set(id, "ok", "קריאה הצליחה", msSince(t0));
+      } catch (e) {
+        const code = e && (e.code || e.name) || "error";
+        if (code === "permission-denied") { set(id, "ok", "השרת ענה (הגישה נדחתה כצפוי), כלומר החיבור תקין", msSince(t0)); return; }
+        const first = `${code}: ${errText(e)}`;
+        await new Promise(r => setTimeout(r, 3000));
+        let ok2 = false, d2 = "";
+        try { await withTimeout(F.getDoc(F.doc(db, "szmc_requests", "diag")), 10000); ok2 = true; }
+        catch (e2) { if (e2 && e2.code === "permission-denied") ok2 = true; else d2 = e2 && (e2.code || e2.name) || "error"; }
+        if (ok2) set(id, soft ? "info" : "warn", `נכשל בניסיון ראשון (${first}) והצליח בניסיון שני`, msSince(t0));
+        else set(id, soft ? "info" : "fail", `${first} · ניסיון שני נכשל (${d2})`, msSince(t0));
+      }
     } catch (e) {
-      const code = e && (e.code || e.name) || "error";
-      if (code === "permission-denied") set(id, "ok", "השרת ענה (הגישה נדחתה כצפוי), כלומר החיבור תקין", msSince(t0));
-      else set(id, soft ? "info" : "fail", `${code}: ${errText(e)}`, msSince(t0));
+      set(id, soft ? "info" : "fail", `${e && (e.code || e.name) || "error"}: ${errText(e)}`, msSince(t0));
     } finally {
       try { if (db) await F.terminate(db); } catch {}
       try { if (app) await A.deleteApp(app); } catch {}
@@ -260,7 +271,7 @@ async function sdkTests(rid) {
   const hook = orig => function (...a) {
     try {
       const t = a.map(x => typeof x === "string" ? x : (x && x.message) || JSON.stringify(x)).join(" ");
-      if (dbg.length < 14 && /WebChannel|stream|transport|RPC|offline|Listen/i.test(t)) dbg.push(t.slice(0, 260));
+      if (dbg.length < 18 && /errored|closed|fail|offline|error|backoff|status/i.test(t) && !/Creating RPC|Initializing|Using |SimpleDb/i.test(t)) dbg.push(t.replace(/^\[[^\]]*\]\s*/, "").replace(/@firebase\/firestore: Firestore \(10\.12\.2\): /, "").slice(0, 320));
     } catch {}
     return orig.apply(console, a);
   };
@@ -288,6 +299,7 @@ function verdict() {
   const sdkAll = ["s_wc", "s_lp", "s_app"].every(f);
   let r;
   if (f("env")) r = ["fail", "NO_NETWORK", "אין חיבור לאינטרנט", "בדקו שה-Wi-Fi או הנתונים הסלולריים פעילים ונסו שוב."];
+  else if (["s_wc", "s_lp", "s_app"].some(id => res[id] && res[id].s === "warn")) r = ["warn", "RETRY_WORKS", "החיבור עובד אחרי ניסיון שני", "שלחו את הלוג למפתח. ככל הנראה אפשר לפתור זאת בעדכון קטן של האפליקציה."];
   else if (sdkAll && res.s_nf && res.s_nf.s === "ok") r = ["warn", "ONLY_NO_FETCH_STREAMS_OK", "החיבור עובד בהגדרה חלופית", "שלחו את הלוג למפתח כדי שנעדכן את האפליקציה."];
   else if (hostsBad.length || sdkAll) r = ["fail", "SERVER_UNREACHABLE" + (hostsBad.length ? ": " + hostsBad.map(h => HOSTS[h]).join(", ") : ""), "לא מצליחים להתחבר לשרת", "נראה שהרשת או הסינון במכשיר חוסמים את החיבור לאפליקציה. נסו לעבור מ-Wi-Fi לנתונים סלולריים (או להפך). אם זה לא עוזר, שלחו את הלוג למפתח."];
   else if (f("r_au") || f("r_fs")) r = ["fail", "API_KEY_REJECTED", "יש תקלה בצד האפליקציה", "השרת זמין אבל מסרב לבקשה. זו לא תקלה שלכם. שלחו את הלוג למפתח ונטפל בזה."];
@@ -352,7 +364,7 @@ async function run() {
     await Promise.allSettled([envTests(), ...Object.keys(HOSTS).map(reach)]);
     step(2, "בודקים חיבור לשרתי האפליקציה…"); creep(25, 50, 11000);
     await Promise.allSettled([restAuth(), restFs(), channelProbe()]);
-    step(3, "בודקים את החיבור המלא. זה עשוי לקחת עד חצי דקה…"); creep(50, 98, 18000);
+    step(3, "בודקים את החיבור המלא. זה עשוי לקחת עד חצי דקה…"); creep(50, 98, 30000);
     await sdkTests(rid);
     v = verdict();
   } catch (e) {
