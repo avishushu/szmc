@@ -625,6 +625,13 @@ main.hm .day.s2{background:var(--rdb);box-shadow:inset 0 0 0 1px var(--rd)}
 main.hm .day.mine{box-shadow:inset 0 0 0 2px var(--mn)}
 main.hm .day.mine.s1{box-shadow:inset 0 0 0 2px var(--mn),inset 0 0 0 3px var(--am)}
 main.hm .day.mine.s2{box-shadow:inset 0 0 0 2px var(--mn),inset 0 0 0 3px var(--rd)}
+/* month grid: every cell enclosed on 4 sides; past days fade content only, borders stay full strength */
+main.hm .grid:not(.wkv){border-right:1px solid var(--gl);border-bottom:1px solid var(--gl);margin:0}
+main.hm .grid:not(.wkv)>:nth-child(7n){border-left:1px solid var(--gl)}
+main.hm .day.past,main.hm .day:disabled{opacity:1}
+main.hm .day.past.s2{background:color-mix(in srgb,var(--rdb) 50%,transparent)}
+main.hm .day.past.s1:not(.mine){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--am) 50%,transparent)}
+main.hm .day.past.s2:not(.mine){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rd) 50%,transparent)}
 /* month swipe: vertical scrolling stays native, horizontal drags belong to the calendar */
 main.hm .mcard{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 
@@ -1393,7 +1400,7 @@ if (!FIREBASE_CONFIG.projectId) {
       const startT = s.start.toMillis(), lockT = startT - (m.cfg?.lockH ?? 24) * 36e5, nowT = Date.now();
       const shrink = ["a", "b"].some(x => has(old, x) && !(half && (half === "ab" || half === x)));
       const leaving = !!old && (!half || shrink || old.sw === true);   // same rule as the Firestore Rules
-      if (leaving ? lockT <= nowT : startT <= nowT) throw new Error(leaving ? "locked" : "started");
+      if (leaving ? lockT <= nowT : startT + 8 * 36e5 <= nowT) throw new Error(leaving ? "locked" : "started");   // joining stays open until the shift ends (start + 8h); cancelling still locks lockH before the start
       const entry = half ? { n: member.n, ph: member.ph, h: half, sw: false } : null;
       const lgn = lg ? lgPush(s.lg, lgEntry(entry ? "add" : "rm", { h: entry ? half : old.h })) : s.lg;
       tx.update(ref, { lw: k, [`shifts.${k}.cnt.a`]: c.a, [`shifts.${k}.cnt.b`]: c.b,
@@ -1407,7 +1414,7 @@ if (!FIREBASE_CONFIG.projectId) {
     if (histC) { const a = histC.m[id] || (histC.m[id] = []); histC.m[id] = half ? [...a, `m3:${k}:${half}`] : a.filter(c => c !== `m3:${k}:${oldH}`); }
     bumpAct();
   }
-  const ERR = { full: "החצי הזה כבר מלא.", locked: "אי אפשר לבטל פחות מ-24 שעות לפני המשמרת.", started: "המשמרת כבר התחילה.", closed: "ההרשמה סגורה כרגע.", registered: "כבר נרשמת למשמרת הזו.", gone: "המשמרת לא נמצאה.", blk: "המשמרת חסומה להרשמה." };
+  const ERR = { full: "החצי הזה כבר מלא.", locked: "אי אפשר לבטל פחות מ-24 שעות לפני המשמרת.", started: "המשמרת כבר הסתיימה.", closed: "ההרשמה סגורה כרגע.", registered: "כבר נרשמת למשמרת הזו.", gone: "המשמרת לא נמצאה.", blk: "המשמרת חסומה להרשמה." };
   const HL = { a: "חצי ראשון", b: "חצי שני", ab: "משמרת מלאה" };
   const hf = x => x === "a" || x === "b" ? h("span", { class: "hf" }, HL[x]) : null;   // red half-shift label; a whole shift is the default, so it gets no label
 
@@ -3877,7 +3884,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
     shifts.forEach((s, i) => {
       if (!s) return;
       const H = 36e5, st = startMs(s), k = `d${d}_s${i + 1}`, mine = s.s?.[user.uid];
-      const lockH = cfg.lockH ?? 24, started = st <= Date.now(), inLock = st - lockH * H <= Date.now();
+      const lockH = cfg.lockH ?? 24, started = st + 8 * H <= Date.now(), inLock = st - lockH * H <= Date.now();
       const blocked = !!cfg.closed || (mine ? inLock : started || !!s.lk), off = !navigator.onLine;
       const room = x => (s.cnt?.[x] ?? 0) < (s.cap?.[x] ?? 0);
       const span = x => tr(st + SPAN[x][0] * H, st + SPAN[x][1] * H);
@@ -3975,7 +3982,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         document.body.append(cf); dlg.focus();
       };
       if (blocked) act.append(h("div", { class: "lock" }, ico("lock"), h("span", {}, cfg.closed ? "ההרשמה סגורה כרגע."
-        : mine ? ["נרשמת" + (mine.h === "ab" ? ". " : ": "), hf(mine.h), mine.h === "ab" ? null : ". ", `אי אפשר לבטל פחות מ-${lockH} שעות לפני המשמרת, לשינוי פנה לאחות האחראית.`] : s.lk && !started ? "המשמרת חסומה להרשמה." : "המשמרת כבר התחילה.")));
+        : mine ? ["נרשמת" + (mine.h === "ab" ? ". " : ": "), hf(mine.h), mine.h === "ab" ? null : ". ", `אי אפשר לבטל פחות מ-${lockH} שעות לפני המשמרת, לשינוי פנה לאחות האחראית.`] : s.lk && !started ? "המשמרת חסומה להרשמה." : "המשמרת כבר הסתיימה.")));
       else if (mine) act.append(h("div", { class: "reg" }, ico("check"), h("span", { class: "rt" }, "נרשמת" + (mine.h === "ab" ? "" : ": "), hf(mine.h), i === 2 ? ` · מתחילה ב-${tm(st + SPAN[mine.h][0] * H)} של ${fday(st + SPAN[mine.h][0] * H)}, מסתיימת ב-${tm(st + SPAN[mine.h][1] * H)} של ${fday(st + SPAN[mine.h][1] * H)}` : null),
         h("div", { class: "ra" },
           h("button", { class: "b2 rm", disabled: off, onclick: confirmRemove }, "הסר משמרת"),
