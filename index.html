@@ -611,6 +611,9 @@ main.hm .nowc .av{display:grid;place-items:center;flex:none;width:40px;height:40
 main.hm .nowc .pi{display:grid;flex:1;gap:1px;min-width:0}
 main.hm .nowc .pi b{overflow:hidden;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
 main.hm .nowc .pi bdi{font-size:.82rem;color:var(--mut);text-align:start}
+main.hm .nowc .pr{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+main.hm .nowc .pr em{flex:1;min-width:0}
+main.hm .nowc .pr bdi{flex:none}
 main.hm .nowc .pi em{font-size:.74rem;font-style:normal;color:var(--mut)}
 main.hm .nowc .pi .cn{font-weight:600;color:var(--br)}
 main.hm .nowc .nt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3148,14 +3151,14 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       const person = ([uid, e]) => {
         const nm = String(e.n || "").trim() || "מתנדב", ph = String(e.ph || "").trim(), u = until(uid, e), nd = new Date(u.end).toDateString() !== new Date(n).toDateString();
         return h("li", {}, h("span", { class: "av", "aria-hidden": "true" }, [...nm][0]),
-          h("div", { class: "pi" }, h("b", {}, nm), ph ? h("bdi", { dir: "ltr" }, ph) : null, h("em", {}, "משובץ עד ", h("bdi", { dir: "ltr" }, tm(u.end)), nd ? " (מחר)" : "", u.nxt ? h("span", { class: "cn" }, " · ממשיך גם ב" + NAMES[u.nxt.i]) : null)),
+          h("div", { class: "pi" }, h("b", {}, nm), h("div", { class: "pr" }, h("em", {}, "משובץ עד ", h("bdi", { dir: "ltr" }, tm(u.end)), nd ? " (מחר)" : "", u.nxt ? h("span", { class: "cn" }, " · ממשיך גם ב" + NAMES[u.nxt.i]) : null), ph ? h("bdi", { dir: "ltr" }, ph) : null)),
           ph.replace(/\D/g, "").length >= 9 ? contactBtns(ph, nm) : null);
       };
       const ul = h("ul", { class: "nl" }, rows.map(person));
       const more = rows.length > 4 ? h("button", { class: "nm", "aria-expanded": "false", onclick: ev => { const o = ul.classList.toggle("open"); ev.currentTarget.setAttribute("aria-expanded", String(o)); ev.currentTarget.textContent = o ? "הצג פחות" : `הצג עוד ${rows.length - 4}`; } }, `הצג עוד ${rows.length - 4}`) : null;
       hero.className = "nowc"; hero.setAttribute("role", "region"); hero.setAttribute("aria-label", "עכשיו במשמרת");
       hero.append(h("div", { class: "nh" }, h("span", { class: "nd", "aria-hidden": "true" }),
-        h("div", { class: "nt" }, h("b", {}, "עכשיו במשמרת • " + NAMES[nx.i].replace("משמרת ", "")), h("small", {}, tr(nx.st, end))),
+        h("div", { class: "nt" }, h("b", {}, "עכשיו במשמרת • " + NAMES[nx.i].replace("משמרת ", ""))),
         h("span", { class: "nc", "aria-label": `${rows.length} במשמרת` }, String(rows.length))),
         rows.length ? ul : h("p", { class: "ne" }, "אין מתנדבים משובצים בחצי הנוכחי של המשמרת"), ...(more ? [more] : []));
       liveT = setTimeout(() => { if (main.isConnected) paintHero(nextShift(), lastGap); }, Math.max(1000, (x === "a" ? nx.st + H4 : end) - n + 1000));
