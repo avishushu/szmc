@@ -611,7 +611,9 @@ main.hm .nowc .av{display:grid;place-items:center;flex:none;width:40px;height:40
 main.hm .nowc .pi{display:grid;flex:1;gap:1px;min-width:0}
 main.hm .nowc .pi b{overflow:hidden;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
 main.hm .nowc .pi bdi{font-size:.82rem;color:var(--mut);text-align:start}
-main.hm .nowc .pi em{font-size:.72rem;font-style:normal;color:var(--mut)}
+main.hm .nowc .pi em{font-size:.74rem;font-style:normal;color:var(--mut)}
+main.hm .nowc .pi .cn{font-weight:600;color:var(--br)}
+main.hm .nowc .nt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main.hm .nowc .ne{margin:0;padding:4px 16px 16px;font-size:.88rem;color:var(--mut)}
 main.hm .nowc .nm{display:block;width:100%;padding:11px;border:0;border-top:1px solid var(--ln);background:none;color:var(--br);font:inherit;font-size:.85rem;font-weight:600}
 main.hm .tk.none{grid-template-columns:1fr}
@@ -1117,6 +1119,15 @@ main.hm .wss.s2{color:var(--rd)}
 </script>
 
 <div id="app"></div>
+<script>
+/* global guard: native append/prepend/replaceChildren/before/after turn null / undefined / false into the TEXT "null" / "undefined" / "false"; skip those values instead (h() already did this) */
+(function () {
+  const ok = v => v != null && v !== false;
+  const wrap = (p, names) => names.forEach(n => { const o = p[n]; if (typeof o === "function") p[n] = function (...a) { return o.apply(this, a.filter(ok)); }; });
+  wrap(Element.prototype, ["append", "prepend", "replaceChildren", "before", "after"]);
+  wrap(DocumentFragment.prototype, ["append", "prepend", "replaceChildren"]);
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
@@ -3118,21 +3129,35 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     }
     /* staff: who is on the running shift right now (current half only), with call + WhatsApp. Memory only, no extra reads */
     function paintLive(nx, n) {
-      const H4 = 4 * 36e5, end = nx.st + 2 * H4, x = n < nx.st + H4 ? "a" : "b";
-      const rows = Object.values(nx.s.s || {}).filter(e => e && (!e.h || hc(e, x))).sort((p, q) => String(p.n || "").localeCompare(String(q.n || ""), "he"));
-      const person = e => {
-        const nm = String(e.n || "").trim() || "מתנדב", ph = String(e.ph || "").trim();
+      const H4 = 4 * 36e5, end = nx.st + 2 * H4, end0 = end, x = n < nx.st + H4 ? "a" : "b";
+      const rows = Object.entries(nx.s.s || {}).filter(([, e]) => e && (!e.h || hc(e, x))).sort((p, q) => String(p[1].n || "").localeCompare(String(q[1].n || ""), "he"));
+      /* until when is this person on duty: end of the half / shift, extended through consecutive shifts they are also assigned to (memory only) */
+      const d2 = new Date(nx.y, nx.m + 1, 1), all = [...flat(mem.get(idOf(nx.y, nx.m)), nx.y, nx.m), ...flat(mem.get(idOf(d2.getFullYear(), d2.getMonth())), d2.getFullYear(), d2.getMonth())].sort((p, q) => p.st - q.st);
+      const until = (uid, e) => {
+        if (e.h === "a") return { end: nx.st + H4, nxt: null };
+        let end = end0, nxt = null, k = all.findIndex(z => z.st === nx.st);
+        while (k >= 0 && all[k + 1] && Math.abs(all[k + 1].st - (all[k].st + 2 * H4)) <= 2 * 36e5) {
+          const z = all[k + 1], f = z.s.s?.[uid];
+          if (!f || f.h === "b") break;   // not on the next shift, or only on its second half
+          nxt = nxt || z;
+          if (f.h === "a") { end = z.st + H4; break; }
+          end = z.st + 2 * H4; k++;
+        }
+        return { end, nxt };
+      };
+      const person = ([uid, e]) => {
+        const nm = String(e.n || "").trim() || "מתנדב", ph = String(e.ph || "").trim(), u = until(uid, e), nd = new Date(u.end).toDateString() !== new Date(n).toDateString();
         return h("li", {}, h("span", { class: "av", "aria-hidden": "true" }, [...nm][0]),
-          h("div", { class: "pi" }, h("b", {}, nm), ph ? h("bdi", { dir: "ltr" }, ph) : null, e.h && e.h !== "ab" ? h("em", {}, e.h === "a" ? "חצי ראשון" : "חצי שני") : null),
+          h("div", { class: "pi" }, h("b", {}, nm), ph ? h("bdi", { dir: "ltr" }, ph) : null, h("em", {}, "משובץ עד ", h("bdi", { dir: "ltr" }, tm(u.end)), nd ? " (מחר)" : "", u.nxt ? h("span", { class: "cn" }, " · ממשיך גם ב" + NAMES[u.nxt.i]) : null)),
           ph.replace(/\D/g, "").length >= 9 ? contactBtns(ph, nm) : null);
       };
       const ul = h("ul", { class: "nl" }, rows.map(person));
       const more = rows.length > 4 ? h("button", { class: "nm", "aria-expanded": "false", onclick: ev => { const o = ul.classList.toggle("open"); ev.currentTarget.setAttribute("aria-expanded", String(o)); ev.currentTarget.textContent = o ? "הצג פחות" : `הצג עוד ${rows.length - 4}`; } }, `הצג עוד ${rows.length - 4}`) : null;
       hero.className = "nowc"; hero.setAttribute("role", "region"); hero.setAttribute("aria-label", "עכשיו במשמרת");
       hero.append(h("div", { class: "nh" }, h("span", { class: "nd", "aria-hidden": "true" }),
-        h("div", { class: "nt" }, h("b", {}, "עכשיו במשמרת"), h("small", {}, NAMES[nx.i] + " · ", tr(nx.st, end))),
+        h("div", { class: "nt" }, h("b", {}, "עכשיו במשמרת • " + NAMES[nx.i].replace("משמרת ", "")), h("small", {}, tr(nx.st, end))),
         h("span", { class: "nc", "aria-label": `${rows.length} במשמרת` }, String(rows.length))),
-        rows.length ? ul : h("p", { class: "ne" }, "אין מתנדבים משובצים בחצי הנוכחי של המשמרת"), more);
+        rows.length ? ul : h("p", { class: "ne" }, "אין מתנדבים משובצים בחצי הנוכחי של המשמרת"), ...(more ? [more] : []));
       liveT = setTimeout(() => { if (main.isConnected) paintHero(nextShift(), lastGap); }, Math.max(1000, (x === "a" ? nx.st + H4 : end) - n + 1000));
     }
     function paintHero(nx, gapN) {
