@@ -595,6 +595,25 @@ main.hm .tb .mini{display:grid;gap:2px;width:24px;margin-inline-start:auto}
 main.hm .tb .mini i{height:5px;border-radius:3px;background:var(--ln)}
 main.hm .tb .mini i.on{background:var(--br)}
 main.hm .tk[role=button]{cursor:pointer}main.hm .tk[role=button]:active{transform:scale(.99)}
+/* "now on shift" card (staff): replaces the ticket while a shift with volunteers is running */
+main.hm .nowc{margin-bottom:14px;overflow:hidden;border-radius:16px;background:var(--sf);box-shadow:var(--sh)}
+main.hm .nowc .nh{display:flex;align-items:center;gap:12px;padding:14px 16px 12px}
+main.hm .nowc .nd{flex:none;width:10px;height:10px;border-radius:50%;background:var(--mn);animation:nowp 2s ease-out infinite}
+@keyframes nowp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mn) 55%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
+main.hm .nowc .nt{display:grid;flex:1;gap:2px;min-width:0}
+main.hm .nowc .nt b{font-size:1.05rem;font-weight:700;letter-spacing:-.2px}
+main.hm .nowc .nt small{font-size:.8rem;color:var(--mut)}
+main.hm .nowc .nc{display:grid;place-items:center;flex:none;min-width:28px;height:28px;padding:0 9px;border-radius:99px;background:var(--tint);color:var(--br);font-size:.85rem;font-weight:700}
+main.hm .nowc .nl{display:grid;margin:0;padding:0;list-style:none}
+main.hm .nowc .nl:not(.open) li:nth-child(n+5){display:none}
+main.hm .nowc .nl li{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--ln)}
+main.hm .nowc .av{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--br);font-weight:700}
+main.hm .nowc .pi{display:grid;flex:1;gap:1px;min-width:0}
+main.hm .nowc .pi b{overflow:hidden;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+main.hm .nowc .pi bdi{font-size:.82rem;color:var(--mut);text-align:start}
+main.hm .nowc .pi em{font-size:.72rem;font-style:normal;color:var(--mut)}
+main.hm .nowc .ne{margin:0;padding:4px 16px 16px;font-size:.88rem;color:var(--mut)}
+main.hm .nowc .nm{display:block;width:100%;padding:11px;border:0;border-top:1px solid var(--ln);background:none;color:var(--br);font:inherit;font-size:.85rem;font-weight:600}
 main.hm .tk.none{grid-template-columns:1fr}
 main.hm .tk.none:before,main.hm .tk.none:after{display:none}
 main.hm .tk.none .tb{border:0}
@@ -3016,6 +3035,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   let brdWk = null;   // week view: the Sunday of the shown week (kept across re-renders)
   function tBoard(main) {
     main.classList.add("hm");
+    let liveT = 0, lastGap = 0;   // timer that repaints the "now on shift" card at the half-shift / shift end
     const stats = h("div", { class: "stats" }), hero = h("div"), title = h("h2"), grid = h("div", { class: "grid" }), info = h("span", { class: "mut sm" });
     let mdx = 0, seq = 0; const step = (n, dx) => () => { mdx = dx ?? (n > 0 ? -24 : 24); if (view === "w") { brdWk = new Date(brdWk.getFullYear(), brdWk.getMonth(), brdWk.getDate() + 7 * n); const mid = new Date(brdWk.getFullYear(), brdWk.getMonth(), brdWk.getDate() + 3); cur = { y: mid.getFullYear(), m: mid.getMonth() }; } else { const d = new Date(cur.y, cur.m + n, 1); cur = { y: d.getFullYear(), m: d.getMonth() }; } paint(); };
     const btnRef = h("button", { class: "lnk", onclick: () => canRefresh() ? paint(true) : toast("אפשר לרענן שוב בעוד מספר שניות") }, "רענן");
@@ -3096,10 +3116,31 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       /* the next shift may be in next month's document (after the last night of the month), so look at both (memory only, no read) */
       return [...flat(mem.get(idOf(t.getFullYear(), t.getMonth())), t.getFullYear(), t.getMonth()), ...flat(mem.get(idOf(t2.getFullYear(), t2.getMonth())), t2.getFullYear(), t2.getMonth())].filter(x => (inst ? Object.keys(x.s.s || {}).length : x.s.s?.[user.uid]) && x.st + 8 * 36e5 > n).sort((a, b) => a.st - b.st)[0];   // instructor: the running / next shift that has volunteers on it
     }
+    /* staff: who is on the running shift right now (current half only), with call + WhatsApp. Memory only, no extra reads */
+    function paintLive(nx, n) {
+      const H4 = 4 * 36e5, end = nx.st + 2 * H4, x = n < nx.st + H4 ? "a" : "b";
+      const rows = Object.values(nx.s.s || {}).filter(e => e && (!e.h || hc(e, x))).sort((p, q) => String(p.n || "").localeCompare(String(q.n || ""), "he"));
+      const person = e => {
+        const nm = String(e.n || "").trim() || "מתנדב", ph = String(e.ph || "").trim();
+        return h("li", {}, h("span", { class: "av", "aria-hidden": "true" }, [...nm][0]),
+          h("div", { class: "pi" }, h("b", {}, nm), ph ? h("bdi", { dir: "ltr" }, ph) : null, e.h && e.h !== "ab" ? h("em", {}, e.h === "a" ? "חצי ראשון" : "חצי שני") : null),
+          ph.replace(/\D/g, "").length >= 9 ? contactBtns(ph, nm) : null);
+      };
+      const ul = h("ul", { class: "nl" }, rows.map(person));
+      const more = rows.length > 4 ? h("button", { class: "nm", "aria-expanded": "false", onclick: ev => { const o = ul.classList.toggle("open"); ev.currentTarget.setAttribute("aria-expanded", String(o)); ev.currentTarget.textContent = o ? "הצג פחות" : `הצג עוד ${rows.length - 4}`; } }, `הצג עוד ${rows.length - 4}`) : null;
+      hero.className = "nowc"; hero.setAttribute("role", "region"); hero.setAttribute("aria-label", "עכשיו במשמרת");
+      hero.append(h("div", { class: "nh" }, h("span", { class: "nd", "aria-hidden": "true" }),
+        h("div", { class: "nt" }, h("b", {}, "עכשיו במשמרת"), h("small", {}, NAMES[nx.i] + " · ", tr(nx.st, end))),
+        h("span", { class: "nc", "aria-label": `${rows.length} במשמרת` }, String(rows.length))),
+        rows.length ? ul : h("p", { class: "ne" }, "אין מתנדבים משובצים בחצי הנוכחי של המשמרת"), more);
+      liveT = setTimeout(() => { if (main.isConnected) paintHero(nextShift(), lastGap); }, Math.max(1000, (x === "a" ? nx.st + H4 : end) - n + 1000));
+    }
     function paintHero(nx, gapN) {
       const n = Date.now(), inst = isStaff();
       hero.replaceChildren(); hero.className = nx || !inst ? "tk" + (nx ? "" : " none") : "";
-      hero.removeAttribute("role"); hero.removeAttribute("tabindex"); hero.onclick = hero.onkeydown = null;
+      hero.removeAttribute("role"); hero.removeAttribute("tabindex"); hero.removeAttribute("aria-label"); hero.onclick = hero.onkeydown = null;
+      clearTimeout(liveT); lastGap = gapN;
+      if (inst && nx && n >= nx.st && n < nx.st + 8 * 36e5) { paintLive(nx, n); return; }   // a shift with volunteers is running right now
       if (nx) {
         const dt = new Date(nx.y, nx.m, nx.d), cnt = inst ? Object.keys(nx.s.s || {}).length : 0, go = () => navTab("upcoming");
         hero.append(h("div", { class: "stub" }, h("small", {}, dt.toLocaleDateString("he-IL", { weekday: "long" }).replace("יום ", "")), h("b", {}, String(nx.d)), h("span", {}, dt.toLocaleDateString("he-IL", { month: "long" }))),
