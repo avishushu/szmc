@@ -184,7 +184,7 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .ntx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ntx b{font-size:.98rem}.ntx span{color:var(--mut);font-size:.9rem;line-height:1.45}.ntm{color:var(--mut);font-size:.75rem;flex:none;margin-top:3px;padding-inline-end:16px}
 .nlist .empty .ico{display:block;margin:0 auto 10px}.nlist .empty b{display:block;margin-bottom:4px}
 .nfoot{display:flex;flex-direction:column;gap:2px;margin-top:6px}.nfoot .btn{margin-top:10px}.nfoot .btn[hidden]{display:none}
-.nacts{display:flex;align-items:center;gap:8px}.nbt{width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:var(--br);display:grid;place-items:center;flex:none}.nbt .ico{width:22px;height:22px}.nbt.del{background:var(--rdb);color:var(--rd)}.nbt:disabled{opacity:.35}.nbt:not(:disabled):active{transform:scale(.93)}
+.ntools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}.nbt{min-width:0;height:44px;padding:0 10px;border-radius:12px;border:0;background:var(--tint);color:var(--br);display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:.9rem;font-weight:700;white-space:nowrap}.nbt .ico{width:20px;height:20px;flex:none}.nbt span{overflow:hidden;text-overflow:ellipsis}.nbt.del{background:var(--rdb);color:var(--rd)}.nbt:disabled{opacity:.4}.nbt:not(:disabled):active{transform:scale(.97)}
 .drawer{background:var(--bg);width:min(82vw,300px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:calc(16px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));border-radius:0 20px 20px 0;box-shadow:0 0 40px rgba(0,0,0,.3);animation:dslide .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes dslide{from{transform:translateX(-100%);opacity:.85}}
 .dtop{display:flex;align-items:center;gap:12px;padding:0 6px 16px;margin-bottom:4px;border-bottom:1px solid var(--ln)}.dtop .av{width:46px;height:46px;font-size:1rem;background:linear-gradient(135deg,var(--br),var(--br2));color:var(--on)}
@@ -199,6 +199,7 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .back{position:fixed;inset:0;z-index:10;background:rgba(5,15,30,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;border:1.5px solid var(--ln);border-bottom:0;border-color:color-mix(in srgb,var(--mut) 55%,transparent);border-bottom-width:0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.6}}
+.back,.sheet,.dlg{overscroll-behavior:contain}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:4px auto 12px;touch-action:none}
 .back,.sheet{overscroll-behavior:contain}
 .sheet.dsh{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
@@ -290,18 +291,30 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kv2{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}
 .setp{padding:6px 18px 14px}.setp .kv{align-items:center;gap:10px}.setp .kv:first-child,.setp .kv2:first-child{border-top:0}.kvv{display:flex;align-items:center;gap:6px;min-width:0}.kvv b{overflow-wrap:anywhere;text-align:end}.setp .lnk{padding:6px 8px;min-height:40px}.main>h2.sec{margin-top:20px}
-.chip.gray{background:var(--ln);color:var(--mut)}.gcard.sw{border-inline-start-color:var(--br)}.who .b2{min-height:40px;padding:6px 16px;flex:none}.gch.tp{cursor:pointer}.cts{display:flex;gap:8px;flex:none}.call.wa{background:rgba(37,211,102,.18);color:#128c4a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .call.wa{color:#3ddc84}}:root[data-theme=dark] .call.wa{color:#3ddc84}.chip.mn{background:var(--mnb);color:var(--mn)}.legend i.pn{background:var(--ln)}
+.chip.gray{background:var(--ln);color:var(--mut)}.who .b2{min-height:40px;padding:6px 16px;flex:none}.gch.tp{cursor:pointer}.cts{display:flex;gap:8px;flex:none}.call.wa{background:rgba(37,211,102,.18);color:#128c4a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .call.wa{color:#3ddc84}}:root[data-theme=dark] .call.wa{color:#3ddc84}.chip.mn{background:var(--mnb);color:var(--mn)}.legend i.pn{background:var(--ln)}
 .step{display:flex;align-items:center;gap:10px;direction:ltr}.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--br);background:none;color:var(--br);font-size:1.3rem;font-weight:700}.step b{min-width:28px;text-align:center;font-size:1.2rem}
 .panel.dc{padding:0;margin-top:12px;overflow:hidden}.dh{padding:10px 14px;font-weight:800;border-bottom:1px solid var(--ln)}
 .srow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--ln);background:none;text-align:start}.dh+.srow{border-top:0}.srow .tx{flex:1;min-width:0}.srow .tx b{display:block}
 .hrow{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--ln);font-size:.92rem}
 .sec2{margin:18px 0 2px;font-size:.95rem;font-weight:800}.addp{margin-top:8px}.addp input{margin-bottom:8px}
 .gsum{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-top:12px}.gsum .gh{display:flex;align-items:center;gap:14px}.gsum .gn{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:2rem;font-weight:800;flex:none;background:var(--amb);color:var(--am)}.gsum.red .gn{background:var(--rdb);color:var(--rd)}.gsum.ok .gn{background:var(--mnb);color:var(--mn)}.gsum.none .gn{background:var(--tint);color:var(--mut)}.gsum .gn .ico{width:30px;height:30px}.gsum .gt{min-width:0}.gsum .gt b{display:block;font-size:1.15rem;line-height:1.25}.gsum .gp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.gsum .r{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700}.gsum .bar2 i.ok{background:var(--mn)}
-.who.tap{width:100%;border:0;border-top:1px solid var(--ln);background:none;text-align:start;color:inherit}.who.tap .ico{color:var(--mut)}.gday{display:flex;align-items:center;gap:10px;margin:20px 2px 8px;font-size:.82rem;font-weight:800;color:var(--mut)}.gday::after{content:"";flex:1;height:1px;background:var(--ln)}
-.gcard{display:block;width:100%;text-align:start;background:var(--sf);border:1px solid var(--ln);border-inline-start:4px solid var(--am);border-radius:16px;padding:12px 12px 12px 14px;margin-bottom:10px;box-shadow:var(--sh)}.gcard.u{border-inline-start-color:var(--rd)}.gcard.ok{background:var(--mnb);border-color:var(--mn)}.gcard .gch{display:flex;align-items:center;justify-content:space-between;gap:10px}.gcard .gch .tx{min-width:0}.gcard .gch .tx b{display:block}.gseg{display:flex;align-items:center;gap:10px;border-radius:12px;padding:9px 11px;margin-top:8px;background:var(--amb)}.gseg .ico{width:20px;height:20px;color:var(--am)}.gseg b{display:block;line-height:1.25;font-size:.95rem}.gseg small{color:var(--mut);font-size:.8rem}.gseg.u{background:var(--rdb)}.gseg.u .ico{color:var(--rd)}.gseg.f{background:var(--mnb)}.gseg.f .ico{color:var(--mn)}.gcard.ok .gseg.f{background:var(--sf)}
-.gstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}.gst{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0;border:1.5px solid var(--ln);background:var(--sf);border-radius:14px;padding:10px 4px 8px;color:inherit}.gst b{font-size:clamp(1.25rem,6vw,1.6rem);line-height:1.1;font-weight:800}.gst span{font-size:clamp(.64rem,2.9vw,.76rem);line-height:1.2;font-weight:700;color:var(--mut);text-align:center;overflow-wrap:anywhere}.gst.ok b{color:var(--mn)}.gst.o b{color:var(--rd)}.gst[aria-pressed=true]{border-color:var(--br);background:var(--tint);box-shadow:0 0 0 1.5px var(--br)}
+.who.tap{width:100%;border:0;border-top:1px solid var(--ln);background:none;text-align:start;color:inherit}.who.tap .ico{color:var(--mut)}.gday{display:flex;align-items:center;gap:10px;margin:24px 2px 10px;font-size:.88rem;font-weight:800;color:var(--tx)}.gtag{background:var(--br);color:var(--on);border-radius:99px;padding:1px 10px;font-size:.74rem;font-weight:800}.gday::after{content:"";flex:1;height:1px;background:var(--ln)}
+/* shortages tab: neutral cards, status carried by a tinted icon tile + chip; open gaps / registered people are hairline-separated rows */
+.gl .sec{display:flex;align-items:center;gap:8px;margin:26px 2px 8px;font-size:.95rem;font-weight:800}
+.gov{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:16px;margin:14px 0 12px;box-shadow:var(--sh)}.gov .gm{display:flex;align-items:center;gap:14px}.gov .gn{display:grid;place-items:center;min-width:48px;font-size:2.4rem;line-height:1;font-weight:800;color:var(--rd)}.gov.z .gn{color:var(--mn)}.gov .gn .ico{width:38px;height:38px}.gov .gt{flex:1;min-width:0}.gov .gt b{display:block;font-size:1.05rem;line-height:1.25}.gov .gt span{display:block;margin-top:2px;color:var(--mut);font-size:.84rem}
+.gbarp{height:8px;border-radius:99px;background:var(--ln);overflow:hidden;margin-top:14px}.gbarp i{display:block;height:100%;width:var(--p);border-radius:99px;background:var(--mn)}.gcap{margin-top:8px;color:var(--mut);font-size:.8rem}
+.gcard{display:block;width:100%;text-align:start;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--sh);color:inherit}
+.gw{background:var(--sf);border:1px solid var(--ln);border-radius:18px;margin-bottom:12px;box-shadow:var(--sh);overflow:hidden}.gw .gcard{border:0;border-radius:0;margin:0;box-shadow:none;background:none}.gw .gcard:active{background:var(--tint)}.gcard:focus-visible{outline:2px solid var(--br);outline-offset:-2px}
+.gcard .gch{display:flex;align-items:center;gap:12px}.gcard .gch .tx{flex:1;min-width:0}.gcard .gch .tx b{display:block;line-height:1.25;font-size:1rem}.gcard .gch .tx .sm{display:block;margin-top:1px;font-size:.82rem}
+.gic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--amb);color:var(--am)}.gic .ico{width:21px;height:21px}.gcard.u .gic{background:var(--rdb);color:var(--rd)}.gcard.ok .gic{background:var(--mnb);color:var(--mn)}.gcard.sw .gic{background:var(--tint);color:var(--br)}
+.gcard .chip{flex:none}.gcard .chip.red{background:var(--rdb);color:var(--rd)}
+.gch+.gseg{margin-top:12px}.gseg{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}.gseg:last-child{padding-bottom:0}.gseg>div{min-width:0}.gseg b{display:block;line-height:1.25;font-size:.93rem}.gseg small{display:block;color:var(--mut);font-size:.8rem}
+.gdot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--amb);color:var(--am)}.gdot .ico{width:16px;height:16px}.gseg.u .gdot{background:var(--rdb);color:var(--rd)}.gseg.f .av{width:32px;height:32px;font-size:.72rem;background:var(--mnb);color:var(--mn)}
+.gcard.sw .gch{margin-bottom:12px}.gcard.sw .who{padding:10px 0}.gcard.sw .who:last-child{padding-bottom:0}.gcard.sw .who .av{width:32px;height:32px;font-size:.72rem}
+.gbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:8px;padding-inline:14px 8px;border-top:1px solid var(--ln);background:var(--bg)}.gbar .gi{display:flex;align-items:center;gap:6px;min-width:0;color:var(--mut);font-size:.8rem}.gbar .gi .ico{width:15px;height:15px;flex:none}.gbar .b2{min-height:36px;padding:4px 12px;border-radius:10px;font-size:.8rem;flex:none}
+.gstat{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.gst{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:40px;padding:0 8px 0 14px;border:1px solid var(--ln);background:var(--sf);border-radius:99px;color:var(--tx);font-size:.86rem;font-weight:700}.gst b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:var(--bg);font-size:.78rem;font-weight:800}.gst.ok b{color:var(--mn)}.gst.o b{color:var(--rd)}.gst[aria-pressed=true]{background:var(--br);border-color:var(--br);color:var(--on)}.gst[aria-pressed=true] b{background:color-mix(in srgb,var(--on) 22%,transparent);color:var(--on)}
 .hf{color:var(--rd);font-weight:800}.pill.hf{color:var(--rd)}
-.gtop{display:flex;align-items:center;justify-content:space-between;gap:12px}.fab{width:46px;height:46px;border-radius:50%;border:0;background:var(--br);color:var(--on);display:grid;place-items:center;box-shadow:var(--sh);flex:none}.fab .ico{width:24px;height:24px}
+.gtop{display:flex;align-items:center;justify-content:space-between;gap:12px}.fab{width:46px;height:46px;border-radius:50%;border:0;background:var(--br);color:var(--on);display:grid;place-items:center;box-shadow:var(--sh);flex:none}.fab .ico{width:24px;height:24px}.fab.t{background:var(--tint);color:var(--br);box-shadow:none}
 .tl{display:block;width:100%;text-align:start;border:1.5px solid var(--ln);background:var(--sf);border-radius:14px;padding:10px 12px;font-weight:700}.tl small{display:block;font-weight:600;color:var(--mut);font-size:.8rem}.tl[aria-checked=true]{border-color:var(--br);background:var(--tint);box-shadow:0 0 0 1.5px var(--br)}.tl.big{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 16px;font-size:1.2rem;min-height:84px}.tl.big small{font-size:.86rem;margin-top:2px}.tl2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.tl2 .tl{font-size:.92rem}
 .seg.s3{grid-template-columns:repeat(3,1fr)}.step button:disabled{opacity:.35}.chip .ico{width:14px;height:14px}
 .ppl{margin-top:12px;border-top:1px solid var(--ln)}.ppl summary{padding:12px 0;font-weight:700;cursor:pointer}
@@ -1117,6 +1130,24 @@ const h = (tag, attrs = {}, ...kids) => {
 };
 const $app = document.getElementById("app");
 const show = (...nodes) => $app.replaceChildren(...nodes);
+/* modal open (.back): a touch move that the modal's own content cannot scroll (a centered dialog, a short sheet, or a list already at its end) must not scroll the page behind it */
+{
+  let ty = 0, tx = 0;
+  const canScroll = (el, dx, dy) => {
+    const cs = getComputedStyle(el);
+    if (Math.abs(dy) >= Math.abs(dx)) return /(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1 && (dy > 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+    return /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1;
+  };
+  document.addEventListener("touchstart", e => { if (e.touches.length === 1) { ty = e.touches[0].clientY; tx = e.touches[0].clientX; } }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (!e.cancelable || e.touches.length !== 1) return;
+    const bks = document.querySelectorAll(".back:not(.bk-ghost)"), bk = bks[bks.length - 1];
+    if (!bk || !bk.contains(e.target)) return;   // no modal, or the touch is outside it (e.g. the dev console)
+    const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+    for (let el = e.target; el && el !== bk; el = el.parentElement) if (el.nodeType === 1 && canScroll(el, dx, dy)) return;   // something inside the modal can scroll this way: let it
+    e.preventDefault();
+  }, { passive: false });
+}
 /* motion helpers: fx() replays the enter animation on an element (dx = start offset in px, negative = from the left); the class is removed afterwards so no transform lingers */
 const fx = (el, dx = 0) => { if (!el) return; el.style.setProperty("--dx", dx + "px"); el.classList.remove("fx"); void el.offsetWidth; el.classList.add("fx"); clearTimeout(el._fx); el._fx = setTimeout(() => el.classList.remove("fx"), 450); };
 const SP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sp")) || 1, ENTER = 700 * SP;   // ENTER: how long a page entrance lasts (ms)
@@ -2312,14 +2343,15 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     }
     return { open, done };
   };
-  function gapCard(x, mode = "all") {   // mode: "ok" = only the green (filled) blocks, "open" = only the open blocks, otherwise everything
-    const s = x.s, H = 36e5, { open, done } = gapSlots(s), urg = urgent(s);
+  function gapCard(x, mode = "all") {   // mode: "ok" = only the green (filled) rows, "open" = only the open rows, otherwise everything
+    const s = x.s, H = 36e5, { open, done } = gapSlots(s), urg = urgent(s), st = mode === "ok" || !open.length ? "ok" : urg ? "u" : "o";
     const span = half => half === "a" ? tr(x.st, x.st + 4 * H) : tr(x.st + 4 * H, x.st + 8 * H);
-    return h("button", { class: "gcard " + (mode === "ok" || !open.length ? "ok" : urg ? "u" : "o"), onclick: () => openDay(x.y, x.m, x.d, x.i) },
-      h("div", { class: "gch" }, h("div", { class: "tx" }, h("b", {}, NAMES[x.i]), h("span", { class: "mut sm" }, tr(x.st, x.st + 8 * H), pre(x.i), " · ", rel(x.st))),
-        mode === "ok" ? h("span", { class: "chip mn" }, ico("check"), "מולאו " + done.length) : open.length ? h("span", { class: "chip " + (urg ? "red" : "amber") }, "חסר " + open.length) : h("span", { class: "chip mn" }, ico("check"), "מולא")),
-      ...(mode === "ok" ? [] : open).map(o => h("div", { class: "gseg" + (urg ? " u" : "") }, ico("alert"), h("div", {}, h("b", {}, "חסר מתנדב"), o === "ab" ? null : h("small", {}, hf(o), " · ", span(o))))),
-      ...(mode === "open" ? [] : done).map(p => h("div", { class: "gseg f" }, ico("check"), h("div", {}, h("b", {}, p.n), (p.h !== "ab" || p.p) ? h("small", {}, hf(p.h), p.p ? ` (${p.p.from}–${p.p.to})` : null) : null))));
+    return h("button", { class: "gcard " + st, onclick: () => openDay(x.y, x.m, x.d, x.i) },
+      h("div", { class: "gch" }, h("span", { class: "gic" }, ico(st === "ok" ? "check" : "alert")),
+        h("div", { class: "tx" }, h("b", {}, NAMES[x.i]), h("span", { class: "mut sm" }, tr(x.st, x.st + 8 * H), pre(x.i), " · ", rel(x.st))),
+        mode === "ok" ? h("span", { class: "chip mn" }, ico("check"), "מולאו " + done.length) : open.length ? h("span", { class: "chip " + (urg ? "red" : "amber") }, "חסר " + open.length + (urg ? " · דחוף" : "")) : h("span", { class: "chip mn" }, ico("check"), "מולא")),
+      ...(mode === "ok" ? [] : open).map(o => h("div", { class: "gseg" + (urg ? " u" : "") }, h("span", { class: "gdot" }, ico("alert")), h("div", {}, h("b", {}, "חסר מתנדב"), o === "ab" ? null : h("small", {}, hf(o), " · ", span(o))))),
+      ...(mode === "open" ? [] : done).map(p => h("div", { class: "gseg f" }, h("span", { class: "av" }, ini(p.n)), h("div", {}, h("b", {}, p.n), (p.h !== "ab" || p.p) ? h("small", {}, hf(p.h), p.p ? ` (${p.p.from}–${p.p.to})` : null) : null))));
   }
   /* "send a push" switch shared by the shortage dialogs */
   const pushSwitch = (on, onchg, sub = "אפשר גם לשמור את החוסר בלי להתריע") => { const i = h("input", { type: "checkbox", role: "switch" }); i.checked = !!on; i.addEventListener("change", () => onchg(i.checked)); return h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "שלח התראת פוש למתנדבים"), h("small", {}, sub)), i, h("i", { class: "trk" })); };
@@ -2327,7 +2359,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   function gapPushBar(x) {
     const id = idOf(x.y, x.m), k = `d${x.d}_s${x.i + 1}`, closed = !!mem.get(id)?.v?.cfg?.closed;
     if (!gapSlots(x.s).open.length || x.s.lk || closed || x.st <= Date.now()) return null;
-    const info = h("span", { class: "mut sm" }), btn = h("button", { class: "b2" });
+    const info = h("span", {}), btn = h("button", { class: "b2" });
     const paint = () => { const g = mem.get(id)?.v?.shifts?.[k]?.gp ?? x.s.gp; info.textContent = g ? "התראה נשלחה ב-" + new Date(g).toLocaleString("he-IL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "עוד לא נשלחה התראה"; btn.textContent = g ? "שלח התראה נוספת" : "שלח התראת פוש"; };
     btn.onclick = () => {
       const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
@@ -2342,7 +2374,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg); document.body.append(cf); dlg.focus();
     };
     paint();
-    return h("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 2px 12px" }, info, btn);
+    return h("div", { class: "gbar" }, h("span", { class: "gi" }, ico("bell"), info), btn);
   }
   /* "+" in the shortages tab: add a new shortage by date + shift. Whole shift is the default; halves are the secondary choice */
   function openAddGap() {
@@ -2505,7 +2537,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       const canTake = !isInst() && !x.s.s?.[user.uid] && !x.s.lk && !closed && navigator.onLine;
       const open = () => openDay(x.y, x.m, x.d, x.i);
       return h("div", { class: "gcard sw" },
-        h("div", { class: "gch tp", onclick: open }, h("div", { class: "tx" }, h("b", {}, dlabel(x.y, x.m, x.d), " · ", NAMES[x.i]), h("span", { class: "mut sm" }, tr(x.st, x.st + 8 * 36e5), pre(x.i), " · ", rel(x.st)))),
+        h("div", { class: "gch tp", onclick: open }, h("span", { class: "gic" }, ico("out")), h("div", { class: "tx" }, h("b", {}, dlabel(x.y, x.m, x.d), " · ", NAMES[x.i]), h("span", { class: "mut sm" }, tr(x.st, x.st + 8 * 36e5), pre(x.i), " · ", rel(x.st)))),
         ...Object.entries(x.s.s || {}).filter(([, p]) => p.sw).map(([uid, p]) => h("div", { class: "who" }, h("span", { class: "av" }, ini(p.n)),
           h("div", { class: "wn" }, h("b", {}, p.n), h("small", {}, "מוסר", p.h !== "ab" ? [" · ", hf(p.h)] : null, p.p ? ` (${p.p.from}–${p.p.to})` : null)),
           uid === user.uid ? h("span", { class: "chip gray" }, "המשמרת שלי") : canTake ? h("button", { class: "b2 fill", onclick: () => confirmTake({ id, k, y: x.y, m: x.m, d: x.d, i: x.i, st: x.st }, uid, p, () => shell()) }, "קח") : null)));
@@ -2515,8 +2547,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   }
   function tGaps(main) {
     gFilter = "all";
-    const list = h("div", {}, loading());
-    main.append(h("div", { class: "gtop" }, h("h1", {}, "חוסרים"), isStaff() ? h("div", { style: "display:flex;align-items:center;gap:10px" }, h("button", { class: "fab", "aria-label": "הוסף חוסרי סוף שבוע", title: "חוסרי סוף שבוע", onclick: openAddWeekend }, ico("candles")), h("button", { class: "fab", "aria-label": "הוסף חוסר חדש", onclick: openAddGap }, ico("plus"))) : null), list);
+    const list = h("div", { class: "gl" }, loading());
+    main.append(h("div", { class: "gtop" }, h("h1", {}, "חוסרים"), isStaff() ? h("div", { style: "display:flex;align-items:center;gap:10px" }, h("button", { class: "fab t", "aria-label": "הוסף חוסרי סוף שבוע", title: "חוסרי סוף שבוע", onclick: openAddWeekend }, ico("candles")), h("button", { class: "fab", "aria-label": "הוסף חוסר חדש", onclick: openAddGap }, ico("plus"))) : null), list);
     (async () => {
       try {
         const n = Date.now(), all = await loadTwo(), xs = all.filter(x => x.st > n && need(x.s) > 0).sort((a, b) => a.st - b.st);   // started shifts are not shown
@@ -2524,19 +2556,26 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         if (!xs.length) { fxr(list, ...swaps, empty("check", "אין חוסרים", "לא סומנו חוסרים במשמרות הקרובות.")); return; }
         const sl = xs.map(x => gapSlots(x.s)), O = sl.reduce((u, z) => u + z.open.length, 0), F = sl.reduce((u, z) => u + z.done.length, 0), S = sl.filter(z => z.open.length).length;
         const today = new Date(); today.setHours(0, 0, 0, 0);
+        const hero = () => {   // overview: open count + how much of the requirement is already filled (same O / F / S numbers as the filters)
+          const T = O + F, pct = T ? Math.round(F / T * 100) : 0, z = !O;
+          return h("div", { class: "gov" + (z ? " z" : "") },
+            h("div", { class: "gm" }, h("span", { class: "gn" }, z ? ico("check") : String(O)),
+              h("div", { class: "gt" }, h("b", {}, z ? "כל המשמרות מאוישות" : O === 1 ? "חוסר פתוח" : "חוסרים פתוחים"), h("span", {}, z ? `${xs.length} משמרות עם דרישה, כולן מלאות` : `${S} מתוך ${xs.length} משמרות עם חוסר`))),
+            h("div", { class: "gbarp", role: "progressbar", "aria-label": "אחוז החוסרים שמולאו", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, h("i", { style: `--p:${pct}%` })),
+            h("div", { class: "gcap" }, `מולאו ${F} מתוך ${T}`));
+        };
         const paint = fid => {
-          const f = isStaff() ? gFilter : "all", out = [];
+          const f = isStaff() ? gFilter : "all", out = [hero()];
           if (isStaff()) out.push(h("div", { class: "gstat", role: "group", "aria-label": "סינון חוסרים" }, ...[["all", "כל החוסרים", O + F, ""], ["ok", "מולאו", F, "ok"], ["open", "עדיין חסרים", O, "o"], ["shifts", "משמרות עם חוסר", S, ""]].map(([k, l, c, cl]) =>
-            h("button", { class: "gst " + cl, "aria-pressed": String(gFilter === k), "data-f": k, onclick: () => { gFilter = k; paint(k); } }, h("b", {}, String(c)), h("span", {}, l)))));
-          else out.push(h("p", { class: "mut sm", style: "margin:6px 2px 0" }, `${O} חוסרים פתוחים · ${xs.length - S} משמרות שמולאו`));
+            h("button", { class: "gst " + cl, "aria-pressed": String(gFilter === k), "data-f": k, onclick: () => { gFilter = k; paint(k); } }, h("span", {}, l), h("b", {}, String(c))))));
           const mode = f === "ok" ? "ok" : f === "open" ? "open" : "all";
           const show = xs.filter((x, i) => f === "ok" ? sl[i].done.length : f === "all" ? true : sl[i].open.length);
           let last = "";
           for (const x of show) {
             const key = `${x.y}-${x.m}-${x.d}`;
-            if (key !== last) { last = key; const dd = Math.round((new Date(x.y, x.m, x.d) - today) / 864e5); out.push(h("div", { class: "gday" }, (dd === 0 ? "היום · " : dd === 1 ? "מחר · " : "") + dlabel(x.y, x.m, x.d))); }
-            out.push(gapCard(x, mode));
-            if (isStaff() && mode !== "ok") { const pb = gapPushBar(x); if (pb) out.push(pb); }
+            if (key !== last) { last = key; const dd = Math.round((new Date(x.y, x.m, x.d) - today) / 864e5); out.push(h("div", { class: "gday" }, dd === 0 || dd === 1 ? h("span", { class: "gtag" }, dd === 0 ? "היום" : "מחר") : null, h("span", {}, dlabel(x.y, x.m, x.d)))); }
+            const gc = gapCard(x, mode), pb = isStaff() && mode !== "ok" ? gapPushBar(x) : null;
+            out.push(pb ? h("div", { class: "gw" }, gc, pb) : gc);
           }
           if (!show.length) out.push(h("p", { class: "mut sm", style: "text-align:center;margin-top:24px" }, "אין כרטיסים להצגה בסינון הזה."));
           fxr(list, ...swaps, ...out);
@@ -2713,7 +2752,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const close = () => { inboxDraw = null; document.removeEventListener("visibilitychange", onVis); clearTimeout(pc); back.remove(); }, list = h("div", { class: "nlist" });
     let pc = 0;
     const clearPush = () => { clearTimeout(pc); pc = setTimeout(pushClearShown, 300); }, onVis = () => { if (document.visibilityState === "visible") clearPush(); };
-    const rd = h("button", { class: "nbt", type: "button", title: "סמן הכל כנקרא", "aria-label": "סמן הכל כנקרא", onclick: () => { if (inboxVisible().some(inboxIsUnread)) { inboxMarkSeen(); draw(); } } }, ico("dcheck"));   // mark everything read
+    const rd = h("button", { class: "nbt", type: "button", title: "סמן הכל כנקרא", "aria-label": "סמן הכל כנקרא", onclick: () => { if (inboxVisible().some(inboxIsUnread)) { inboxMarkSeen(); draw(); } } }, ico("dcheck"), h("span", {}, "סמן הכל כנקרא"));   // mark everything read
     const clearAll = () => {   // deletes the history (after the confirmation below)
       const m = inboxStamp(); inbox.clr = m; inbox.seen = m; inboxRd = new Set(); lss(rdKey(), null); bellSync(); draw();
       setDoc(inboxRef(), { seen: m, clr: m }, { merge: true }).catch(() => toast("הניקוי לא נשמר. אפשר לנסות שוב"));
@@ -2726,7 +2765,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         h("p", { class: "dq", id: "inb-cf-q" }, "היסטוריית ההתראות תימחק. אי אפשר לשחזר אותה."), h("div", { class: "dact" }, yes, no));
       const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg); document.body.append(cf); dlg.focus();
     };
-    const del = h("button", { class: "nbt del", type: "button", title: "מחיקת היסטוריית התראות", "aria-label": "מחיקת היסטוריית התראות", onclick: confirmClear }, ico("trash"));
+    const del = h("button", { class: "nbt del", type: "button", title: "מחיקת היסטוריית התראות", "aria-label": "מחיקת היסטוריית התראות", onclick: confirmClear }, ico("trash"), h("span", {}, "מחק היסטוריה"));
     const banner = h("div", { class: "pnb", hidden: true });
     const missing = () => {   // the push types this person would get, by role and by their own switches
       const p = pushPrefsOf(pushDoc || {}), out = [];
@@ -2778,8 +2817,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       list.replaceChildren(...out);
     };
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "התראות" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "התראות"), h("div", { class: "nacts" }, rd, del, h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x")))),
-      banner, list);
+      h("div", { class: "row" }, h("h2", {}, "התראות"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      h("div", { class: "ntools" }, rd, del), banner, list);
     const back = h("div", { class: "back inb", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     inboxDraw = () => { draw(); clearPush(); };   // a new notification arriving while the screen is open: its push disappears too
     draw(); pushClearShown(); document.addEventListener("visibilitychange", onVis);   // entering the screen clears every push still in the tray
@@ -3972,16 +4011,19 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
   /* ---------- bottom sheets: drag down to close (only when the content is scrolled to the top) ---------- */
   function swipeClose(back, body, close) {
     const reduce = false;   // animations stay on even with reduced motion
-    let y0 = 0, t0 = 0, dy = 0, mode = 0;       // mode: 0 idle, 1 pending, 2 dragging, -1 native scroll
+    let y0 = 0, x0 = 0, t0 = 0, dy = 0, mode = 0;       // mode: 0 idle, 1 pending, 2 dragging, -1 native scroll
     const atTop = t => { for (let e = t; e && e.nodeType === 1; e = e.parentElement) { if (e.scrollTop > 0) return false; if (e === body) break; } return true; };
     body.addEventListener("touchstart", e => {
       if (e.touches.length !== 1) { mode = -1; return; }
-      y0 = e.touches[0].clientY; t0 = e.timeStamp; dy = 0; mode = atTop(e.target) ? 1 : -1; body.style.transition = "none";
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = e.timeStamp; dy = 0; mode = atTop(e.target) ? 1 : -1; body.style.transition = "none";
     }, { passive: true });
     body.addEventListener("touchmove", e => {
       if (mode < 1) return;
-      const y = e.touches[0].clientY;
-      if (mode === 1) { if (y - y0 < -5) { mode = -1; return; } if (y - y0 < 5) return; mode = 2; y0 = y; t0 = e.timeStamp; }
+      const y = e.touches[0].clientY, x = e.touches[0].clientX;
+      if (mode === 1) {   // a drag starts only after a clear, mostly vertical move down (12px); sideways or upward moves stay native
+        if (y - y0 < -5 || (Math.abs(x - x0) > 8 && Math.abs(x - x0) > (y - y0) * .6)) { mode = -1; return; }
+        if (y - y0 < 12) return; mode = 2; y0 = y; t0 = e.timeStamp;
+      }
       dy = Math.max(0, y - y0);
       if (e.cancelable) e.preventDefault();
       body.style.transform = `translateY(${dy}px)`;
@@ -3990,7 +4032,8 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
     const end = cancel => e => {
       const was = mode; mode = 0; if (was !== 2) return;
       const v = dy / Math.max(1, e.timeStamp - t0);
-      if (!cancel && (dy > Math.min(160, body.offsetHeight * .3) || (dy > 40 && v > .6))) {
+      const H = body.offsetHeight || 1;   // closes after a long drag (110-200px, about a third of the sheet) or a fast AND long flick; anything less springs back
+      if (!cancel && (dy > Math.min(Math.max(110, H * .3), 200, H * .6) || (dy > Math.min(100, H * .4) && v > .8))) {
         if (reduce) return close();
         body.style.transition = "transform .18s ease-in"; body.style.transform = "translateY(100%)";
         back.style.transition = "background-color .18s"; back.style.backgroundColor = "rgba(5,15,30,0)";
