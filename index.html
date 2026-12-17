@@ -306,13 +306,11 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .gg{background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh);overflow:hidden;margin-bottom:6px}
 .gr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px;padding:11px 12px}.gr+.gr{border-top:1px solid var(--ln)}
 .gmain{min-width:0;cursor:pointer;border-radius:10px}.gmain:focus-visible,.swn:focus-visible,.gsd summary:focus-visible{outline:2px solid var(--br);outline-offset:2px}
-.gch{display:flex;align-items:center;gap:10px;min-height:34px}.gch>b{flex:1;min-width:0;font-size:.98rem;line-height:1.25;white-space:nowrap}
-.gic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--amb);color:var(--am)}.gic .ico{width:18px;height:18px}.gr.u .gic{background:var(--rdb);color:var(--rd)}.gr.ok .gic{background:var(--mnb);color:var(--mn)}
+.gch{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;min-height:40px}.gch>b{flex:none;font-size:.98rem;line-height:1.25;white-space:nowrap}.gnm{flex:1 1 84px;min-width:0;color:var(--mn);font-size:.82rem;font-weight:600;line-height:1.25}
+.gic{width:10px;height:10px;border-radius:50%;flex:none;background:var(--am)}.gic .ico{display:none}.gr.u .gic{background:var(--rd)}.gr.ok .gic{background:var(--mn)}
 .gr .chip{flex:none}.gr .chip.red{background:var(--rdb);color:var(--rd)}
-.gtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-inline-start:44px}
-.gpr{display:inline-flex;align-items:center;gap:6px;padding-block:2px;padding-inline:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--ln);font-size:.8rem;font-weight:600}.gpr .av{width:22px;height:22px;font-size:.62rem;background:var(--mnb);color:var(--mn)}.gpr small{color:var(--mut);font-size:.72rem;font-weight:500}
-.gside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.gln{display:flex;align-items:center;gap:8px;min-height:34px}.gr .chip{white-space:nowrap}
-.gnb{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:1px solid color-mix(in srgb,var(--br) 28%,transparent);border-radius:50%;background:var(--tint);color:var(--br);box-shadow:0 1px 2px rgba(10,27,46,.12)}.gnb .ico{width:17px;height:17px}.gnb:active{transform:scale(.92);box-shadow:none}.gnb.on{background:var(--mnb);border-color:color-mix(in srgb,var(--mn) 30%,transparent);color:var(--mn)}.gnk{position:absolute;inset-block-start:-4px;inset-inline-end:-4px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--mn);color:var(--on);border:2px solid var(--sf)}.gnk .ico{width:9px;height:9px;stroke-width:3.6}
+.gside{display:flex;align-items:flex-end;gap:8px}.gcs{display:flex;flex-direction:column;align-items:flex-end}.gln{display:flex;align-items:center;min-height:28px}.gln:first-child{min-height:40px}.gr .chip{white-space:nowrap}
+.gnb{position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:1px solid var(--ln);border-radius:50%;background:none;color:var(--br)}.gnb .ico{width:21px;height:21px}.gnb:active{transform:scale(.92)}.gnb.on{color:var(--mn)}.gnk{position:absolute;inset-block-start:-3px;inset-inline-end:-3px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--mn);color:var(--on);border:2px solid var(--sf)}.gnk .ico{width:9px;height:9px;stroke-width:3.6}
 .gside .chip{padding:0;border-radius:0;font-size:.86rem;font-weight:800}.gside .chip.amber{background:none;color:var(--am)}.gside .chip.red{background:none;color:var(--rd)}.gside .chip.mn{background:none;color:var(--mn)}
 .gg.sw .gr{align-items:center}.swn{min-width:0;cursor:pointer;border-radius:10px}.swn b{display:block;line-height:1.25;font-size:.92rem}.swn small{display:block;color:var(--mut);font-size:.78rem}.gg.sw .b2{min-height:34px;padding:4px 14px;border-radius:10px;font-size:.82rem}
 .gsd summary{cursor:pointer;list-style:none}.gsd summary::-webkit-details-marker{display:none}.gsd summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.gsd[open] summary::after{transform:rotate(-135deg)}.gsd .gg{margin-top:0}
@@ -2348,18 +2346,18 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     }
     return { open, done };
   };
-  function gapCard(x, mode = "all", act = null) {   // mode: "ok" = only the filled people, "open" = only the open gaps, otherwise both; act = the round notify button (staff), shown beside the LAST chip
+  function gapCard(x, mode = "all", act = null) {   // mode: "ok" = only the filled people, "open" = only the open gaps, otherwise both; act = the round notify button (staff), shown at the far end of the row, after the chips
     const s = x.s, { open, done } = gapSlots(s), urg = urgent(s), st = mode === "ok" || !open.length ? "ok" : urg ? "u" : "o";
     const go = () => openDay(x.y, x.m, x.d, x.i);
     const chips = mode === "ok" ? [h("span", { class: "chip mn" }, ico("check"), "מולאו " + done.length)]
       : open.length ? ["ab", "a", "b"].map(k => [k, open.filter(o => o === k).length]).filter(([, n]) => n).map(([k, n]) => h("span", { class: "chip " + (urg ? "red" : "amber") }, (k === "ab" ? "" : HL[k] + " · ") + "חסר " + n))
       : [h("span", { class: "chip mn" }, ico("check"), "מולא")];
-    const ppl = (mode === "open" ? [] : done).map(p => h("span", { class: "gpr" }, h("span", { class: "av" }, ini(p.n)), p.n, (p.h !== "ab" || p.p) ? h("small", {}, p.h !== "ab" ? HL[p.h] : null, p.p ? ` ${p.p.from}–${p.p.to}` : null) : null));
+    const names = (mode === "open" ? [] : done).map(p => h("span", { class: "gnp" }, p.n, p.h !== "ab" ? " · " + HL[p.h] : null, p.p ? ` ${p.p.from}–${p.p.to}` : null)).flatMap((n, i) => i ? [", ", n] : [n]);
     return h("div", { class: "gr " + st },
       h("div", { class: "gmain", role: "button", tabindex: "0", onclick: go, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } } },
-        h("div", { class: "gch" }, h("span", { class: "gic" }, ico(st === "ok" ? "check" : "alert")), h("b", {}, NAMES[x.i])),
-        ppl.length ? h("div", { class: "gtags" }, ...ppl) : null),
-      h("div", { class: "gside" }, ...chips.map((c, i) => h("div", { class: "gln" }, i === chips.length - 1 ? act : null, c))));
+        h("div", { class: "gch" }, h("span", { class: "gic" }, ico(st === "ok" ? "check" : "alert")), h("b", {}, NAMES[x.i].replace("משמרת ", "")),   // the day heading already says it is a shift: just בוקר / ערב / לילה
+          names.length ? h("span", { class: "gnm" }, ...names) : null)),
+      h("div", { class: "gside" }, h("div", { class: "gcs" }, ...chips.map(c => h("div", { class: "gln" }, c))), act));
   }
   /* "send a push" switch shared by the shortage dialogs */
   const pushSwitch = (on, onchg, sub = "אפשר גם לשמור את החוסר בלי להתריע") => { const i = h("input", { type: "checkbox", role: "switch" }); i.checked = !!on; i.addEventListener("change", () => onchg(i.checked)); return h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "שלח התראת פוש למתנדבים"), h("small", {}, sub)), i, h("i", { class: "trk" })); };
@@ -2580,10 +2578,9 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
             h("div", { class: "gbarp", role: "progressbar", "aria-label": "אחוז החוסרים שמולאו", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, h("i", { style: `--p:${pct}%` })),
             h("div", { class: "gcap" }, h("span", {}, h("i", {}), `מולאו ${F}`), O ? h("span", {}, h("i", { class: "r" }), `חסרים ${O}`) : null));
         };
-        const paint = fid => {
-          const f = isStaff() ? gFilter : "all", out = [gSec("sgp", "alert", "חוסרים")];
-          if (isStaff()) out.push(h("div", { class: "gstat", role: "group", "aria-label": "סינון חוסרים" }, ...[["all", "כל החוסרים", O + F, ""], ["ok", "מולאו", F, "ok"], ["open", "עדיין חסרים", O, "o"], ["shifts", "משמרות עם חוסר", S, ""]].map(([k, l, c, cl]) =>
-            h("button", { class: "gst " + cl, "aria-pressed": String(gFilter === k), "data-f": k, onclick: () => { gFilter = k; paint(k); } }, h("span", {}, l), h("b", {}, String(c))))));
+        const results = h("div", {});   // only this container is rebuilt when a filter is tapped (no page reload, no entrance animation)
+        const fill = () => {
+          const f = isStaff() ? gFilter : "all", out = [];
           const mode = f === "ok" ? "ok" : f === "open" ? "open" : "all";
           const show = xs.filter((x, i) => f === "ok" ? sl[i].done.length : f === "all" ? true : sl[i].open.length);
           let last = "", grp = null;
@@ -2593,10 +2590,12 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
             grp.append(gapCard(x, mode, isStaff() && mode !== "ok" ? gapPushBar(x) : null));
           }
           if (!show.length) out.push(h("p", { class: "mut sm", style: "text-align:center;margin-top:24px" }, "אין כרטיסים להצגה בסינון הזה."));
-          fxr(list, hero(), ...swaps, ...out);
-          if (fid) list.querySelector(`[data-f="${fid}"]`)?.focus();
+          results.replaceChildren(...out);
         };
-        paint();
+        const bar = isStaff() ? h("div", { class: "gstat", role: "group", "aria-label": "סינון חוסרים" }, ...[["all", "כל החוסרים", O + F, ""], ["ok", "מולאו", F, "ok"], ["open", "עדיין חסרים", O, "o"]].map(([k, l, c, cl]) =>
+          h("button", { class: "gst " + cl, "aria-pressed": String(gFilter === k), "data-f": k, onclick: () => { gFilter = k; bar.querySelectorAll(".gst").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === k))); fill(); } }, h("span", {}, l), h("b", {}, String(c))))) : null;
+        fill();
+        fxr(list, hero(), ...swaps, gSec("sgp", "alert", "חוסרים"), bar, results);
       } catch { list.replaceChildren(empty("alert", "לא ניתן לטעון", "בדוק חיבור ונסה שוב.")); }
     })();
   }
