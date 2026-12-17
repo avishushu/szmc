@@ -604,6 +604,8 @@ main.hm .nowc .nt{display:grid;flex:1;gap:2px;min-width:0}
 main.hm .nowc .nt b{font-size:1.05rem;font-weight:700;letter-spacing:-.2px}
 main.hm .nowc .nt small{font-size:.8rem;color:var(--mut)}
 main.hm .nowc .nc{display:grid;place-items:center;flex:none;min-width:28px;height:28px;padding:0 9px;border-radius:99px;background:var(--tint);color:var(--br);font-size:.85rem;font-weight:700}
+main.hm .nowc .me{margin:0 16px 12px;padding:10px 12px;border-radius:12px;background:var(--tint);font-size:.9rem;font-weight:650;color:var(--tx)}
+main.hm .nowc .lh{padding:2px 16px 8px;font-size:.78rem;font-weight:600;color:var(--mut)}
 main.hm .nowc .nl{display:grid;margin:0;padding:0;list-style:none}
 main.hm .nowc .nl:not(.open) li:nth-child(n+5){display:none}
 main.hm .nowc .nl li{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--ln)}
@@ -3133,7 +3135,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     /* staff: who is on the running shift right now (current half only), with call + WhatsApp. Memory only, no extra reads */
     function paintLive(nx, n) {
       const H4 = 4 * 36e5, end = nx.st + 2 * H4, end0 = end, x = n < nx.st + H4 ? "a" : "b";
-      const rows = Object.entries(nx.s.s || {}).filter(([, e]) => e && (!e.h || hc(e, x))).sort((p, q) => String(p[1].n || "").localeCompare(String(q[1].n || ""), "he"));
+      const inst = isStaff(), mine = nx.s.s?.[user.uid];
+      const rows = Object.entries(nx.s.s || {}).filter(([uid, e]) => e && (inst || uid !== user.uid) && (!e.h || hc(e, x))).sort((p, q) => String(p[1].n || "").localeCompare(String(q[1].n || ""), "he"));
       /* until when is this person on duty: end of the half / shift, extended through consecutive shifts they are also assigned to (memory only) */
       const d2 = new Date(nx.y, nx.m + 1, 1), all = [...flat(mem.get(idOf(nx.y, nx.m)), nx.y, nx.m), ...flat(mem.get(idOf(d2.getFullYear(), d2.getMonth())), d2.getFullYear(), d2.getMonth())].sort((p, q) => p.st - q.st);
       const until = (uid, e) => {
@@ -3155,12 +3158,15 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
           ph.replace(/\D/g, "").length >= 9 ? contactBtns(ph, nm) : null);
       };
       const ul = h("ul", { class: "nl" }, rows.map(person));
+      const mu = !inst && mine ? until(user.uid, mine) : null;
+      const me = mu ? h("div", { class: "me" }, "השיבוץ שלך עד ", h("bdi", { dir: "ltr" }, tm(mu.end)), new Date(mu.end).toDateString() !== new Date(n).toDateString() ? " (מחר)" : "", mu.nxt ? h("span", { class: "cn" }, " · ממשיך גם ב" + NAMES[mu.nxt.i]) : null) : null;
       const more = rows.length > 4 ? h("button", { class: "nm", "aria-expanded": "false", onclick: ev => { const o = ul.classList.toggle("open"); ev.currentTarget.setAttribute("aria-expanded", String(o)); ev.currentTarget.textContent = o ? "הצג פחות" : `הצג עוד ${rows.length - 4}`; } }, `הצג עוד ${rows.length - 4}`) : null;
       hero.className = "nowc"; hero.setAttribute("role", "region"); hero.setAttribute("aria-label", "עכשיו במשמרת");
       hero.append(h("div", { class: "nh" }, h("span", { class: "nd", "aria-hidden": "true" }),
         h("div", { class: "nt" }, h("b", {}, "עכשיו במשמרת • " + NAMES[nx.i].replace("משמרת ", ""))),
-        h("span", { class: "nc", "aria-label": `${rows.length} במשמרת` }, String(rows.length))),
-        rows.length ? ul : h("p", { class: "ne" }, "אין מתנדבים משובצים בחצי הנוכחי של המשמרת"), ...(more ? [more] : []));
+        ...(inst || rows.length ? [h("span", { class: "nc", "aria-label": `${rows.length} ${inst ? "במשמרת" : "משובצים איתך"}` }, String(rows.length))] : [])),
+        ...(me ? [me] : []), ...(!inst && rows.length ? [h("div", { class: "lh" }, "משובצים איתך")] : []),
+        rows.length ? ul : h("p", { class: "ne" }, inst ? "אין מתנדבים משובצים בחצי הנוכחי של המשמרת" : "אין עוד משובצים איתך בחצי הנוכחי"), ...(more ? [more] : []));
       liveT = setTimeout(() => { if (main.isConnected) paintHero(nextShift(), lastGap); }, Math.max(1000, (x === "a" ? nx.st + H4 : end) - n + 1000));
     }
     function paintHero(nx, gapN) {
@@ -3168,7 +3174,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       hero.replaceChildren(); hero.className = nx || !inst ? "tk" + (nx ? "" : " none") : "";
       hero.removeAttribute("role"); hero.removeAttribute("tabindex"); hero.removeAttribute("aria-label"); hero.onclick = hero.onkeydown = null;
       clearTimeout(liveT); lastGap = gapN;
-      if (inst && nx && n >= nx.st && n < nx.st + 8 * 36e5) { paintLive(nx, n); return; }   // a shift with volunteers is running right now
+      if (nx && n >= nx.st && n < nx.st + 8 * 36e5 && (inst || ((e, x) => e && (!e.h || hc(e, x)))(nx.s.s?.[user.uid], n < nx.st + 4 * 36e5 ? "a" : "b"))) { paintLive(nx, n); return; }   // staff: a shift with volunteers is running; volunteer: my own shift (my half) is running
       if (nx) {
         const dt = new Date(nx.y, nx.m, nx.d), cnt = inst ? Object.keys(nx.s.s || {}).length : 0, go = () => navTab("upcoming");
         hero.append(h("div", { class: "stub" }, h("small", {}, dt.toLocaleDateString("he-IL", { weekday: "long" }).replace("יום ", "")), h("b", {}, String(nx.d)), h("span", {}, dt.toLocaleDateString("he-IL", { month: "long" }))),
