@@ -81,6 +81,7 @@ const V = "10.12.2";
 const SDK_APP = `https://www.gstatic.com/firebasejs/${V}/firebase-app.js`;
 const SDK_FS = `https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`;
 
+const cspV = []; addEventListener("securitypolicyviolation", e => cspV.push(String(e.blockedURI)));
 const HOSTS = {
   h_fs: "firestore.googleapis.com",
   h_au: "identitytoolkit.googleapis.com",
@@ -92,8 +93,8 @@ const GROUPS = [
   { t: "ניקוי", rows: [["clean", "ניקוי נתוני האפליקציה"]] },
   { t: "המכשיר", rows: [["env", "חיבור ודפדפן"], ["idb", "אחסון מקומי (IndexedDB)"], ["sw", "Service Worker"], ["clock", "שעון המכשיר"]] },
   { t: "הגעה לשרתים", rows: Object.entries(HOSTS) },
-  { t: "בקשות REST", rows: [["r_au", "Auth: בדיקת מפתח API"], ["r_fs", "Firestore: מפתח והרשאות"]] },
-  { t: "ערוץ Firestore (בדיקה ישירה)", rows: [["c_nc", "POST לערוץ, ללא קריאת תוכן"], ["c_cors", "POST לערוץ, עם קריאת תוכן"]] },
+  { t: "בקשות REST", rows: [["r_au", "Auth: בדיקת מפתח API"], ["r_fs", "Firestore: מפתח והרשאות"], ["r_px", "Firestore דרך שרת חלופי (fs.imhere.study)"]] },
+  { t: "ערוץ Firestore (בדיקה ישירה)", rows: [["c_nc", "POST לערוץ, ללא קריאת תוכן"], ["c_cors", "POST לערוץ, עם קריאת תוכן"], ["c_px", "POST לערוץ דרך שרת חלופי, עם קריאת תוכן"]] },
   { t: "SDK", rows: [["s_wc", "streaming (ברירת מחדל)"], ["s_lp", "long-polling"], ["s_app", "הגדרת האפליקציה הנוכחית"], ["s_nf", "ללא fetch streams"], ["s_px", "דרך שרת חלופי (fs.imhere.study)"]] },
   { t: "SDK debug", rows: [["dbg", "הודעות Firestore"]] }
 ];
@@ -217,15 +218,26 @@ async function restFs() {
   } catch (e) { set("r_fs", "fail", e.name === "AbortError" ? "אין תשובה תוך 10 שניות" : "הבקשה נכשלה: " + errText(e), msSince(t0)); }
 }
 
+async function restPx() {
+  const t0 = performance.now();
+  try {
+    const r = await restJson(`https://fs.imhere.study/v1/projects/${CFG.projectId}/databases/(default)/documents/szmc_requests/diag?key=${CFG.apiKey}`, { method: "GET" });
+    if (r.status === 403 && r.st === "PERMISSION_DENIED") set("r_px", "info", "השרת החלופי עובד (הגישה נדחתה כצפוי)", msSince(t0));
+    else set("r_px", "info", `סטטוס ${r.status}: ${r.msg || r.st || "ללא פירוט"}`, msSince(t0));
+  } catch (e) {
+    const csp = cspV.some(u => u.includes("fs.imhere.study"));
+    set("r_px", "info", (csp ? "נחסם על ידי מדיניות האבטחה של הדף (CSP): העלו את הקבצים העדכניים. " : "") + (e.name === "AbortError" ? "אין תשובה תוך 10 שניות" : "הבקשה נכשלה: " + errText(e)), msSince(t0));
+  }
+}
 // ---------- direct probe of the Firestore streaming channel ----------
 const CH = `https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2F${CFG.projectId}%2Fdatabases%2F(default)&RID=rpc&CVER=22&X-HTTP-Session-Id=gsessionid&zx=diag&t=1`;
 async function channelProbe() {
-  for (const [id, mode] of [["c_nc", "no-cors"], ["c_cors", "cors"]]) {
+  for (const [id, mode] of [["c_nc", "no-cors"], ["c_cors", "cors"], ["c_px", "cors"]]) {
     const c = new AbortController();
     const to = setTimeout(() => c.abort(), 9000);
     const t0 = performance.now();
     try {
-      const r = await fetch(CH, { method: "POST", mode, body: new URLSearchParams({ count: "0" }), cache: "no-store", signal: c.signal });
+      const r = await fetch(id === "c_px" ? CH.replace("https://firestore.googleapis.com", "https://fs.imhere.study") : CH, { method: "POST", mode, body: new URLSearchParams({ count: "0" }), cache: "no-store", signal: c.signal });
       if (mode === "no-cors") set(id, "info", "התקבלה תשובת HTTP (התוכן חסוי)", msSince(t0));
       else { const t = (await r.text()).replace(/\s+/g, " ").slice(0, 110); set(id, "info", `HTTP ${r.status}: ${t}`, msSince(t0)); }
     } catch (e) {
@@ -376,7 +388,7 @@ async function run() {
     step(1, "בודקים חיבור לאינטרנט…"); creep(0, 25, 9000);
     await Promise.allSettled([envTests(), ...Object.keys(HOSTS).map(reach)]);
     step(2, "בודקים חיבור לשרתי האפליקציה…"); creep(25, 50, 11000);
-    await Promise.allSettled([restAuth(), restFs(), channelProbe()]);
+    await Promise.allSettled([restAuth(), restFs(), restPx(), channelProbe()]);
     step(3, "בודקים את החיבור המלא. זה עשוי לקחת עד חצי דקה…"); creep(50, 98, 30000);
     await sdkTests(rid);
     v = verdict();
