@@ -94,7 +94,7 @@ const GROUPS = [
   { t: "הגעה לשרתים", rows: Object.entries(HOSTS) },
   { t: "בקשות REST", rows: [["r_au", "Auth: בדיקת מפתח API"], ["r_fs", "Firestore: מפתח והרשאות"]] },
   { t: "ערוץ Firestore (בדיקה ישירה)", rows: [["c_nc", "POST לערוץ, ללא קריאת תוכן"], ["c_cors", "POST לערוץ, עם קריאת תוכן"]] },
-  { t: "SDK", rows: [["s_wc", "streaming (ברירת מחדל)"], ["s_lp", "long-polling"], ["s_app", "הגדרת האפליקציה הנוכחית"], ["s_nf", "ללא fetch streams"]] },
+  { t: "SDK", rows: [["s_wc", "streaming (ברירת מחדל)"], ["s_lp", "long-polling"], ["s_app", "הגדרת האפליקציה הנוכחית"], ["s_nf", "ללא fetch streams"], ["s_px", "דרך שרת חלופי (fs.imhere.study)"]] },
   { t: "SDK debug", rows: [["dbg", "הודעות Firestore"]] }
 ];
 const titles = {};
@@ -287,7 +287,8 @@ async function sdkTests(rid) {
       one("s_wc", () => ({})),
       one("s_lp", () => ({ experimentalForceLongPolling: true })),
       one("s_app", () => ({ localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }), experimentalForceLongPolling: true })),
-      one("s_nf", () => ({ useFetchStreams: false }), true)
+      one("s_nf", () => ({ useFetchStreams: false }), true),
+      one("s_px", () => ({ host: "fs.imhere.study", ssl: true, experimentalForceLongPolling: true }), true)
     ]);
   } finally {
     for (const k of Object.keys(saved)) console[k] = saved[k];
@@ -305,6 +306,7 @@ function verdict() {
   let r;
   if (f("env")) r = ["fail", "NO_NETWORK", "אין חיבור לאינטרנט", "בדקו שה-Wi-Fi או הנתונים הסלולריים פעילים ונסו שוב."];
   else if (["s_wc", "s_lp", "s_app"].some(id => res[id] && res[id].s === "warn")) r = ["warn", "RETRY_WORKS", "החיבור עובד אחרי ניסיון שני", "שלחו את הלוג למפתח. ככל הנראה אפשר לפתור זאת בעדכון קטן של האפליקציה."];
+  else if (sdkAll && res.s_px && res.s_px.s === "ok") { try { localStorage.setItem("fsProxy", "1"); } catch {} r = ["warn", "PROXY_OK", "החיבור עובד דרך שרת חלופי", "הפעלנו את החיבור החלופי במכשיר. חזרו לאפליקציה והתחברו מחדש."]; }
   else if (sdkAll && res.s_nf && res.s_nf.s === "ok") r = ["warn", "ONLY_NO_FETCH_STREAMS_OK", "החיבור עובד בהגדרה חלופית", "שלחו את הלוג למפתח כדי שנעדכן את האפליקציה."];
   else if (hostsBad.length || sdkAll) r = ["fail", "SERVER_UNREACHABLE" + (hostsBad.length ? ": " + hostsBad.map(h => HOSTS[h]).join(", ") : ""), "לא מצליחים להתחבר לשרת", "נראה שהרשת או הסינון במכשיר חוסמים את החיבור לאפליקציה. נסו לעבור מ-Wi-Fi לנתונים סלולריים (או להפך). אם זה לא עוזר, שלחו את הלוג למפתח."];
   else if (f("r_au") || f("r_fs")) r = ["fail", "API_KEY_REJECTED", "יש תקלה בצד האפליקציה", "השרת זמין אבל מסרב לבקשה. זו לא תקלה שלכם. שלחו את הלוג למפתח ונטפל בזה."];
