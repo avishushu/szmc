@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; font-src data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; font-src data:; connect-src 'self' https://*.googleapis.com https://fs.imhere.study https://www.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#eef3f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#071626" media="(prefers-color-scheme: dark)">
@@ -306,7 +306,7 @@ function verdict() {
   let r;
   if (f("env")) r = ["fail", "NO_NETWORK", "אין חיבור לאינטרנט", "בדקו שה-Wi-Fi או הנתונים הסלולריים פעילים ונסו שוב."];
   else if (["s_wc", "s_lp", "s_app"].some(id => res[id] && res[id].s === "warn")) r = ["warn", "RETRY_WORKS", "החיבור עובד אחרי ניסיון שני", "שלחו את הלוג למפתח. ככל הנראה אפשר לפתור זאת בעדכון קטן של האפליקציה."];
-  else if (sdkAll && res.s_px && res.s_px.s === "ok") { try { localStorage.setItem("fsProxy", "1"); } catch {} r = ["warn", "PROXY_OK", "החיבור עובד דרך שרת חלופי", "הפעלנו את החיבור החלופי במכשיר. חזרו לאפליקציה והתחברו מחדש."]; }
+  else if (sdkAll && res.s_px && (res.s_px.s === "ok" || (res.s_px.s === "info" && /הצליח בניסיון שני/.test(res.s_px.d || "")))) { try { localStorage.setItem("fsProxy", "1"); } catch {} r = ["warn", "PROXY_OK", "החיבור עובד דרך שרת חלופי", "הפעלנו את החיבור החלופי במכשיר. חזרו לאפליקציה והתחברו מחדש."]; }
   else if (sdkAll && res.s_nf && res.s_nf.s === "ok") r = ["warn", "ONLY_NO_FETCH_STREAMS_OK", "החיבור עובד בהגדרה חלופית", "שלחו את הלוג למפתח כדי שנעדכן את האפליקציה."];
   else if (hostsBad.length || sdkAll) r = ["fail", "SERVER_UNREACHABLE" + (hostsBad.length ? ": " + hostsBad.map(h => HOSTS[h]).join(", ") : ""), "לא מצליחים להתחבר לשרת", "נראה שהרשת או הסינון במכשיר חוסמים את החיבור לאפליקציה. נסו לעבור מ-Wi-Fi לנתונים סלולריים (או להפך). אם זה לא עוזר, שלחו את הלוג למפתח."];
   else if (f("r_au") || f("r_fs")) r = ["fail", "API_KEY_REJECTED", "יש תקלה בצד האפליקציה", "השרת זמין אבל מסרב לבקשה. זו לא תקלה שלכם. שלחו את הלוג למפתח ונטפל בזה."];
