@@ -1137,7 +1137,7 @@ main.hm .wss.s2{color:var(--rd)}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, serverTimestamp, runTransaction, deleteField, collection, getDocs, getCountFromServer, query, limit, where, writeBatch, Timestamp, arrayUnion, arrayRemove, onSnapshot, terminate, clearIndexedDbPersistence }
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc as _doc, getDoc as _getDoc, setDoc as _setDoc, serverTimestamp as _serverTimestamp, runTransaction as _runTransaction, deleteField as _deleteField, collection, getDocs, getCountFromServer, query, limit, where, writeBatch, Timestamp, arrayUnion as _arrayUnion, arrayRemove as _arrayRemove, onSnapshot as _onSnapshot, terminate, clearIndexedDbPersistence }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ---------- config (single place) ---------- */
@@ -1334,7 +1334,123 @@ if (!FIREBASE_CONFIG.projectId) {
   const PX_HOST = "fs.imhere.study", PX = (() => { try { return localStorage.getItem("fsProxy") === "1"; } catch { return false; } })();
   const app = initializeApp(FIREBASE_CONFIG);
   const auth = getAuth(app);
-  const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), experimentalForceLongPolling: true, ...(PX ? { host: PX_HOST, ssl: true } : {}) });   // PX: Cloudflare Worker proxy, enabled automatically when direct Firestore is unreachable. plain long-polling: works where a VPN / filter / proxy blocks the WebChannel stream
+  const RST = (() => { try { const t = +localStorage.getItem("fsRest"); return t > 0 && Date.now() - t < 864e5; } catch { return false; } })();   // backup mode (volunteers only): plain REST requests instead of the Firestore stream, switched on automatically when both the direct and the proxy connection fail; re-tried every 24h
+  const db = RST ? { rest: true } : initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), experimentalForceLongPolling: true, ...(PX ? { host: PX_HOST, ssl: true } : {}) });   // PX: Cloudflare Worker proxy, enabled automatically when direct Firestore is unreachable. plain long-polling: works where a VPN / filter / proxy blocks the WebChannel stream
+  /* REST-ADAPTER-BEGIN */
+  const R_NAME = `projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/`, R_BASE = `https://firestore.googleapis.com/v1/${R_NAME.slice(0, -1)}`;
+  const R_CODES = { PERMISSION_DENIED: "permission-denied", NOT_FOUND: "not-found", ABORTED: "aborted", FAILED_PRECONDITION: "failed-precondition", ALREADY_EXISTS: "already-exists", UNAUTHENTICATED: "unauthenticated", RESOURCE_EXHAUSTED: "resource-exhausted", INVALID_ARGUMENT: "invalid-argument", DEADLINE_EXCEEDED: "deadline-exceeded", UNAVAILABLE: "unavailable" };
+  async function rFetch(url, init = {}, retry = true) {
+    let r;
+    try {
+      const tk = await auth.currentUser.getIdToken();
+      r = await fetch(url, { ...init, headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, cache: "no-store" });
+    } catch (e) { const er = new Error(String(e?.message || e)); er.code = e?.code || "unavailable"; throw er; }
+    if (r.status === 401 && retry) { try { await auth.currentUser.getIdToken(true); } catch {} return rFetch(url, init, false); }
+    if (r.ok) return r.json();
+    let b = null; try { b = await r.json(); } catch {}
+    const er = new Error(b?.error?.message || "HTTP " + r.status); er.code = R_CODES[b?.error?.status] || (r.status === 404 ? "not-found" : "unavailable"); throw er;
+  }
+  const rSimple = x => /^[A-Za-z_][A-Za-z_0-9]*$/.test(x) ? x : "`" + x.replace(/\\/g, "\\\\").replace(/`/g, "\\`") + "`";
+  const rFp = segs => segs.map(rSimple).join(".");
+  const rIsFV = v => !!v && typeof v === "object" && typeof v.__fv === "string";
+  const rTsStr = t => new Date(t.seconds * 1000).toISOString().slice(0, 19) + "." + String(t.nanoseconds).padStart(9, "0") + "Z";
+  function rEnc(v) {
+    if (v == null) return { nullValue: null };
+    const t = typeof v;
+    if (t === "boolean") return { booleanValue: v };
+    if (t === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+    if (t === "string") return { stringValue: v };
+    if (v instanceof Date) return { timestampValue: v.toISOString() };
+    if (v instanceof Timestamp) return { timestampValue: rTsStr(v) };
+    if (Array.isArray(v)) return { arrayValue: { values: v.map(rEnc) } };
+    if (t === "object") { const f = {}; for (const [k, x] of Object.entries(v)) if (x !== undefined) f[k] = rEnc(x); return { mapValue: { fields: f } }; }
+    throw new Error("unsupported value");
+  }
+  const rTf = (p, v) => v.__fv === "ts" ? { fieldPath: rFp(p), setToServerValue: "REQUEST_TIME" } : { fieldPath: rFp(p), [v.__fv === "union" ? "appendMissingElements" : "removeAllFromArray"]: { values: v.el.map(rEnc) } };
+  const rPlain = v => !!v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Date) && !(v instanceof Timestamp) && !rIsFV(v);
+  function rSplit(data, merge) {   // setDoc: a nested object is merged key by key (merge) or written as is
+    const mask = [], tf = [];
+    const walk = (obj, path) => {
+      const f = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (v === undefined) continue;
+        const p = [...path, k];
+        if (rIsFV(v)) { if (v.__fv === "del") { if (merge) mask.push(rFp(p)); } else tf.push(rTf(p, v)); }
+        else if (rPlain(v) && Object.keys(v).length) f[k] = { mapValue: { fields: walk(v, p) } };
+        else { f[k] = rEnc(v); if (merge) mask.push(rFp(p)); }
+      }
+      return f;
+    };
+    return { fields: walk(data, []), mask, tf };
+  }
+  function rUpdSplit(data) {   // update / tx.update: every key is a dotted field path whose value replaces that path
+    const fields = {}, mask = [], tf = [];
+    for (const [key, v] of Object.entries(data)) {
+      if (v === undefined) continue;
+      const segs = key.split(".");
+      if (rIsFV(v) && v.__fv !== "del") { tf.push(rTf(segs, v)); continue; }
+      mask.push(rFp(segs));
+      if (rIsFV(v)) continue;
+      let cur = fields;
+      for (let i = 0; i < segs.length - 1; i++) cur = (cur[segs[i]] ||= { mapValue: { fields: {} } }).mapValue.fields;
+      cur[segs[segs.length - 1]] = rEnc(v);
+    }
+    return { fields, mask, tf };
+  }
+  function rSetWrite(ref, data, o) {
+    const merge = !!o?.merge, { fields, mask, tf } = rSplit(data, merge), w = { update: { name: R_NAME + ref.path, fields } };
+    if (merge) w.updateMask = { fieldPaths: mask };
+    if (tf.length) w.updateTransforms = tf;
+    return w;
+  }
+  function rUpdWrite(ref, data) {
+    const { fields, mask, tf } = rUpdSplit(data), w = { update: { name: R_NAME + ref.path, fields }, updateMask: { fieldPaths: mask }, currentDocument: { exists: true } };
+    if (tf.length) w.updateTransforms = tf;
+    return w;
+  }
+  const rTs = x => { const m = /^(.*?)(?:\.(\d+))?Z$/.exec(x); return new Timestamp(Math.floor(Date.parse(m[1] + "Z") / 1000), m[2] ? +m[2].padEnd(9, "0").slice(0, 9) : 0); };
+  const rDecF = f => { const o = {}; for (const [k, x] of Object.entries(f || {})) o[k] = rDec(x); return o; };
+  const rDec = v => "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "nullValue" in v ? null : "timestampValue" in v ? rTs(v.timestampValue) : "arrayValue" in v ? (v.arrayValue.values || []).map(rDec) : "mapValue" in v ? rDecF(v.mapValue.fields) : v.referenceValue ?? v.geoPointValue ?? v.bytesValue ?? null;
+  async function rGet(ref, txn) {
+    try {
+      const d = await rFetch(`${R_BASE}/${ref.path.split("/").map(encodeURIComponent).join("/")}${txn ? "?transaction=" + encodeURIComponent(txn) : ""}`);
+      return { exists: () => true, data: () => rDecF(d.fields), id: ref.id, ref };
+    } catch (e) { if (e.code === "not-found") return { exists: () => false, data: () => undefined, id: ref.id, ref }; throw e; }
+  }
+  const rCommit = (writes, transaction) => rFetch(R_BASE + ":commit", { method: "POST", body: JSON.stringify({ writes, ...(transaction ? { transaction } : {}) }) });
+  async function rTx(fn) {   // a real server-side transaction: begin, reads inside it, commit (retried when another writer won)
+    for (let a = 0; ; a++) {
+      const { transaction } = await rFetch(R_BASE + ":beginTransaction", { method: "POST", body: JSON.stringify({ options: { readWrite: {} } }) });
+      const writes = [], tx = { get: ref => rGet(ref, transaction), set: (ref, d, o) => (writes.push(rSetWrite(ref, d, o)), tx), update: (ref, d) => (writes.push(rUpdWrite(ref, d)), tx), delete: ref => (writes.push({ delete: R_NAME + ref.path }), tx) };
+      const rollback = () => rFetch(R_BASE + ":rollback", { method: "POST", body: JSON.stringify({ transaction }) }).catch(() => {});
+      let out;
+      try { out = await fn(tx); } catch (e) { rollback(); throw e; }
+      if (!writes.length) { rollback(); return out; }
+      try { await rCommit(writes, transaction); return out; }
+      catch (e) { if (a < 4 && e.code === "aborted") { await new Promise(r => setTimeout(r, 150 * (a + 1) + Math.random() * 250)); continue; } throw e; }
+    }
+  }
+  function rPoll(ref, cb, onErr) {   // no live stream in this mode: look again every 45s while the app is on screen; nothing at all in the background, one look when it comes back
+    let stop = false, timer = 0, busy = false, last = 0;
+    const tick = async () => {
+      clearTimeout(timer); if (stop || busy || document.hidden) return; busy = true;
+      try { const s = await rGet(ref); last = Date.now(); if (!stop) cb(s); } catch (e) { try { onErr?.(e); } catch {} }
+      busy = false; if (!stop && !document.hidden) timer = setTimeout(tick, 45e3);
+    };
+    const vis = () => { if (document.hidden) clearTimeout(timer); else { clearTimeout(timer); timer = setTimeout(tick, Math.max(0, 20e3 - (Date.now() - last))); } };
+    document.addEventListener("visibilitychange", vis); tick();
+    return () => { stop = true; clearTimeout(timer); document.removeEventListener("visibilitychange", vis); };
+  }
+  const doc = (d, ...p) => d?.rest ? { rest: true, path: p.join("/"), id: String(p[p.length - 1]) } : _doc(d, ...p);
+  const getDoc = r => r?.rest ? rGet(r) : _getDoc(r);
+  const setDoc = (r, d, o) => r?.rest ? rCommit([rSetWrite(r, d, o)]).then(() => {}) : _setDoc(r, d, o);
+  const runTransaction = (d, fn, o) => d?.rest ? rTx(fn) : _runTransaction(d, fn, o);
+  const onSnapshot = (r, ...a) => r?.rest ? rPoll(r, ...a) : _onSnapshot(r, ...a);
+  const serverTimestamp = () => RST ? { __fv: "ts" } : _serverTimestamp();
+  const deleteField = () => RST ? { __fv: "del" } : _deleteField();
+  const arrayUnion = (...e) => RST ? { __fv: "union", el: e } : _arrayUnion(...e);
+  const arrayRemove = (...e) => RST ? { __fv: "remove", el: e } : _arrayRemove(...e);
+  /* REST-ADAPTER-END */
   let user = null, member = null, tab = "board", authMode = null;   // authMode: "in" | "up" on the login screen, else null
   const mem = new Map();
   let histC = null;   // personal history cache { t, m }
@@ -1346,24 +1462,39 @@ if (!FIREBASE_CONFIG.projectId) {
   /* connection failures: send the person to the connection check (plugs/diag.html) automatically, with a clear explanation */
   const DIAG_URL = "plugs/diag.html", DIAG_CODES = ["unavailable", "deadline-exceeded", "auth/network-request-failed"];
   let diagTimer = 0;
+  /* CONN-FLAG-BEGIN */
+  const connFlag = () => {   // admin visibility: who runs through the backup proxy ("px") or the REST backup ("rs"), in ONE doc (sys/conn). A normal connection writes nothing; a flagged user writes when entering the mode, every 12h while in it, and once when back to normal
+    try {
+      const mode = RST ? "rs" : PX ? "px" : "", cur = user.uid + ":" + mode, last = localStorage.getItem("fsLast") || "", at = +localStorage.getItem("fsLastW") || 0;
+      const skip = mode ? cur === last && Date.now() - at < 432e5 : !(last.startsWith(user.uid + ":") && last.length > user.uid.length + 1);
+      if (skip) return;
+      localStorage.setItem("fsLast", cur); localStorage.setItem("fsLastW", String(Date.now()));   // set before the write: a refused/failed write is not retried on every open
+      setDoc(doc(db, NS, GROUP, "sys", "conn"), { u: { [user.uid]: mode ? { m: mode, t: Date.now() } : deleteField() } }, { merge: true }).catch(() => {});
+    } catch {}
+  };
+  /* CONN-FLAG-END */
+  const secureLoad = () => show(h("div", { class: "auth" }, logo(), loading("מנסים לבצע חיבור מאובטח, זה עשוי לקחת כמה שניות…")));   // shown for the whole backup chain, so nobody thinks the app is stuck
+  const fbReload = () => { secureLoad(); splashReady(); location.reload(); };
 
   onAuthStateChanged(auth, u => { user = u; member = null; if (!u) { inboxStop(); } Promise.resolve(u ? route() : screenLogin("in")).finally(splashReady); });
 
   async function route() {
     shTab = null;
-    show(h("div", { class: "auth" }, logo(), loading()));
+    if (PX || RST) { secureLoad(); splashReady(); } else show(h("div", { class: "auth" }, logo(), loading()));   // backup connection: drop the splash at once so the explanation is visible
     try {
       mem.clear(); histC = null; dirC = null;   // never carry cached data from another account / group
       const gids = Object.keys(GROUPS), snaps = await Promise.all(gids.map(g => getDoc(doc(db, NS, g, "members", user.uid)))), hit = snaps.findIndex(s => s.exists());
       GROUP = hit >= 0 ? gids[hit] : "main";   // the group is whichever one holds my member doc; new registrations always go to main
       const m = hit >= 0 ? snaps[hit] : snaps[0];
       if (m.exists()) {
-        member = m.data(); tab = homeTab(); adminLv = {};
-        return member.status === "active" ? (pushRefresh(), inboxWatch(), enterApp(), inboxFromHash()) : screenMsg("החשבון אינו פעיל", "פנה למנהל המערכת.");
+        member = m.data();
+        if (RST && member.role !== "volunteer") { try { localStorage.removeItem("fsRest"); } catch {} return screenMsg("החיבור חסום במכשיר", "נראה שסינון או הגנה בטלפון חוסמים את החיבור לאפליקציה. מצב גיבוי זמין רק למתנדבים, ולכן אי אפשר להשתמש בו כאן. אפשר לפנות לספק הסינון כדי שיפתח את firestore.googleapis.com, או להיכנס ממכשיר או מדפדפן אחר."); }
+        tab = homeTab(); adminLv = {};
+        return member.status === "active" ? (connFlag(), pushRefresh(), inboxWatch(), enterApp(), inboxFromHash()) : screenMsg("החשבון אינו פעיל", "פנה למנהל המערכת.");
       }
       const r = await getDoc(doc(db, NS + "_requests", user.uid));
       return r.exists() ? screenPending() : screenRegister();
-    } catch (e) { const c = e?.code || e?.name || "unknown"; console.error("route failed:", c, e?.message); if (c === "unavailable" || c === "deadline-exceeded") { try { if (PX) localStorage.removeItem("fsProxy"); else if (!sessionStorage.getItem("pxTry")) { sessionStorage.setItem("pxTry", "1"); localStorage.setItem("fsProxy", "1"); return location.reload(); } } catch {} } if (DIAG_CODES.includes(c)) return screenDiag(c); screenMsg("שגיאה בטעינה", (c === "permission-denied" ? "אין הרשאת גישה לנתונים. פנה למנהל המערכת." : "בדוק חיבור לרשת ונסה שוב.") + " (קוד: " + c + ")" + (c === "permission-denied" ? "" : " " + String(e?.message || "").slice(0, 140)), true); }
+    } catch (e) { const c = e?.code || e?.name || "unknown"; console.error("route failed:", c, e?.message); if (c === "unavailable" || c === "deadline-exceeded") { try { if (RST) localStorage.removeItem("fsRest"); else if (PX) { localStorage.removeItem("fsProxy"); localStorage.setItem("fsPxBad", String(Date.now())); if (!sessionStorage.getItem("rsTry")) { sessionStorage.setItem("rsTry", "1"); localStorage.setItem("fsRest", String(Date.now())); return fbReload(); } } else if (!sessionStorage.getItem("pxTry")) { sessionStorage.setItem("pxTry", "1"); if (+localStorage.getItem("fsPxBad") > Date.now() - 6048e5) { sessionStorage.setItem("rsTry", "1"); localStorage.setItem("fsRest", String(Date.now())); } else localStorage.setItem("fsProxy", "1"); return fbReload(); } } catch {} } if (DIAG_CODES.includes(c)) return screenDiag(c); screenMsg("שגיאה בטעינה", (c === "permission-denied" ? "אין הרשאת גישה לנתונים. פנה למנהל המערכת." : "בדוק חיבור לרשת ונסה שוב.") + " (קוד: " + c + ")" + (c === "permission-denied" ? "" : " " + String(e?.message || "").slice(0, 140)), true); }
   }
 
   /* ---------- auth screens ---------- */
