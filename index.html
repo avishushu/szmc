@@ -399,7 +399,7 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .atile b{font-size:1rem}.atile .ts{color:var(--mut);font-size:.8rem;line-height:1.35}.atile .chip{position:absolute;inset-block-start:10px;inset-inline-end:10px}
 .vhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}.vhead h1{flex:1;margin:0}.vback{width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--br);display:grid;place-items:center;flex:none}.vback .ico{width:22px;height:22px}
 .flts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.flt{border:1.5px solid var(--ln);background:var(--sf);color:inherit;border-radius:99px;padding:6px 12px;font-size:.84rem;font-weight:700;min-height:36px}.flt[aria-pressed=true]{background:var(--br);border-color:var(--br);color:var(--on)}
-.fcap{display:inline-flex;align-items:center;gap:8px;margin:10px 12px 0;padding:7px 12px;border-radius:999px;border:1px solid rgba(217,154,0,.55);background:rgba(217,154,0,.16);color:inherit;font:inherit;font-size:.85rem;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}.fcap.in{margin:10px 0 0}.fcap svg{width:16px;height:16px;flex:none}.fcap b{font-weight:600}.fcap .ft{opacity:.7;font-size:.76rem}.fsh p{margin:8px 0}.fsh .fbr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fdet summary{cursor:pointer;font-weight:600;margin:8px 0}.fdet ul{margin:6px 0;padding-inline-start:18px}.fdet li{margin:3px 0}.usl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.usl .chip{font-size:.72rem;padding:1px 8px}.uid{display:block;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}.item .tx{min-width:0}
+.fcap{display:inline-flex;align-items:center;gap:8px;margin:10px 12px 0;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid rgba(34,164,93,.7);background:transparent;color:#22a45d;font:inherit;font-size:.85rem;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}.fcap.in{display:flex;width:fit-content;margin:12px auto 0}.fcap svg{width:16px;height:16px;flex:none}.fcap b{font-weight:600}.fcap .fq{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-inline-start:6px;border-radius:50%;border:1.5px solid currentColor;font-size:.72rem;font-weight:700;line-height:1;flex:none}.fsh p{margin:8px 0}.fsh .fbr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fdet summary{cursor:pointer;font-weight:600;margin:8px 0}.fdet ul{margin:6px 0;padding-inline-start:18px}.fdet li{margin:3px 0}.usl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.usl .chip{font-size:.72rem;padding:1px 8px}.uid{display:block;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}.item .tx{min-width:0}
 .idrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}.idrow small{display:block}.idrow b{overflow-wrap:anywhere}
 .atile.r{border-color:var(--rd);box-shadow:0 0 0 1px var(--rd)}.atile.a{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
 nav.tabs .tab{position:relative}nav.tabs .tab.adot::after{content:"";position:absolute;top:6px;inset-inline-end:calc(50% - 20px);width:10px;height:10px;border-radius:50%;border:2px solid var(--sf);background:var(--am)}nav.tabs .tab.adot.ar::after{background:var(--rd)}
@@ -3423,8 +3423,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const copyAsk = async () => { try { await navigator.clipboard.writeText(FILTER_ASK); toast("הנוסח הועתק"); } catch { toast("ההעתקה נכשלה"); } };
     const retry = () => { try { for (const k of ["fsProxy", "fsRest", "fsPxBad"]) localStorage.removeItem(k); } catch {} location.reload(); };
     const addr = a => h("li", {}, h("bdi", { dir: "ltr" }, a));
-    const body = h("div", { class: "sheet fsh", role: "dialog", "aria-modal": "true", "aria-label": "חיבור מאובטח פעיל" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "חיבור מאובטח פעיל"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+    const body = h("div", { class: "sheet fsh", role: "dialog", "aria-modal": "true", "aria-label": "מעקף חסימה פועל" }, h("div", { class: "grab" }),
+      h("div", { class: "row" }, h("h2", {}, "מעקף חסימה פועל"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       h("p", {}, "סינון במכשיר חוסם את הגישה הישירה של הרשת לשרתי הנתונים, ולכן מבוצעת התחברות רב־שכבתית מתקדמת שעוקפת את הסינון ושומרת על הפעילות שלך תקינה."),
       h("p", { class: "mut sm" }, "חיבור כזה מבזבז למערכת משאבים מיותרים, ולכן ייתכן שהאפליקציה תהיה איטית יותר או שלא כל הדברים יעבדו כמצופה."),
       h("p", {}, h("b", {}, "מומלץ: "), "לבקש מספק הסינון לפתוח את האתר ואת שרתי גוגל. כך נחזור לחיבור הישיר, המהיר והחסכוני."),
@@ -3437,15 +3437,14 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const back = h("div", { class: "back", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
   }
   function filterCapsule(close) {   // small yellow status capsule (menu + settings); a tap opens the explanation
-    return h("button", { class: "fcap" + (close ? "" : " in"), type: "button", "aria-label": "חיבור מאובטח פעיל, לחצו להרחבה", onclick: () => { close?.(); openFilterInfo(); } },
-      ico("shield"), h("b", {}, "חיבור מאובטח פעיל"), h("span", { class: "ft" }, "לחצו להרחבה"), ico("cl"));
+    return h("button", { class: "fcap" + (close ? "" : " in"), type: "button", "aria-label": "מעקף חסימה פועל, לחצו להרחבה", onclick: () => { close?.(); openFilterInfo(); } },
+      ico("shield"), h("b", {}, "מעקף חסימה פועל"), h("span", { class: "fq", "aria-hidden": "true" }, "?"));
   }
   function tMe(main) {
     const ROLE = { admin: "מנהל", instructor: "אחות אחראית", volunteer: "מתנדב" };
     const sect = (title, ...kids) => [h("h2", { class: "sec" }, title), h("div", { class: "panel setp" }, ...kids)];
     const row = (label, value, action) => h("div", { class: "kv" }, h("span", { class: "mut" }, label), h("div", { class: "kvv" }, h("b", {}, value), action || null));
-    main.append(h("h1", {}, "הגדרות"), h("div", { class: "panel pf", style: "margin-top:12px" }, h("div", { class: "av" }, ini(member.n)), h("h2", {}, member.n), h("span", { class: "chip" }, ROLE[member.role] || "חבר")));
-    if (filtered()) main.append(filterCapsule());
+    main.append(h("h1", {}, "הגדרות"), h("div", { class: "panel pf", style: "margin-top:12px" }, h("div", { class: "av" }, ini(member.n)), h("h2", {}, member.n), h("span", { class: "chip" }, ROLE[member.role] || "חבר"), ...(filtered() ? [filterCapsule()] : [])));
 
     /* my details */
     const phB = h("b", { dir: "ltr" }, member.ph || "");
