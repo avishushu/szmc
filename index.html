@@ -1416,16 +1416,12 @@ if (!FIREBASE_CONFIG.projectId) {
   /* REST-ADAPTER-BEGIN */
   const R_NAME = `projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/`, R_BASE = `https://firestore.googleapis.com/v1/${R_NAME.slice(0, -1)}`;
   const R_CODES = { PERMISSION_DENIED: "permission-denied", NOT_FOUND: "not-found", ABORTED: "aborted", FAILED_PRECONDITION: "failed-precondition", ALREADY_EXISTS: "already-exists", UNAUTHENTICATED: "unauthenticated", RESOURCE_EXHAUSTED: "resource-exhausted", INVALID_ARGUMENT: "invalid-argument", DEADLINE_EXCEEDED: "deadline-exceeded", UNAVAILABLE: "unavailable" };
-  let rPx = false;   // backup of the backup: if the direct REST address cannot be reached at all but the proxy answers, REST goes through the proxy until it fails too
   async function rFetch(url, init = {}, retry = true) {
     let r;
     try {
       const tk = await auth.currentUser.getIdToken();
-      r = await fetch(rPx ? url.replace(R_BASE, `https://${PX_HOST}/v1/${R_NAME.slice(0, -1)}`) : url, { ...init, headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, cache: "no-store" });
-    } catch (e) {
-      if (url.startsWith(R_BASE)) { if (!rPx) { rPx = true; try { return await rFetch(url, init, retry); } catch (e2) { rPx = false; throw e2; } } rPx = false; }   // direct failed -> try the proxy; the proxy failed -> back to direct for the next request   // network failure only (an HTTP error is not an exception here)
-      const er = new Error(String(e?.message || e)); er.code = e?.code || "unavailable"; throw er;
-    }
+      r = await fetch(url, { ...init, headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, cache: "no-store" });
+    } catch (e) { const er = new Error(String(e?.message || e)); er.code = e?.code || "unavailable"; throw er; }
     if (r.status === 401 && retry) { try { await auth.currentUser.getIdToken(true); } catch {} return rFetch(url, init, false); }
     if (r.ok) return r.json();
     let b = null; try { b = await r.json(); } catch {}
