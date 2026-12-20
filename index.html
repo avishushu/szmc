@@ -399,7 +399,11 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .atile b{font-size:1rem}.atile .ts{color:var(--mut);font-size:.8rem;line-height:1.35}.atile .chip{position:absolute;inset-block-start:10px;inset-inline-end:10px}
 .vhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}.vhead h1{flex:1;margin:0}.vback{width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--br);display:grid;place-items:center;flex:none}.vback .ico{width:22px;height:22px}
 .flts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.flt{border:1.5px solid var(--ln);background:var(--sf);color:inherit;border-radius:99px;padding:6px 12px;font-size:.84rem;font-weight:700;min-height:36px}.flt[aria-pressed=true]{background:var(--br);border-color:var(--br);color:var(--on)}
-.fcap{display:inline-flex;align-items:center;gap:8px;margin:10px 12px 0;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid rgba(34,164,93,.7);background:transparent;color:#22a45d;font:inherit;font-size:.85rem;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}.fcap.in{display:flex;width:fit-content;margin:12px auto 0}.fcap svg{width:16px;height:16px;flex:none}.fcap b{font-weight:600}.fcap .fq{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-inline-start:6px;border-radius:50%;border:1.5px solid currentColor;font-size:.72rem;font-weight:700;line-height:1;flex:none}.fsh p{margin:8px 0}.fsh .fbr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fdet summary{cursor:pointer;font-weight:600;margin:8px 0}.fdet ul{margin:6px 0;padding-inline-start:18px}.fdet li{margin:3px 0}.usl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.usl .chip{font-size:.72rem;padding:1px 8px}.uid{display:block;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}.item .tx{min-width:0}
+.fcap{display:inline-flex;align-items:center;gap:10px;margin:10px 12px 0;padding:8px 14px 8px 10px;border-radius:26px;border:2.5px solid #d9a100;background:transparent;color:var(--tx);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .15s}.fcap:hover{background:rgba(217,161,0,.08)}.fcap:active{transform:scale(.97);background:rgba(217,161,0,.14)}.fcap:focus-visible{outline:3px solid color-mix(in srgb,#d9a100 45%,transparent);outline-offset:2px}.fcap.in{display:flex;width:fit-content;margin:12px auto 0}.fcap .fct{display:flex;flex-direction:column;gap:2px}.fcap .fc1{display:flex;align-items:center;gap:6px;font-size:1.1rem;font-weight:800;color:var(--mn);line-height:1.2}.fcap .fc2{font-size:.78rem;font-weight:600;color:#d9a100;line-height:1.2}.fshd{width:22px;height:22px;flex:none}.fcap .fq{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-inline-start:4px;border-radius:50%;border:1.5px solid #8d97a3;color:#8d97a3;font-size:.74rem;font-weight:700;line-height:1;flex:none}
+.back.fmb{align-items:center;padding:16px;animation:fmFade .18s ease}.fmc{position:relative;display:flex;flex-direction:column;width:100%;max-width:440px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:hidden;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:fmIn .22s cubic-bezier(.2,.9,.3,1)}@keyframes fmIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}@keyframes fmFade{from{opacity:0}to{opacity:1}}
+.fmh{flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 22px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--mn) 13%,transparent),transparent)}.fmh .fmi{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--mnb);color:var(--mn)}.fmh .fmi svg{width:34px;height:34px}.fmh h2{margin:4px 0 0;font-size:1.35rem;line-height:1.25}.fmh .fmp{display:inline-block;padding:4px 14px;border-radius:999px;border:1.5px solid #d9a100;color:#c99100;font-size:.8rem;font-weight:700}.fmc .fmx{position:absolute;top:12px;left:12px}
+.fmbd{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 18px 20px;display:grid;gap:12px;align-content:start}.fms{padding:14px 16px;border-radius:16px;background:var(--bg);border:1px solid var(--ln)}.fms h3{margin:0 0 8px;font-size:.8rem;color:var(--mut);font-weight:700}.fms p{margin:0;font-size:.95rem;line-height:1.65}.fms p+p{margin-top:8px}.fml{list-style:none;margin:0;padding:0;display:grid;gap:9px}.fml li{display:flex;gap:10px;align-items:flex-start;font-size:.93rem;line-height:1.55}.fml li i{flex:none;width:7px;height:7px;border-radius:50%;background:#d9a100;margin-top:.55em}
+.fad{margin-top:12px;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--sf)}.fad summary{padding:10px 12px;font-weight:600;cursor:pointer;font-size:.9rem}.fad ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--ln)}.fad li{padding:8px 12px;display:grid;gap:2px;justify-items:start}.fad li+li{border-top:1px solid var(--ln)}.fad code{direction:ltr;unicode-bidi:isolate;font:600 .82rem/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}.fad li span{font-size:.78rem;color:var(--mut)}.fmc .btn.fbt{margin:10px 0 0;min-height:46px;font-size:.95rem}.usl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.usl .chip{font-size:.72rem;padding:1px 8px}.uid{display:block;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}.item .tx{min-width:0}
 .idrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}.idrow small{display:block}.idrow b{overflow-wrap:anywhere}
 .atile.r{border-color:var(--rd);box-shadow:0 0 0 1px var(--rd)}.atile.a{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
 nav.tabs .tab{position:relative}nav.tabs .tab.adot::after{content:"";position:absolute;top:6px;inset-inline-end:calc(50% - 20px);width:10px;height:10px;border-radius:50%;border:2px solid var(--sf);background:var(--am)}nav.tabs .tab.adot.ar::after{background:var(--rd)}
@@ -3417,28 +3421,41 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   /* banner for a VOLUNTEER whose connection runs through the bypass chain: under the profile in the settings (full) and at the top of the menu (short). It never names the technical mode */
   const filtered = () => member?.role === "volunteer" && (PX || RST);
   const FILTER_ASK = "שלום, אנא פתחו בסינון עבור המכשיר שלי את האתר imhere.study ואת שרתי גוגל הבאים: firestore.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com, www.gstatic.com, fcmregistrations.googleapis.com, firebaseinstallations.googleapis.com. הם נדרשים להפעלת אפליקציית שיבוץ המתנדבים. תודה.";
-  function openFilterInfo() {   // the full explanation, opened from the capsule
-    const close = () => back.remove();
+  const shieldOk = () => {   // shield with a check mark in its centre (colour = currentColor)
+    const N = "http://www.w3.org/2000/svg", sv = document.createElementNS(N, "svg"), p1 = document.createElementNS(N, "path"), p2 = document.createElementNS(N, "path");
+    sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("class", "fshd"); sv.setAttribute("aria-hidden", "true");
+    p1.setAttribute("d", "M12 2.6 4.6 5.6v5.9c0 4.6 3 8.4 7.4 9.9 4.4-1.5 7.4-5.3 7.4-9.9V5.6L12 2.6z"); p2.setAttribute("d", "m8.5 12.1 2.5 2.5 4.6-5");
+    for (const p of [p1, p2]) { p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "1.9"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); }
+    sv.append(p1, p2); return sv;
+  };
+  function openFilterInfo() {   // centred dialog with the full explanation, opened from the capsule
+    const onKey = ev => { if (ev.key === "Escape") close(); };
+    const close = () => { document.removeEventListener("keydown", onKey); back.remove(); };
     const diag = () => { try { localStorage.setItem("diagAt", String(Date.now())); } catch {} location.href = DIAG_URL + "?from=app&c=unavailable"; };
     const copyAsk = async () => { try { await navigator.clipboard.writeText(FILTER_ASK); toast("הנוסח הועתק"); } catch { toast("ההעתקה נכשלה"); } };
     const retry = () => { try { for (const k of ["fsProxy", "fsRest", "fsPxBad"]) localStorage.removeItem(k); } catch {} location.reload(); };
-    const addr = a => h("li", {}, h("bdi", { dir: "ltr" }, a));
-    const body = h("div", { class: "sheet fsh", role: "dialog", "aria-modal": "true", "aria-label": "מעקף חסימה פועל" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "מעקף חסימה פועל"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
-      h("p", {}, "סינון במכשיר חוסם את הגישה הישירה של הרשת לשרתי הנתונים, ולכן מבוצעת התחברות רב־שכבתית מתקדמת שעוקפת את הסינון ושומרת על הפעילות שלך תקינה."),
-      h("p", { class: "mut sm" }, "חיבור כזה מבזבז למערכת משאבים מיותרים, ולכן ייתכן שהאפליקציה תהיה איטית יותר או שלא כל הדברים יעבדו כמצופה."),
-      h("p", {}, h("b", {}, "מומלץ: "), "לבקש מספק הסינון לפתוח את האתר ואת שרתי גוגל. כך נחזור לחיבור הישיר, המהיר והחסכוני."),
-      h("details", { class: "fdet" }, h("summary", {}, "מה בדיוק לבקש מהסינון?"),
-        h("p", { class: "mut sm", style: "margin:4px 0" }, "פנו למי שמפעיל את הסינון (חברת הסינון, או מי שהגדיר אותו בטלפון) ובקשו לפתוח את הכתובות הבאות:"),
-        h("ul", {}, addr("imhere.study (כולל szmc.imhere.study)"), addr("firestore.googleapis.com (הנתונים)"), addr("identitytoolkit.googleapis.com ו-securetoken.googleapis.com (התחברות)"), addr("www.gstatic.com (רכיבי האפליקציה)"), addr("fcmregistrations.googleapis.com ו-firebaseinstallations.googleapis.com (התראות)")),
-        h("p", { class: "mut sm", style: "margin:4px 0" }, "אפשר ללחוץ על ״העתק נוסח לספק הסינון״ ולשלוח אותו כמו שהוא. אחרי שהסינון נפתח, לחצו על ״נסו חיבור רגיל״.")),
-      h("p", { class: "mut sm" }, "בכל שלב אפשר לפנות אלינו לתמיכה."),
-      h("div", { class: "fbr" }, h("button", { class: "btn", style: "margin:0", onclick: () => { close(); openContact(); } }, "פנייה לתמיכה טכנית"), h("button", { class: "btn ghost", style: "margin:0", onclick: diag }, "דף אבחון"), h("button", { class: "btn ghost", style: "margin:0", onclick: copyAsk }, "העתק נוסח לספק הסינון"), h("button", { class: "btn ghost", style: "margin:0", onclick: retry }, "נסו חיבור רגיל")));
-    const back = h("div", { class: "back", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
+    const sec = (title, ...kids) => h("section", { class: "fms" }, h("h3", {}, title), ...kids);
+    const li = t => h("li", {}, h("i"), h("span", {}, t));
+    const ad = (host, what) => h("li", {}, h("code", { dir: "ltr" }, host), h("span", {}, what));
+    const body = h("div", { class: "fmc", role: "dialog", "aria-modal": "true", "aria-labelledby": "fmT", tabindex: "-1" },
+      h("button", { class: "x fmx", "aria-label": "סגירה", onclick: close }, ico("x")),
+      h("div", { class: "fmh" }, h("div", { class: "fmi" }, shieldOk()), h("h2", { id: "fmT" }, "חיבור מאובטח"), h("span", { class: "fmp" }, "מצב מעקף חסימה")),
+      h("div", { class: "fmbd" },
+        sec("מה קורה?", h("p", {}, "זיהינו שבמכשיר מופעל סינון שחוסם את הגישה הישירה של הרשת לשרתי הנתונים של האפליקציה. כדי שתוכלו להמשיך להשתמש בה, מופעל חיבור מאובטח רב־שכבתי ומתקדם שעוקף את החסימה.")),
+        sec("מה זה אומר עבורכם?", h("ul", { class: "fml" }, li("האפליקציה ממשיכה לעבוד, אבל ייתכן שתהיה איטית יותר."), li("ייתכן שחלק מהפעולות לא יעבדו כמצופה."), li("החיבור הזה צורך למערכת משאבים מיותרים, ולכן עדיף לעבור לחיבור ישיר."))),
+        sec("מה מומלץ לעשות?", h("p", {}, "בקשו מספק הסינון לפתוח את האתר ואת שרתי גוגל. אחרי שהסינון ייפתח, האפליקציה תחזור לחיבור ישיר, מהיר וחסכוני."),
+          h("details", { class: "fad" }, h("summary", {}, "הכתובות שצריך לפתוח"),
+            h("ul", {}, ad("imhere.study", "האתר (כולל szmc.imhere.study)"), ad("firestore.googleapis.com", "נתוני האפליקציה"), ad("identitytoolkit.googleapis.com", "התחברות"), ad("securetoken.googleapis.com", "התחברות"), ad("www.gstatic.com", "רכיבי האפליקציה"), ad("fcmregistrations.googleapis.com", "התראות"), ad("firebaseinstallations.googleapis.com", "התראות"))),
+          h("button", { class: "btn ghost fbt", onclick: copyAsk }, "העתק נוסח מוכן לספק הסינון"),
+          h("button", { class: "btn ghost fbt", onclick: retry }, "הסינון נפתח? נסו חיבור ישיר")),
+        sec("זקוקים לעזרה?", h("p", {}, "בכל שלב אפשר לפנות אלינו, ונעזור לכם להתקדם."),
+          h("button", { class: "btn fbt", onclick: () => { close(); openContact(); } }, "פנייה לתמיכה טכנית"),
+          h("button", { class: "btn ghost fbt", onclick: diag }, "דף אבחון"))));
+    const back = h("div", { class: "back fmb", onclick: ev => ev.target === back && close() }, body); document.body.append(back); document.addEventListener("keydown", onKey); body.focus();
   }
-  function filterCapsule(close) {   // small yellow status capsule (menu + settings); a tap opens the explanation
-    return h("button", { class: "fcap" + (close ? "" : " in"), type: "button", "aria-label": "מעקף חסימה פועל, לחצו להרחבה", onclick: () => { close?.(); openFilterInfo(); } },
-      ico("shield"), h("b", {}, "מעקף חסימה פועל"), h("span", { class: "fq", "aria-hidden": "true" }, "?"));
+  function filterCapsule(close) {   // small status capsule (menu + settings); a tap opens the dialog
+    return h("button", { class: "fcap" + (close ? "" : " in"), type: "button", "aria-label": "חיבור מאובטח, מצב מעקף חסימה. לחצו להרחבה", onclick: () => { close?.(); openFilterInfo(); } },
+      h("span", { class: "fct" }, h("span", { class: "fc1" }, "חיבור מאובטח", shieldOk()), h("span", { class: "fc2" }, "מצב מעקף חסימה")), h("span", { class: "fq", "aria-hidden": "true" }, "?"));
   }
   function tMe(main) {
     const ROLE = { admin: "מנהל", instructor: "אחות אחראית", volunteer: "מתנדב" };
