@@ -399,7 +399,7 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .atile b{font-size:1rem}.atile .ts{color:var(--mut);font-size:.8rem;line-height:1.35}.atile .chip{position:absolute;inset-block-start:10px;inset-inline-end:10px}
 .vhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}.vhead h1{flex:1;margin:0}.vback{width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--br);display:grid;place-items:center;flex:none}.vback .ico{width:22px;height:22px}
 .flts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.flt{border:1.5px solid var(--ln);background:var(--sf);color:inherit;border-radius:99px;padding:6px 12px;font-size:.84rem;font-weight:700;min-height:36px}.flt[aria-pressed=true]{background:var(--br);border-color:var(--br);color:var(--on)}
-.fban{margin:10px 12px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(217,154,0,.45);background:rgba(217,154,0,.12);display:flex;flex-direction:column;gap:4px}.fban .fbr{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px}.fban.full{margin:12px 0 0}.fdet summary{cursor:pointer;font-weight:600;margin:6px 0}.fdet ul{margin:6px 0;padding-inline-start:18px}.fdet li{margin:3px 0}.usl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.usl .chip{font-size:.72rem;padding:1px 8px}.uid{display:block;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}.item .tx{min-width:0}
+.fcap{display:inline-flex;align-items:center;gap:8px;margin:10px 12px 0;padding:7px 12px;border-radius:999px;border:1px solid rgba(217,154,0,.55);background:rgba(217,154,0,.16);color:inherit;font:inherit;font-size:.85rem;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}.fcap.in{margin:10px 0 0}.fcap svg{width:16px;height:16px;flex:none}.fcap b{font-weight:600}.fcap .ft{opacity:.7;font-size:.76rem}.fsh p{margin:8px 0}.fsh .fbr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fdet summary{cursor:pointer;font-weight:600;margin:8px 0}.fdet ul{margin:6px 0;padding-inline-start:18px}.fdet li{margin:3px 0}.usl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.usl .chip{font-size:.72rem;padding:1px 8px}.uid{display:block;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}.item .tx{min-width:0}
 .idrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}.idrow small{display:block}.idrow b{overflow-wrap:anywhere}
 .atile.r{border-color:var(--rd);box-shadow:0 0 0 1px var(--rd)}.atile.a{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
 nav.tabs .tab{position:relative}nav.tabs .tab.adot::after{content:"";position:absolute;top:6px;inset-inline-end:calc(50% - 20px);width:10px;height:10px;border-radius:50%;border:2px solid var(--sf);background:var(--am)}nav.tabs .tab.adot.ar::after{background:var(--rd)}
@@ -2156,7 +2156,7 @@ function erudaSync() {
     const body = h("aside", { class: "drawer", role: "dialog", "aria-modal": "true", "aria-label": "תפריט" },
       h("div", { class: "dtop" }, h("span", { class: "av" }, ini(member?.n)), h("div", { class: "dwho" }, h("b", {}, member?.n || ""), h("small", {}, ROLE[member?.role] || "חבר")),
         h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
-      ...(filtered() ? [filterBanner(close)] : []),
+      ...(filtered() ? [filterCapsule(close)] : []),
       h("nav", { class: "dnav", "aria-label": "תפריט" },
         ...(member?.role === "volunteer" ? [h("button", { class: "ditem", onclick: () => { close(); openActivity(); } }, ico("list"), h("span", { class: "dtt" }, "הפעילות שלי", h("small", { class: "dsub" }, "משמרות, שעות והיסטוריה")), ico("cl"))] : []),
         h("button", { class: "ditem", onclick: () => { close(); navTab("me"); } }, ico("gear"), h("span", { class: "dtt" }, "הגדרות", h("small", { class: "dsub" }, "פרופיל, תצוגה והתראות")), ico("cl")),
@@ -3417,30 +3417,35 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   /* banner for a VOLUNTEER whose connection runs through the bypass chain: under the profile in the settings (full) and at the top of the menu (short). It never names the technical mode */
   const filtered = () => member?.role === "volunteer" && (PX || RST);
   const FILTER_ASK = "שלום, אנא פתחו בסינון עבור המכשיר שלי את האתר imhere.study ואת שרתי גוגל הבאים: firestore.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com, www.gstatic.com, fcmregistrations.googleapis.com, firebaseinstallations.googleapis.com. הם נדרשים להפעלת אפליקציית שיבוץ המתנדבים. תודה.";
-  function filterBanner(close) {
-    if (close) return h("div", { class: "fban", role: "note" }, h("b", {}, "זוהה סינון על המכשיר"),
-      h("span", { class: "mut sm" }, "האפליקציה עוקפת אותו בחיבור מתקדם, ולכן היא עלולה להיות איטית. מומלץ לבקש מהסינון לפתוח את האתר ואת שרתי גוגל."),
-      h("div", { class: "fbr" }, h("button", { class: "lnk", onclick: () => { close(); navTab("me"); } }, "פרטים והמלצות"), h("button", { class: "lnk", onclick: () => { close(); openContact(); } }, "פנייה לתמיכה")));
+  function openFilterInfo() {   // the full explanation, opened from the capsule
+    const close = () => back.remove();
     const diag = () => { try { localStorage.setItem("diagAt", String(Date.now())); } catch {} location.href = DIAG_URL + "?from=app&c=unavailable"; };
     const copyAsk = async () => { try { await navigator.clipboard.writeText(FILTER_ASK); toast("הנוסח הועתק"); } catch { toast("ההעתקה נכשלה"); } };
     const retry = () => { try { for (const k of ["fsProxy", "fsRest", "fsPxBad"]) localStorage.removeItem(k); } catch {} location.reload(); };
     const addr = a => h("li", {}, h("bdi", { dir: "ltr" }, a));
-    return h("div", { class: "fban full", role: "note" }, h("b", {}, "זוהה סינון על המכשיר"),
-      h("span", {}, "סינון במכשיר חוסם את הגישה הישירה של הרשת לשרתי הנתונים, ולכן מבוצעת התחברות רב־שכבתית מתקדמת שעוקפת את הסינון. חיבור כזה מבזבז למערכת משאבים מיותרים, והאפליקציה עלולה להיות איטית או שלא הכול יעבוד כמצופה."),
-      h("span", {}, "מומלץ לבקש מספק הסינון לפתוח את האתר ואת שרתי גוגל."),
-      h("details", { class: "fdet" }, h("summary", {}, "מה לבקש מהסינון?"),
+    const body = h("div", { class: "sheet fsh", role: "dialog", "aria-modal": "true", "aria-label": "חיבור מאובטח פעיל" }, h("div", { class: "grab" }),
+      h("div", { class: "row" }, h("h2", {}, "חיבור מאובטח פעיל"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      h("p", {}, "סינון במכשיר חוסם את הגישה הישירה של הרשת לשרתי הנתונים, ולכן מבוצעת התחברות רב־שכבתית מתקדמת שעוקפת את הסינון ושומרת על הפעילות שלך תקינה."),
+      h("p", { class: "mut sm" }, "חיבור כזה מבזבז למערכת משאבים מיותרים, ולכן ייתכן שהאפליקציה תהיה איטית יותר או שלא כל הדברים יעבדו כמצופה."),
+      h("p", {}, h("b", {}, "מומלץ: "), "לבקש מספק הסינון לפתוח את האתר ואת שרתי גוגל. כך נחזור לחיבור הישיר, המהיר והחסכוני."),
+      h("details", { class: "fdet" }, h("summary", {}, "מה בדיוק לבקש מהסינון?"),
         h("p", { class: "mut sm", style: "margin:4px 0" }, "פנו למי שמפעיל את הסינון (חברת הסינון, או מי שהגדיר אותו בטלפון) ובקשו לפתוח את הכתובות הבאות:"),
         h("ul", {}, addr("imhere.study (כולל szmc.imhere.study)"), addr("firestore.googleapis.com (הנתונים)"), addr("identitytoolkit.googleapis.com ו-securetoken.googleapis.com (התחברות)"), addr("www.gstatic.com (רכיבי האפליקציה)"), addr("fcmregistrations.googleapis.com ו-firebaseinstallations.googleapis.com (התראות)")),
         h("p", { class: "mut sm", style: "margin:4px 0" }, "אפשר ללחוץ על ״העתק נוסח לספק הסינון״ ולשלוח אותו כמו שהוא. אחרי שהסינון נפתח, לחצו על ״נסו חיבור רגיל״.")),
-      h("span", { class: "mut sm" }, "בכל שלב אפשר לפנות לתמיכה."),
-      h("div", { class: "fbr" }, h("button", { class: "btn", style: "margin:0", onclick: () => openContact() }, "פנייה לתמיכה טכנית"), h("button", { class: "btn ghost", style: "margin:0", onclick: diag }, "דף אבחון"), h("button", { class: "btn ghost", style: "margin:0", onclick: copyAsk }, "העתק נוסח לספק הסינון"), h("button", { class: "btn ghost", style: "margin:0", onclick: retry }, "נסו חיבור רגיל")));
+      h("p", { class: "mut sm" }, "בכל שלב אפשר לפנות אלינו לתמיכה."),
+      h("div", { class: "fbr" }, h("button", { class: "btn", style: "margin:0", onclick: () => { close(); openContact(); } }, "פנייה לתמיכה טכנית"), h("button", { class: "btn ghost", style: "margin:0", onclick: diag }, "דף אבחון"), h("button", { class: "btn ghost", style: "margin:0", onclick: copyAsk }, "העתק נוסח לספק הסינון"), h("button", { class: "btn ghost", style: "margin:0", onclick: retry }, "נסו חיבור רגיל")));
+    const back = h("div", { class: "back", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
+  }
+  function filterCapsule(close) {   // small yellow status capsule (menu + settings); a tap opens the explanation
+    return h("button", { class: "fcap" + (close ? "" : " in"), type: "button", "aria-label": "חיבור מאובטח פעיל, לחצו להרחבה", onclick: () => { close?.(); openFilterInfo(); } },
+      ico("shield"), h("b", {}, "חיבור מאובטח פעיל"), h("span", { class: "ft" }, "לחצו להרחבה"), ico("cl"));
   }
   function tMe(main) {
     const ROLE = { admin: "מנהל", instructor: "אחות אחראית", volunteer: "מתנדב" };
     const sect = (title, ...kids) => [h("h2", { class: "sec" }, title), h("div", { class: "panel setp" }, ...kids)];
     const row = (label, value, action) => h("div", { class: "kv" }, h("span", { class: "mut" }, label), h("div", { class: "kvv" }, h("b", {}, value), action || null));
     main.append(h("h1", {}, "הגדרות"), h("div", { class: "panel pf", style: "margin-top:12px" }, h("div", { class: "av" }, ini(member.n)), h("h2", {}, member.n), h("span", { class: "chip" }, ROLE[member.role] || "חבר")));
-    if (filtered()) main.append(filterBanner());
+    if (filtered()) main.append(filterCapsule());
 
     /* my details */
     const phB = h("b", { dir: "ltr" }, member.ph || "");
