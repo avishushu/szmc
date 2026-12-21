@@ -404,8 +404,8 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .fmc>.fmx{position:absolute;top:12px;left:12px;z-index:3}.fmh{flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 22px 14px;background:linear-gradient(180deg,color-mix(in srgb,var(--mn) 14%,transparent),transparent)}.fmh .fmi{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--mnb);color:var(--mn);box-shadow:0 0 0 7px color-mix(in srgb,var(--mn) 12%,transparent)}.fmh .fmi svg{width:36px;height:36px}.fmh h2{margin:8px 0 0;font-size:1.45rem;font-weight:800;line-height:1.2}.fmh .fmp{display:inline-block;padding:4px 14px;border-radius:999px;border:2px solid #d9a100;color:#c99100;font-size:.82rem;font-weight:700}
 @media (max-height:720px){.fmh{padding:18px 20px 8px;gap:4px}.fmh .fmi{width:46px;height:46px;box-shadow:0 0 0 5px color-mix(in srgb,var(--mn) 12%,transparent)}.fmh .fmi svg{width:26px;height:26px}.fmh h2{margin-top:4px;font-size:1.25rem}}
 .fmsc{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.fmtabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px 12px;background:var(--sf)}.fmtab{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;border:1.5px solid transparent;background:var(--bg);color:var(--mut);font:inherit;font-size:.92rem;font-weight:600;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s,transform .1s}.fmtab:active{transform:scale(.98)}.fmtab .fqn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--br);font-size:.76rem;font-weight:800}.fmtab[aria-selected=true]{background:color-mix(in srgb,var(--br) 12%,var(--sf));border-color:color-mix(in srgb,var(--br) 55%,transparent);color:var(--tx);font-weight:700}.fmtab[aria-selected=true] .fqn{background:var(--br);color:var(--on)}
-.fmpane{min-height:200px;padding:8px 20px 24px;animation:fmDown .2s ease}.fmpane h3{margin:0 0 14px;font-size:1.3rem;font-weight:800;line-height:1.25}.fmpane h4{margin:16px 0 6px;font-size:1rem;font-weight:700;line-height:1.3}.fmpane h4:first-of-type{margin-top:0}.fmpane p{margin:0;font-size:.95rem;line-height:1.7;color:var(--mut)}.fmpane p+p{margin-top:8px}
-.fml{list-style:none;margin:0;padding:0;display:grid;gap:10px}.fml li{display:grid;gap:3px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--ln)}.fml li b{font-size:.98rem}.fml li span{font-size:.92rem;line-height:1.6;color:var(--mut)}
+.fmpane{min-height:200px;padding:8px 20px 24px;animation:fmDown .2s ease}.fmpane h3{margin:0 0 14px;font-size:1.3rem;font-weight:800;line-height:1.25}.fmpane h4{margin:16px 0 6px;font-size:1rem;font-weight:700;line-height:1.3;color:var(--br)}.fmpane h4:first-of-type{margin-top:0}.fmpane p{margin:0;font-size:.95rem;line-height:1.7;color:var(--mut)}.fmpane p+p{margin-top:8px}
+.fml{list-style:none;margin:0;padding:0;display:grid;gap:10px}.fml li{display:grid;gap:3px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--ln)}.fml li b{font-size:.98rem;color:var(--br)}.fml li span{font-size:.92rem;line-height:1.6;color:var(--mut)}
 .fad{margin-top:12px;border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--bg)}.fad summary{padding:11px 14px;font-weight:600;cursor:pointer;font-size:.9rem}.fad ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--ln)}.fad li{padding:8px 14px;display:grid;gap:2px;justify-items:start}.fad li+li{border-top:1px solid var(--ln)}.fad code{direction:ltr;unicode-bidi:isolate;font:600 .82rem/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}.fad li span{font-size:.78rem;color:var(--mut)}
 .fmc .btn.fbt{margin:10px 0 0;min-height:48px;border:0;border-radius:14px;font-size:.95rem;font-weight:700;gap:8px;transition:transform .1s}.fmc .btn.fbt svg{width:18px;height:18px;flex:none}.fmc .btn.fbt:active{transform:scale(.985)}.fmc .btn.fbt:not(.ghost){background:var(--br);color:var(--on);box-shadow:0 6px 16px color-mix(in srgb,var(--br) 32%,transparent)}.fmc .btn.fbt.ghost{background:var(--tint);color:var(--br)}.usl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.usl .chip{font-size:.72rem;padding:1px 8px}.uid{display:block;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem}.item .tx{min-width:0}
 .idrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}.idrow small{display:block}.idrow b{overflow-wrap:anywhere}
@@ -768,11 +768,12 @@ main.hm button.stat:active{background:var(--tint)}
 main.hm .hinf{display:flex;justify-content:space-between;align-items:center;margin:10px 6px 0}
 main.hm .day:not(:disabled):active{transform:none}
 /* shortage backgrounds + green outline for my own shifts (same colors as before, drawn inside the cell so the grid lines stay intact) */
-main.hm .day.s1{box-shadow:inset 0 0 0 1px var(--am)}
-main.hm .day.s2{background:var(--rdb);box-shadow:inset 0 0 0 1px var(--rd)}
-main.hm .day.mine{box-shadow:inset 0 0 0 2px var(--mn)}
-main.hm .day.mine.s1{box-shadow:inset 0 0 0 2px var(--mn),inset 0 0 0 3px var(--am)}
-main.hm .day.mine.s2{box-shadow:inset 0 0 0 2px var(--mn),inset 0 0 0 3px var(--rd)}
+/* one color per day: green (my shift) wins over shortage */
+main.hm .day.s2{background:var(--rdb)}
+main.hm .day.mine{background:var(--mnb)}
+main.hm .day.mine.mine{box-shadow:none}
+main.hm .day:is(.s1,.s2):not(.mine)::before{content:"";position:absolute;inset:1px;border:1.5px solid var(--am);pointer-events:none;z-index:1;box-sizing:border-box}
+main.hm .day.s2:not(.mine)::before{border-color:var(--rd)}
 /* month grid: every cell enclosed on 4 sides; past days fade content only, borders stay full strength */
 main.hm{--gw:color-mix(in srgb,var(--gl) 45%,transparent);--gs:color-mix(in srgb,var(--mut) 70%,var(--sf))}
 /* no outer left/right vertical lines; lines between inactive cells are weak; active days + weekday header get a strong 4-side outline */
@@ -782,9 +783,15 @@ main.hm .grid:not(.wkv)>.wd::after,main.hm .grid:not(.wkv)>.day:not(.past):not(:
 main.hm .grid:not(.wkv)>:nth-child(7n+1):is(.wd,.day)::after{right:0;border-right:0}
 main.hm .grid:not(.wkv)>:nth-child(7n):is(.wd,.day)::after{left:0;border-left:0}
 main.hm .day.past,main.hm .day:disabled{opacity:1}
-main.hm .day.past.s2{background:color-mix(in srgb,var(--rdb) 50%,transparent)}
-main.hm .day.past.s1:not(.mine){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--am) 50%,transparent)}
-main.hm .day.past.s2:not(.mine){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rd) 50%,transparent)}
+main.hm .day.past.s2:not(.mine){background:color-mix(in srgb,var(--rdb) 50%,transparent)}
+main.hm .day.past.s1:not(.mine)::before{border-color:color-mix(in srgb,var(--am) 50%,transparent)}
+main.hm .day.past.s2:not(.mine)::before{border-color:color-mix(in srgb,var(--rd) 50%,transparent)}
+/* green replaces the cell outline itself, above the neighbours' grey outlines */
+main.hm .grid:not(.wkv)>.day.mine.mine.mine::after{content:"";position:absolute;inset:-1px;border:2px solid var(--mn);pointer-events:none;z-index:3;box-sizing:border-box}
+main.hm .grid:not(.wkv)>.day.mine.mine.mine:nth-child(7n+1)::after{right:0}
+main.hm .grid:not(.wkv)>.day.mine.mine.mine:nth-child(7n)::after{left:0}
+main.hm .grid:not(.wkv)>.day.past.mine.mine.mine::after{border-color:color-mix(in srgb,var(--mn) 55%,var(--sf))}
+main.hm .day.past.mine{background:color-mix(in srgb,var(--mnb) 60%,transparent)}
 /* month swipe: vertical scrolling stays native, horizontal drags belong to the calendar */
 main.hm .mcard{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 
@@ -1677,7 +1684,12 @@ if (!FIREBASE_CONFIG.projectId) {
       if (!d.code || d.code.length > 40) return void (msg.textContent = "הזן קוד הצטרפות.");
       if (!consent.checked) return void (msg.textContent = "יש לאשר את תנאי השימוש ומדיניות הפרטיות.");
       busy(btn, true); msg.textContent = "";
-      try { const emp = (user.email || "").replace(MAIL, ""); await setDoc(doc(db, NS + "_requests", user.uid), { ...d, ...(V.emp(emp) ? { emp } : {}), consent: true, ts: serverTimestamp() }); screenPending(); }
+      try {
+        const emp = (user.email || "").replace(MAIL, ""), rq = doc(db, NS + "_requests", user.uid), base = { ...d, consent: true, ts: serverTimestamp() };
+        try { await setDoc(rq, V.emp(emp) ? { ...base, emp } : base); }
+        catch (er) { if (er?.code !== "permission-denied" || !V.emp(emp)) throw er; await setDoc(rq, base); }   // Rules without the emp field (not published yet): register without it; the member reports it after approval
+        screenPending();
+      }
       catch { msg.textContent = "השליחה נכשלה. בדוק את קוד ההצטרפות ונסה שוב."; busy(btn, false); }
     } },
       fld("שם מלא", null, f.n), fld("טלפון", "יוצג לחברי הקבוצה", f.ph), fld("תעודת זהות", "לאימות זהות בלבד, לא מוצגת לאחרים", f.id),
