@@ -819,6 +819,22 @@ main.hm .day.past .cp :is(i,u).p2:not(.hf){background:color-mix(in srgb,var(--rd
 .abp details{background:var(--sf);border-bottom:1px solid var(--ln);padding:0 14px}.abp summary{padding:14px 0;font-weight:700;cursor:pointer}.abp details p{padding-bottom:14px;color:var(--mut)}
 .abk2{display:block;text-align:center;color:var(--br);padding:8px}
 .abp footer{position:sticky;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ln)}.abp footer .btn{width:100%;display:flex;justify-content:center;align-items:center;gap:8px}.abp footer .ico{width:18px;height:18px}
+.dya .dyx,.dyx{color:var(--rd)}
+/* staff shortages: the capsule button is framed and as tall as the row */
+.gcs .gln .gcb{align-items:center;box-sizing:border-box;height:40px;padding:2px;border:1.5px solid var(--br);border-radius:99px}
+.gcs .gln .gcp{width:84px;height:33px;border-radius:17px}
+.gcs .gln .gcp .cn{font-size:.95rem}
+.gcs .gcb:active{transform:scale(.95)}
+/* shortage editor: close button in the top-left corner, one pill save button */
+.dlg.ge{position:relative}
+.dlg.ge .gex{position:absolute;top:12px;left:12px;z-index:3;width:38px;height:38px;padding:0;border:1px solid var(--ln);border-radius:50%;background:var(--sf);color:var(--tx);display:grid;place-items:center;cursor:pointer}
+.dlg.ge .gex .ico{width:19px;height:19px}.dlg.ge .gex:disabled{opacity:.4}
+.dlg.ge .dact{display:block;margin-top:16px}
+.dlg.ge .dact .btn.ok{position:relative;width:100%;height:56px;border-radius:99px;font-size:1.05rem;font-weight:800;background:var(--br);border:0;color:var(--on);box-shadow:0 8px 20px -8px var(--br)}
+.dlg.ge .dact .btn.ok::after{content:"✓";position:absolute;left:6px;top:6px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sf);color:var(--br)}
+.dlg.ge .dact .btn.ok:disabled{opacity:1;background:var(--sf);color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--ln)}
+.dlg.ge .dact .btn.ok:disabled::after{background:var(--tint);color:var(--mut)}
+.dlg.ge .dact .btn.ok:active:not(:disabled){transform:scale(.98)}
 /* month swipe: vertical scrolling stays native, horizontal drags belong to the calendar */
 main.hm .mcard{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 
@@ -2739,7 +2755,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     };
     const dirtyList = () => L.filter(z => { const d = drafts.get(keyOf(z)); return d && dirty(d); });
     let push = true, saving = false, anim = false;
-    const err = h("p", { class: "msg", role: "alert" }), no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול"), pushBox = h("div");
+    const err = h("p", { class: "msg", role: "alert" }), no = h("button", { class: "gex", type: "button", "aria-label": "סגירה", onclick: () => cf.remove() }, ico("x")), pushBox = h("div");
     const grewOne = (z, d) => { const c = live(z)?.cnt || {}; return ["a", "b"].some(x => Math.max(0, d[x] - (c[x] ?? 0)) > Math.max(0, d[x + "0"] - (c[x] ?? 0))); };   // an OPEN shortage appeared (a filled one needs no push)
     const grew = () => dirtyList().some(z => grewOne(z, drafts.get(keyOf(z))));
     const foot = () => { const n = dirtyList().length; ok.disabled = !n || saving; ok.textContent = n > 1 ? `שמור ${n} משמרות` : "שמור"; const g = grew(), sw = pushSwitch(push, v => { push = v; }, g ? "אפשר גם לשמור בלי להתריע" : "זמינה כשמוסיפים חוסר"); sw.querySelector("input").disabled = !g; sw.classList.toggle("off", !g); pushBox.replaceChildren(sw); };
@@ -2833,7 +2849,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     });
     stage.addEventListener("pointercancel", () => { const was = on && drag; on = false; drag = false; if (was) settle(); });
     const dlg = h("div", { class: "dlg ge", role: "dialog", "aria-modal": "true", "aria-label": "עריכת חוסרים", tabindex: "-1", onkeydown: e => { if (e.key === "ArrowLeft") { e.preventDefault(); goN(); } else if (e.key === "ArrowRight") { e.preventDefault(); goP(); } else if (e.key === "Escape" && !saving) cf.remove(); } },
-      head, h("div", { class: "gecard" }, up, wrap, dn, lb), tgl, hint, pushBox, err, h("div", { class: "dact" }, ok, no));
+      no, head, h("div", { class: "gecard" }, up, wrap, dn, lb), tgl, hint, pushBox, err, h("div", { class: "dact" }, ok));
     const cf = h("div", { class: "back cf", onclick: e => e.target === cf && !saving && !dirtyList().length && cf.remove() }, dlg);
     document.body.append(cf); build(); dlg.focus();
     if (L.length > 1 && !geNudged) { geNudged = true; anim = true; const dx = idx + 1 < L.length ? 30 : -30; setTimeout(() => { if (!cf.isConnected) return; pos(dx, true); setTimeout(() => { pos(0, true); setTimeout(() => { anim = false; }, 320 * SP); }, 300 * SP); }, 450); }   // a short peek towards the neighbour, once
@@ -4888,7 +4904,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
           p.sw && !me && canTake ? h("button", { class: "dyb", type: "button", disabled: off, onclick: () => confirmTake({ id, k, y, m, d, i, st }, pu, p, reopen) }, "קח") : null,
           me && !blocked ? h("button", { class: "dyb", type: "button", disabled: off, onclick: () => confirmSwap(!mine.sw) }, mine.sw ? "בטל מסירה" : "החלף") : null,
           p.ph ? contactBtns(p.ph, p.n) : null,
-          h("button", { class: "dyx", type: "button", "aria-label": `הסר את ${p.n} מהמשמרת`, onclick: () => confirmPerson(i, pu, p) }, ico("x")));
+          h("button", { class: "dyx", type: "button", "aria-label": `הסר את ${p.n} מהמשמרת`, onclick: () => confirmPerson(i, pu, p) }, ico("trash")));
       });
       panels[i] = h("section", { class: "spanel dyc" + (ended ? " end" : ""), id: `${sid}p${i}`, role: "group", "aria-label": NAMES[i] },
         h("div", { class: "dyt" },
