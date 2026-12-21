@@ -970,6 +970,23 @@ main.hm .wnone{font-size:.82rem;color:var(--mut)}
 main.hm .wss{font-size:.78rem;font-weight:800;white-space:nowrap;color:var(--mut)}
 main.hm .wss.s1{color:var(--am)}
 main.hm .wss.s2{color:var(--rd)}
+
+/* settings screen: navy header with the logo, category list, one sheet per category */
+.sthero{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#14213d;color:#fff;border-radius:22px;padding:22px 16px}
+.sthero img{border-radius:20px;background:#fff}.sthero h1{margin:8px 0 2px;color:#fff;font-size:1.35rem}.sthero span{font-size:.85rem;opacity:.75}
+.stcard{background:var(--sf);border:1px solid var(--ln);border-radius:18px;overflow:hidden;margin-top:14px}
+.stit{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.stit+.stit{border-top:1px solid var(--ln)}.stit:active{background:var(--tint)}.stit>svg{width:18px;height:18px;color:var(--mut);flex:none}
+.stic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--br);flex:none}.stic svg{width:20px;height:20px}
+.sttx{flex:1;min-width:0}.sttx b{display:block}.sttx small{display:block;color:var(--mut);font-size:.8rem}
+.stout{width:100%;min-height:52px;margin-top:14px;border:1px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--rd);font:inherit;font-weight:700;cursor:pointer}
+.stflt{display:flex;justify-content:center;margin-top:12px}
+.leadbox{margin-top:10px;padding:12px 14px;border:1px solid var(--ln);border-radius:14px;text-align:center}
+.leadbox input.lead{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:6px 0 0;padding:0;border:0;background:none;box-shadow:none;touch-action:pan-y}
+input.lead::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to left,var(--br) var(--p),var(--ln) var(--p))}
+input.lead::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--br)}
+input.lead::-moz-range-track{height:6px;border-radius:3px;background:var(--ln)}input.lead::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--br)}
+.ticks{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mut)}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -3534,7 +3551,17 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         if (member?.role !== "instructor") {
           kids.push(swt("עדכוני שיבוץ", "כשהצוות מסיר אותי ממשמרת או משבץ אותי", p.staffAlerts.enabled, i => up({ staffAlerts: { enabled: i.checked } })));
           kids.push(swt("תזכורת לפני משמרת", "למשמרות שאני רשום אליהן", sr.enabled, i => up({ shiftReminder: { enabled: i.checked } })));
-          if (sr.enabled) kids.push(h("div", { class: "seg", role: "radiogroup", "aria-label": "כמה זמן לפני המשמרת" }, ...PUSH_LEADS.map(([m, l]) => h("button", { class: "so", role: "radio", "aria-checked": String(sr.minutesBefore === m), onclick: () => sr.minutesBefore !== m && up({ shiftReminder: { minutesBefore: m } }) }, l, h("small", {}, "לפני המשמרת")))));
+          if (sr.enabled) {   // reminder rail: the label follows the thumb, the write happens only on release
+          const at = Math.max(0, PUSH_LEADS.findIndex(([m]) => m === sr.minutesBefore));
+          const out = h("b", {}, PUSH_LEADS[at][1] + " לפני המשמרת");
+          const rng = h("input", { type: "range", class: "lead", min: "0", max: String(PUSH_LEADS.length - 1), step: "1", "aria-label": "כמה זמן לפני המשמרת" });
+          rng.value = String(at); rng.setAttribute("aria-valuetext", out.textContent);
+          const fill = () => rng.style.setProperty("--p", (rng.value / (PUSH_LEADS.length - 1)) * 100 + "%"); fill();
+          rng.addEventListener("input", () => { out.textContent = PUSH_LEADS[rng.value][1] + " לפני המשמרת"; rng.setAttribute("aria-valuetext", out.textContent); fill(); });
+          rng.addEventListener("change", () => { const m = PUSH_LEADS[rng.value][0]; if (m !== sr.minutesBefore) up({ shiftReminder: { minutesBefore: m } }); });
+          rng.addEventListener("touchstart", e => e.stopPropagation(), { passive: true });   // dragging the thumb must not drag the sheet
+          kids.push(h("div", { class: "leadbox" }, out, rng, h("div", { class: "ticks" }, ...PUSH_LEADS.map(([, l]) => h("span", {}, l)))));
+        }
         }
         if (member?.role !== "instructor") kids.push(swt("התראות על חוסרים", "כשמדריך שולח התראה על משמרת שחסרים בה מתנדבים", p.gapAlert.enabled, i => up({ gapAlert: { enabled: i.checked } })));
         if (isStaff()) kids.push(swt("הרשמות וביטולים של מתנדבים", member?.role === "instructor" ? "כשמתנדב נרשם למשמרת, מבטל או משנה הרשמה, וכשחוסר אוייש" : "כשמתנדב נרשם למשמרת, מבטל או משנה הרשמה, וכשהצוות משבץ, מסיר או מעלה חוסר", p.volChanges.enabled, i => up({ volChanges: { enabled: i.checked } })));
@@ -3596,28 +3623,45 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const ROLE = { admin: "מנהל", instructor: "אחות אחראית", volunteer: "מתנדב" };
     const sect = (title, ...kids) => [h("h2", { class: "sec" }, title), h("div", { class: "panel setp" }, ...kids)];
     const row = (label, value, action) => h("div", { class: "kv" }, h("span", { class: "mut" }, label), h("div", { class: "kvv" }, h("b", {}, value), action || null));
-    main.append(h("h1", {}, "הגדרות"), h("div", { class: "panel pf", style: "margin-top:12px" }, h("div", { class: "av" }, ini(member.n)), h("h2", {}, member.n), h("span", { class: "chip" }, ROLE[member.role] || "חבר"), ...(filtered() ? [filterCapsule()] : [])));
+    const openSet = (title, nodes, onClose) => {   // one category = one sheet (same pattern as the phone sheet)
+      const close = () => { back.remove(); onClose?.(); };
+      const body = h("div", { class: "sheet stsh", role: "dialog", "aria-modal": "true", "aria-label": title }, h("div", { class: "grab" }),
+        h("div", { class: "row" }, h("h2", {}, title), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))), ...nodes);
+      const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
+    };
+    const item = (icon, title, sub, open) => { const sm = h("small", {}, sub()); return h("button", { class: "stit", type: "button", onclick: () => open(() => { sm.textContent = sub(); }) },
+      h("span", { class: "stic" }, ico(icon)), h("span", { class: "sttx" }, h("b", {}, title), sm), ico("cl")); };
+    const pushState = () => pushSupported() && Notification.permission !== "denied" && pushOn() ? "פעילות במכשיר הזה" : "כבויות במכשיר הזה";
+    const themeName = () => ({ light: "בהיר", dark: "כהה" })[window.szTheme?.get()] || "לפי המכשיר";
 
-    /* my details */
-    const phB = h("b", { dir: "ltr" }, member.ph || "");
-    const detail = h("div", { class: "kv" }, h("span", { class: "mut" }, "טלפון"), h("div", { class: "kvv" }, phB, h("button", { class: "lnk", onclick: () => openPhone(() => { phB.textContent = member.ph; }) }, "שינוי")));
-    main.append(...sect("הפרטים שלי", row("שם", member.n), detail, row("תפקיד", ROLE[member.role] || "חבר", h("span", { class: "chip" }, GROUPS[GROUP] || GROUP)),
-      row("מספר עובד", h("bdi", { dir: "ltr" }, (user?.email || "").replace(MAIL, "")), null),
-      h("p", { class: "mut sm", style: "margin:6px 0 2px" }, "השם והטלפון מוצגים לחברי הקבוצה. לשינוי השם פנה למנהל.")));
+    const openMe = done => {
+      const phB = h("b", { dir: "ltr" }, member.ph || "");
+      openSet("פרטים אישיים", [h("div", { class: "setp" }, row("שם", member.n),
+        h("div", { class: "kv" }, h("span", { class: "mut" }, "טלפון"), h("div", { class: "kvv" }, phB, h("button", { class: "lnk", onclick: () => openPhone(() => { phB.textContent = member.ph; done(); }) }, "שינוי"))),
+        row("תפקיד", ROLE[member.role] || "חבר", h("span", { class: "chip" }, GROUPS[GROUP] || GROUP)),
+        row("מספר עובד", h("bdi", { dir: "ltr" }, empNo), null),
+        h("p", { class: "mut sm" }, "השם והטלפון מוצגים לחברי הקבוצה. לשינוי השם פנה למנהל."))], done);
+    };
+    const openTheme = done => {
+      const seg = h("div", { class: "seg s3", role: "radiogroup", "aria-label": "מצב תצוגה" });
+      const paintTheme = () => { const now = window.szTheme?.get() || "system";
+        seg.replaceChildren(...[["light", "בהיר"], ["dark", "כהה"], ["system", "מערכת"]].map(([v, l]) => h("button", { class: "so", role: "radio", "aria-checked": String(now === v),
+          onclick: () => { window.szTheme?.set(v); paintTheme(); done(); seg.querySelector("[aria-checked=true]")?.focus(); } }, l))); };
+      paintTheme();
+      openSet("תצוגה", [h("p", { class: "mut sm" }, "בהיר, כהה, או לפי הגדרת המכשיר. הבחירה נשמרת במכשיר הזה."), seg], done);
+    };
+    const openOut = () => openSet("יציאה מהחשבון", [h("p", { class: "mut sm" }, "לצאת מהחשבון במכשיר הזה?"),
+      h("button", { class: "btn", onclick: async e => { const b = e.currentTarget; busy(b, true); try { mem.clear(); await pushDetach(); await signOut(auth); b.closest(".back")?.remove(); } finally { busy(b, false); } } }, "יציאה מהחשבון")]);
 
-    /* display */
-    const seg = h("div", { class: "seg s3", role: "radiogroup", "aria-label": "מצב תצוגה" });
-    const paintTheme = () => { const now = window.szTheme?.get() || "system";
-      seg.replaceChildren(...[["light", "בהיר"], ["dark", "כהה"], ["system", "מערכת"]].map(([v, l]) => h("button", { class: "so", role: "radio", "aria-checked": String(now === v),
-        onclick: () => { window.szTheme?.set(v); paintTheme(); seg.querySelector("[aria-checked=true]")?.focus(); } }, l))); };
-    paintTheme();
-    main.append(...sect("תצוגה", h("p", { class: "mut sm", style: "margin:0 0 10px" }, "בהיר, כהה, או לפי הגדרת המכשיר. הבחירה נשמרת במכשיר הזה."), seg));
-
-    /* push notifications */
-    main.append(...sect("התראות", pushSettings()));
-
-    /* account */
-    main.append(...sect("חשבון", h("button", { class: "btn ghost", style: "margin:0", onclick: async e => { const b = e.currentTarget; busy(b, true); try { mem.clear(); await pushDetach(); await signOut(auth); } finally { busy(b, false); } } }, "יציאה מהחשבון")));
+    const empNo = (user?.email || "").replace(MAIL, "");
+    main.append(h("div", { class: "sthero" }, h("img", { src: "icons/icon-192.png", alt: "", width: "76", height: "76" }), h("h1", {}, "הגדרות"),
+        h("b", {}, member.n), h("span", {}, `${ROLE[member.role] || "חבר"} · ${GROUPS[GROUP] || GROUP}`)),
+      ...(filtered() ? [h("div", { class: "stflt" }, filterCapsule())] : []),
+      h("div", { class: "stcard" },
+        item("user", "פרטים אישיים", () => member.ph || "שם, טלפון ומספר עובד", openMe),
+        item("bell", "התראות", pushState, done => openSet("התראות", [pushSettings()], done)),
+        item("sun", "תצוגה", themeName, openTheme)),
+      h("button", { class: "stout", type: "button", onclick: openOut }, "יציאה מהחשבון"));
   }
 
   let brdSel = null, brdSelW = 0;   // week view: selected day (index 0-6) and the week it belongs to
@@ -3910,7 +3954,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const supBox = h("div", { class: "list" }), supBtn = h("button", { class: "b2 fill" }, "רענון"); let sup = [];
     const supRender = () => supBox.replaceChildren(...(sup.length ? sup.map(x => { const e = dir[x.uid] || {}, nm = e.n || x.n || "משתמש", l = x.msgs[x.msgs.length - 1]; return h("div", { class: "panel rq supc", role: "button", tabindex: "0", onclick: async e => { const b = e.currentTarget; if (b.disabled) return; busy(b, true); try { await ensureDir(); openThread(x); } finally { busy(b, false); } } },
       h("div", { class: "row2" }, h("b", {}, nm), h("span", { class: "mut sm" }, fmtT(x.ts))),
-      h("p", { class: "supt" }, (l.f === "a" ? "תשובה: " : "") + l.t.slice(0, 120)), h("div", { class: "trow" }, FLOWS[x.fl] ? h("span", { class: "tag cat" }, FLOWS[x.fl].chip) : null, l.f === "u" ? h("span", { class: "tag" }, "ממתין לתשובה") : null)); }) : [empty("check", "אין שיחות פתוחות", "שיחות חדשות יופיעו כאן אחרי טעינה.")]));
+      h("p", { class: "supt" }, (l.f === "a" ? "הצוות: " : "") + l.t.slice(0, 120)), h("div", { class: "trow" }, FLOWS[x.fl] ? h("span", { class: "tag cat" }, FLOWS[x.fl].chip) : null, l.f === "u" ? h("span", { class: "tag" }, "ממתין לתשובה") : null)); }) : [empty("check", "אין שיחות פתוחות", "שיחות חדשות יופיעו כאן אחרי טעינה.")]));
     function openThread(x) {
       const close = () => back.remove(), e = dir[x.uid] || {}, nm = e.n || x.n || "משתמש", ref = doc(db, NS, x.g, "support", x.uid);
       const tI = h("textarea", { rows: "1", maxlength: "500", placeholder: "כתבו תשובה…", "aria-label": "תשובה" }), msg = h("p", { class: "msg", role: "alert" }, ""), box = h("div", { class: "cbox" });
@@ -4181,7 +4225,7 @@ const sysShow = async () => {
 sysBtn.onclick = sysShow;
 const tool = (t, ...k) => h("div", { class: "panel tool" }, h("b", {}, t), ...k);
 /* max volunteers per half-shift: nodes built once; the real value is read only when that screen opens, the apply button stays locked until then */
-let capVal = 4, capAsked = false, supLoaded = false, sysAt = 0, dirOk = false, reqOk = false, monOk = false;
+let capVal = 4, capAsked = false, sysAt = 0, dirOk = false, reqOk = false, monOk = false;
 const capNum = h("b", {}, "4"), capMsg = h("p", { class: "msg", role: "alert" });
 const capMv = n => () => { capVal = Math.min(30, Math.max(1, capVal + n)); capNum.textContent = String(capVal); };
 const capMinus = h("button", { "aria-label": "הפחת", disabled: true, onclick: capMv(-1) }, "−"), capPlus = h("button", { "aria-label": "הוסף", disabled: true, onclick: capMv(1) }, "+");
@@ -4229,7 +4273,7 @@ const view = (title, extra, ...kids) => { adminBack = home; page.replaceChildren
 const refB = fn => h("button", { class: "lnk", onclick: fn }, "רענון");
 
 const vSys = () => { view("מצב מערכת", sysBtn, sysBox); if (Date.now() - sysAt > 12e4) { sysAt = Date.now(); sysShow(); } };
-const vSup = () => { view("פניות משתמשים", null, h("div", { class: "acts2 one" }, supBtn), supBox); if (!supLoaded) { supLoaded = true; supBtn.click(); } };
+const vSup = () => { view("פניות משתמשים", null, h("div", { class: "acts2 one" }, supBtn), supBox); supBtn.click(); };   // reload on every entry: a member may have replied since the last load
 const loadReqs = async () => { reqBox.replaceChildren(loading()); if (await ensureReqs()) renderReqs(); else failBox(reqBox); };
 const vReq = () => { view("בקשות הצטרפות", refB(() => loadReqs()), reqBox); if (!reqOk) loadReqs(); else renderReqs(); };
 const loadMem = async force => { memBox.replaceChildren(loading()); if (await ensureDir()) { renderMem(); loadUsX(force); } else failBox(memBox); };
