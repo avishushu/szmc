@@ -383,7 +383,7 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .gg.sw .gr{align-items:center}.swn{min-width:0;cursor:pointer;border-radius:10px}.swn b{display:block;line-height:1.25;font-size:.92rem}.swn small{display:block;color:var(--mut);font-size:.78rem}.gg.sw .b2{min-height:34px;padding:4px 14px;border-radius:10px;font-size:.82rem}
 .gsd summary{cursor:pointer;list-style:none}.gsd summary::-webkit-details-marker{display:none}.gsd summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.gsd[open] summary::after{transform:rotate(-135deg)}.gsd .gg{margin-top:0}
 .gstat{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.gst{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:40px;padding:0 8px 0 14px;border:1px solid var(--ln);background:var(--sf);border-radius:99px;color:var(--tx);font-size:.86rem;font-weight:700}.gst b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:var(--bg);font-size:.78rem;font-weight:800}.gst.ok b{color:var(--mn)}.gst.o b{color:var(--rd)}.gst[aria-pressed=true]{background:var(--br);border-color:var(--br);color:var(--on)}.gst[aria-pressed=true] b{background:color-mix(in srgb,var(--on) 22%,transparent);color:var(--on)}
-.hf{color:var(--rd);font-weight:800}.pill.hf{color:var(--rd)}
+.hf{color:var(--rd);font-weight:800}.pill.hf{color:var(--on)}
 .gtop{display:flex;align-items:center;justify-content:space-between;gap:12px}.fab{width:46px;height:46px;border-radius:50%;border:0;background:var(--br);color:var(--on);display:grid;place-items:center;box-shadow:var(--sh);flex:none}.fab .ico{width:24px;height:24px}.fab.t{background:var(--tint);color:var(--br);box-shadow:none}
 .tl{display:block;width:100%;text-align:start;border:1.5px solid var(--ln);background:var(--sf);border-radius:14px;padding:10px 12px;font-weight:700}.tl small{display:block;font-weight:600;color:var(--mut);font-size:.8rem}.tl[aria-checked=true]{border-color:var(--br);background:var(--tint);box-shadow:0 0 0 1.5px var(--br)}.tl.big{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 16px;font-size:1.2rem;min-height:84px}.tl.big small{font-size:.86rem;margin-top:2px}.tl2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.tl2 .tl{font-size:.92rem}
 .seg.s3{grid-template-columns:repeat(3,1fr)}.step button:disabled{opacity:.35}.chip .ico{width:14px;height:14px}
@@ -840,6 +840,24 @@ main.hm .day.past .cp :is(i,u).p2:not(.hf){background:color-mix(in srgb,var(--rd
 .hci{display:inline-flex;width:30px;height:12px;border-radius:99px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--br)}
 .hci u{flex:1}.hci u.on{background:var(--br)}
 .hcap.me .hci{box-shadow:inset 0 0 0 1px var(--mn)}.hcap.me .hci u.on{background:var(--mn)}
+/* volunteer day screen: the status lives inside the join button */
+.vjb{--c:var(--br);display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:8px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:18px;background:color-mix(in srgb,var(--c) 10%,var(--sf));color:var(--tx);font:inherit;text-align:start;cursor:pointer;transition:transform .12s}
+.vjb.gap{--c:var(--am)}.vjb.red{--c:var(--rd)}
+.vji{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px;background:var(--c);color:var(--on)}.vji .ico{width:20px;height:20px}
+.vjx{display:flex;flex-direction:column;min-width:0;line-height:1.3}.vjx b{font-size:.98rem}.vjx small{font-size:.78rem;color:var(--mut)}
+.vjb:active{transform:scale(.98)}.vjb:disabled{opacity:.45}
+.vsc .vjb{flex-direction:column;gap:6px;text-align:center;padding:10px 4px}.vsc .vjb .vji{width:34px;height:34px;border-radius:12px}.vsc .vjb b{font-size:.88rem}
+.vmine .vb2{border-radius:99px;min-height:38px;padding:0 16px}
+/* unified minimal dialogs and buttons */
+.dlg.hasx{position:relative;padding-top:58px}
+.dlg .dx{position:absolute;top:12px;left:12px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--tint);color:var(--tx);font-size:1rem;display:grid;place-items:center;cursor:pointer}
+.dlg .dact{display:flex;flex-direction:column;gap:4px}
+.dlg .dact>.btn{width:100%;margin:0;flex:none}
+.btn,.b2{border-radius:99px;transition:transform .12s,opacity .12s}
+.btn{min-height:52px}
+.btn:active:not(:disabled),.b2:active:not(:disabled){transform:scale(.97)}
+.dlg .btn.ghost{border:0;background:none;color:var(--mut);min-height:44px}
+.b2:not(.fill):not(.rm):not(.reg .b2){border:0;background:var(--tint);color:var(--br)}
 /* month swipe: vertical scrolling stays native, horizontal drags belong to the calendar */
 main.hm .mcard{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 
@@ -1293,6 +1311,19 @@ let GROUP = "main";
 const REFRESH_MIN_MS = 20000, MONTH_TTL_MS = 90000, BACKOFF_MS = 30000;
 
 /* ---------- DOM helpers (textContent only, never innerHTML) ---------- */
+/* every centered dialog gets a top-left close button; it closes the same way the phone's back button does */
+new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(back => {
+  const dlg = back.classList?.contains("back") && back.querySelector(":scope > .dlg");
+  if (!dlg || dlg.querySelector('.dx, .x, .gex, .fmx, .lg2-x, [aria-label="סגירה"]')) return;
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "dx"; x.textContent = "✕"; x.setAttribute("aria-label", "סגירה");
+  x.addEventListener("click", () => {
+    if (dlg.querySelector(".btn.ghost:disabled")) return;   // a save is in progress
+    back.click();
+    if (back.isConnected) dlg.querySelector(".btn.ghost")?.click();
+  });
+  dlg.classList.add("hasx"); dlg.append(x);
+}))).observe(document.body, { childList: true });
 const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -1841,7 +1872,7 @@ if (!FIREBASE_CONFIG.projectId) {
   const capLine = p => h("small", { class: "cl" }, h("span", { class: "vcp", "aria-hidden": "true" }, h("i", { class: p.h !== "b" ? "f" : "" }), h("i", { class: p.h !== "a" ? "f" : "" })), h("span", { class: "d", "aria-hidden": "true" }, "•"),
     p.h === "ab" ? "משמרת מלאה" : HL[p.h], p.p ? ` (${p.p.from}–${p.p.to})` : null, p.sw ? " · להחלפה" : null);
   /* day screen: a small capsule showing which half is taken (right = first), then one word */
-  const hcap = (x, me) => h("span", { class: "hcap" + (me ? " me" : "") }, h("span", { class: "hci", "aria-hidden": "true" }, h("u", { class: x !== "b" ? "on" : "" }), h("u", { class: x !== "a" ? "on" : "" })), x === "a" ? "ראשון" : x === "b" ? "שני" : "מלאה");
+  const hcap = (x, me) => h("span", { class: "hcap" + (me ? " me" : "") }, h("span", { class: "hci", "aria-hidden": "true" }, h("u", { class: x !== "b" ? "on" : "" }), h("u", { class: x !== "a" ? "on" : "" })), x === "a" || x === "b" ? HL[x] : "מלאה");
   const hf = x => x === "a" || x === "b" ? h("span", { class: "hf" }, HL[x]) : null;   // red half-shift label; a whole shift is the default, so it gets no label
 
   /* ---------- shift swap: hand my shift over (flag sw) / take a handed-over shift. Mirrors szVolOwn + szVolSwap in the Rules ---------- */
@@ -3586,7 +3617,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     main.append(...sect("התראות", pushSettings()));
 
     /* account */
-    main.append(...sect("חשבון", h("button", { class: "btn ghost", style: "margin:0", onclick: async () => { mem.clear(); await pushDetach(); signOut(auth); } }, "יציאה מהחשבון")));
+    main.append(...sect("חשבון", h("button", { class: "btn ghost", style: "margin:0", onclick: async e => { const b = e.currentTarget; busy(b, true); try { mem.clear(); await pushDetach(); await signOut(auth); } finally { busy(b, false); } } }, "יציאה מהחשבון")));
   }
 
   let brdSel = null, brdSelW = 0;   // week view: selected day (index 0-6) and the week it belongs to
@@ -3877,7 +3908,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     let reqs = [], dir = {}, months = {}, lockH = 24;
     /* support chats: read only when the admin presses the button (open threads only, nothing in the background) */
     const supBox = h("div", { class: "list" }), supBtn = h("button", { class: "b2 fill" }, "רענון"); let sup = [];
-    const supRender = () => supBox.replaceChildren(...(sup.length ? sup.map(x => { const e = dir[x.uid] || {}, nm = e.n || x.n || "משתמש", l = x.msgs[x.msgs.length - 1]; return h("div", { class: "panel rq supc", role: "button", tabindex: "0", onclick: async () => { await ensureDir(); openThread(x); } },
+    const supRender = () => supBox.replaceChildren(...(sup.length ? sup.map(x => { const e = dir[x.uid] || {}, nm = e.n || x.n || "משתמש", l = x.msgs[x.msgs.length - 1]; return h("div", { class: "panel rq supc", role: "button", tabindex: "0", onclick: async e => { const b = e.currentTarget; if (b.disabled) return; busy(b, true); try { await ensureDir(); openThread(x); } finally { busy(b, false); } } },
       h("div", { class: "row2" }, h("b", {}, nm), h("span", { class: "mut sm" }, fmtT(x.ts))),
       h("p", { class: "supt" }, (l.f === "a" ? "תשובה: " : "") + l.t.slice(0, 120)), h("div", { class: "trow" }, FLOWS[x.fl] ? h("span", { class: "tag cat" }, FLOWS[x.fl].chip) : null, l.f === "u" ? h("span", { class: "tag" }, "ממתין לתשובה") : null)); }) : [empty("check", "אין שיחות פתוחות", "שיחות חדשות יופיעו כאן אחרי טעינה.")]));
     function openThread(x) {
@@ -4879,20 +4910,22 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
             h("button", { class: "vb2 rm" + (blocked ? " dis" : ""), "aria-disabled": blocked ? "true" : null, disabled: off, onclick: () => blocked ? lockNote() : confirmRemove() }, "הסר"))
           : [p.sw && !blocked && !mine && !isInst() ? h("button", { class: "b2 fill", disabled: off, onclick: () => confirmTake({ id, k, y, m, d, i, st }, pu, p, reopen) }, "קח") : null, p.ph && contactBtns(p.ph, p.n)]));
         const vA = gap("a"), vB = gap("b"), split = !started && !mine && need(s) > 0 && vA !== vB;   // halves differ → two columns with a fill bar and a join button each
+        const joinBtn = (t, title, sub, go) => h("button", { class: "vjb" + (t ? " " + t : ""), type: "button", disabled: off, onclick: go },
+          h("span", { class: "vji" }, ico("plus")), h("span", { class: "vjx" }, h("b", {}, title), h("small", {}, sub)));
         const vhalf = x => {
           const q = s.min?.[x] ?? 0, n = s.cnt?.[x] ?? 0, g = x === "a" ? vA : vB;
           return h("div", { class: "vsc" },
             h("div", { class: "vsh" }, h("div", { class: "vsl2" }, h("b", {}, HL[x]), h("small", {}, span(x))),
-              !room(x) ? h("span", { class: "vst" }, "מלא") : blocked || isInst() ? null
-                : h("button", { class: "vbtn sm" + (g ? " " + tone : ""), disabled: off, onclick: () => confirmJoin(x, false, true) }, "השתבץ")),
+              !room(x) ? h("span", { class: "vst" }, "מלא") : null),
             h("div", { class: "vtrk" + (g ? " " + tone : "") }, h("i", { style: `width:${q ? Math.min(100, n / q * 100) : 0}%` })),
-            h("div", { class: "vss" }, g ? h("span", { class: "vg " + tone }, g === 1 ? "חסר מתנדב" : `חסרים ${g} מתנדבים`) : (q ? "מאויש" : "ללא דרישה")));
+            room(x) && !blocked && !isInst() ? joinBtn(g ? tone : "", g ? "השתבץ לחוסר" : "השתבץ למשמרת", g ? (g === 1 ? "חסר מתנדב" : `חסרים ${g} מתנדבים`) : "יש מקום פנוי", () => confirmJoin(x, false, true))
+              : h("div", { class: "vss" }, g ? h("span", { class: "vg " + tone }, g === 1 ? "חסר מתנדב" : `חסרים ${g} מתנדבים`) : (q ? "מאויש" : "לא הוגדר חוסר")));
         };
         const tailTxt = [!list.length ? h("span", {}, "אין משובצים") : null, showGap ? h("span", { class: "vg " + tone }, gTxt) : null].filter(Boolean);
         const tail = started || mine ? null : split
           ? h("div", {}, !list.length ? h("div", { class: "vjoin" }, h("span", {}, "אין משובצים")) : null, h("div", { class: "vsplit" }, vhalf("a"), vhalf("b")))
-          : h("div", { class: "vjoin" }, h("span", { class: "vjt" }, ...(tailTxt.length ? tailTxt : [h("span", {}, "יש מקום פנוי")])),
-            canJoin ? h("button", { class: "vbtn" + (gaps.length ? " " + tone : ""), disabled: off, onclick: () => confirmJoin("ab", true) }, "השתבץ") : null);
+          : canJoin ? joinBtn(gaps.length ? tone : "", gaps.length ? "השתבץ לחוסר" : "השתבץ למשמרת", [gaps.length ? gTxt : "יש מקום פנוי", list.length ? null : "אין משובצים"].filter(Boolean).join(" · "), () => confirmJoin("ab", true))
+          : h("div", { class: "vjoin" }, h("span", { class: "vjt" }, ...(tailTxt.length ? tailTxt : [h("span", {}, "יש מקום פנוי")])));
         panels[i] = h("section", { class: "spanel vrow" + (started ? " end" : ""), id: `${sid}p${i}`, role: "group", "aria-label": NAMES[i] },
           h("div", { class: "vh" }, h("div", { class: "vt" }, h("b", {}, NAMES[i].replace(/^משמרת /, "")), h("small", {}, tr(st, st + 8 * H))), right),
           !started && rows.length ? h("div", { class: "vlb" }, "משובצים", h("span", { class: "cnt" }, String(rows.length))) : null,
