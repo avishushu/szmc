@@ -835,6 +835,11 @@ main.hm .day.past .cp :is(i,u).p2:not(.hf){background:color-mix(in srgb,var(--rd
 .dlg.ge .dact .btn.ok:disabled{opacity:1;background:var(--sf);color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--ln)}
 .dlg.ge .dact .btn.ok:disabled::after{background:var(--tint);color:var(--mut)}
 .dlg.ge .dact .btn.ok:active:not(:disabled){transform:scale(.98)}
+.dlg.ge .geti{padding-inline-end:44px}
+.hcap{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;font-size:.78rem;font-weight:700;color:var(--mut)}
+.hci{display:inline-flex;width:30px;height:12px;border-radius:99px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--br)}
+.hci u{flex:1}.hci u.on{background:var(--br)}
+.hcap.me .hci{box-shadow:inset 0 0 0 1px var(--mn)}.hcap.me .hci u.on{background:var(--mn)}
 /* month swipe: vertical scrolling stays native, horizontal drags belong to the calendar */
 main.hm .mcard{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 
@@ -1835,6 +1840,8 @@ if (!FIREBASE_CONFIG.projectId) {
   /* who-line under a volunteer's name: capsule (whole = full, first half = right half, second half = left half) • label */
   const capLine = p => h("small", { class: "cl" }, h("span", { class: "vcp", "aria-hidden": "true" }, h("i", { class: p.h !== "b" ? "f" : "" }), h("i", { class: p.h !== "a" ? "f" : "" })), h("span", { class: "d", "aria-hidden": "true" }, "•"),
     p.h === "ab" ? "משמרת מלאה" : HL[p.h], p.p ? ` (${p.p.from}–${p.p.to})` : null, p.sw ? " · להחלפה" : null);
+  /* day screen: a small capsule showing which half is taken (right = first), then one word */
+  const hcap = (x, me) => h("span", { class: "hcap" + (me ? " me" : "") }, h("span", { class: "hci", "aria-hidden": "true" }, h("u", { class: x !== "b" ? "on" : "" }), h("u", { class: x !== "a" ? "on" : "" })), x === "a" ? "ראשון" : x === "b" ? "שני" : "מלאה");
   const hf = x => x === "a" || x === "b" ? h("span", { class: "hf" }, HL[x]) : null;   // red half-shift label; a whole shift is the default, so it gets no label
 
   /* ---------- shift swap: hand my shift over (flag sw) / take a handed-over shift. Mirrors szVolOwn + szVolSwap in the Rules ---------- */
@@ -4792,7 +4799,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", "aria-labelledby": `${sid}c${i}`, tabindex: "-1" },
           h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("cal")), h("h2", { id: `${sid}c${i}` }, "אישור שיבוץ")), dyn,
           list.length ? h("div", {}, h("div", { class: "lbl" }, "משובצים במשמרת", h("span", { class: "cnt" }, String(list.length))),
-            h("div", { class: "chips" }, ...list.map(p => h("span", { class: "pc" }, h("span", { class: "av" }, ini(p.n)), h("b", {}, p.n), p.h !== "ab" && HL[p.h] ? h("small", { class: "hf" }, HL[p.h]) : null)))) : null,
+            h("div", { class: "chips" }, ...list.map(p => h("span", { class: "pc" }, h("span", { class: "av" }, ini(p.n)), h("b", {}, p.n), hcap(p.h, mine && p.n === mine.n))))) : null,
           ctl, inLock ? h("p", { class: "lock" }, ico("lock"), h("span", {}, `אחרי השיבוץ אי אפשר לבטל פחות מ-${lockH} שעות לפני המשמרת. במקרים חריגים יש לפנות לאחות האחראית.`)) : null,
           err, h("div", { class: "dact" }, ok, no));
         const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg);
@@ -4895,10 +4902,10 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
       /* staff: one card per shift = header (name, time, status text + the shortage capsule, tap it to edit) · people · actions · the add-volunteer panel */
       const ga = gap("a"), gb = gap("b"), tot = ga + gb - Math.min(ga, gb), ended = started, au = addUi[i];
       const sCls = ended || !need(s) ? "" : tot ? (urgent(s) ? "red" : "am") : "ok";
-      const sTxt = ended ? "הסתיימה" : !need(s) ? "ללא דרישת מתנדבים" : tot ? (tot === 1 ? "חסר מתנדב אחד" : `חסרים ${tot} מתנדבים`) : "הדרישה מולאה";
+      const sTxt = ended ? "הסתיימה" : !need(s) ? "לא הוגדר חוסר" : tot ? (tot === 1 ? "חסר מתנדב אחד" : `חסרים ${tot} מתנדבים`) : "הדרישה מולאה";
       const canTake = !blocked && !mine && !isInst();
       const rows = Object.entries(s.s || {}).sort(([, p], [, q]) => (q === mine) - (p === mine)).map(([pu, p]) => {
-        const me = p === mine, sub = [p.h !== "ab" ? hf(p.h) : null, p.sw ? h("span", { class: "dysw" }, "להחלפה") : null].filter(Boolean);
+        const me = p === mine, sub = [hcap(p.h, me), p.sw ? h("span", { class: "dysw" }, "להחלפה") : null].filter(Boolean);
         return h("div", { class: "dyp" + (me ? " me" : "") }, h("span", { class: "av" }, ini(p.n)),
           h("div", { class: "wn" }, h("b", {}, p.n, me ? h("span", { class: "chip mn" }, "אני") : null), sub.length ? h("small", {}, ...sub.flatMap((x, j) => j ? [" · ", x] : [x])) : null),
           p.sw && !me && canTake ? h("button", { class: "dyb", type: "button", disabled: off, onclick: () => confirmTake({ id, k, y, m, d, i, st }, pu, p, reopen) }, "קח") : null,
