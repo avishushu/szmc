@@ -804,15 +804,15 @@ main.hm .day.past .cp :is(i,u).p1:not(.hf){background:color-mix(in srgb,var(--am
 main.hm .day.past .cp :is(i,u).p2:not(.hf){background:color-mix(in srgb,var(--rd) 45%,var(--sf))}
 .dya>.gnb{width:42px;height:42px;margin-inline-start:auto}
 /* about screen */
-.back.abk{display:block;padding:0;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
-.abp{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;color:var(--tx);outline:0;animation:abin .32s cubic-bezier(.2,.8,.2,1)}
+.back.abk{display:block;padding:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+.abp{max-width:560px;margin:0 auto;height:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;color:var(--tx);outline:0;animation:abin .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes abin{from{opacity:0;transform:translateY(24px)}}
 .abp header{position:relative;background:#0a1b2e;color:#fff;text-align:center;padding:calc(28px + env(safe-area-inset-top,0px)) 20px 52px}
 .abp header img{border-radius:22px}.abp h2{margin:12px 0 4px;font-size:1.5rem}.abp header p{margin:0;opacity:.75}
-.abx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-end:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}.abx .ico{width:20px;height:20px}
+.abx{position:fixed;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-end:12px;width:40px;height:40px;border:0;border-radius:50%;background:#24405f;box-shadow:0 2px 8px rgba(0,0,0,.3);color:#fff;display:grid;place-items:center}.abx .ico{width:20px;height:20px}
 .abp header ul{position:absolute;inset-inline:16px;bottom:-30px;display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:12px 0;list-style:none;background:var(--sf);color:var(--tx);border-radius:16px;box-shadow:var(--sh)}
 .abp li{display:grid;gap:2px}.abp li+li{border-inline-start:1px solid var(--ln)}.abp li small{color:var(--mut)}
-.abp main{flex:1;padding:44px 16px 24px}.abs{margin-bottom:28px}.abs h3{margin:0 0 10px;font-size:1.1rem}.abs p{margin:0;line-height:1.6}
+.abp header,.abp main{flex:none}.abp footer{margin-top:auto}.abp main{padding:44px 16px 24px}.abs{margin-bottom:28px}.abs h3{margin:0 0 10px;font-size:1.1rem}.abs p{margin:0;line-height:1.6}
 .abp table{width:100%;border-collapse:separate;border-spacing:0;background:var(--sf);border-radius:16px;overflow:hidden;font-size:.86rem;text-align:center}
 .abp th,.abp td{padding:12px 8px;border-bottom:1px solid var(--ln)}.abp tbody th{text-align:start;color:var(--mut);font-weight:600}.abp tr>:nth-child(2){background:var(--tint);font-weight:700}.abp tbody tr:last-child>*{border-bottom:0}
 .abl{border:1.5px solid var(--br);border-radius:18px;padding:14px 12px 12px;background:var(--sf)}.abl .abl{margin-top:12px}.abh{display:flex;align-items:center;gap:8px;margin-bottom:4px;color:var(--br)}.abh .ico{width:19px;height:19px}.abl p{font-size:.88rem}
@@ -2223,7 +2223,7 @@ function erudaSync() {
           qa("זה עובד בלי אינטרנט?", "לצפייה בנתונים עדכניים ולשיבוץ צריך חיבור לאינטרנט.")),
         h("a", { class: "abk2", href: "/plugs/legal.html", target: "_blank", rel: "noopener" }, "מדיניות פרטיות ותנאי שימוש")),
       installed ? null : h("footer", {}, h("button", { class: "btn", type: "button", onclick: () => { location.href = "plugs/setup-wizard.html"; } }, ico("install"), "התקנה כאפליקציה")));
-    const back = h("div", { class: "back abk" }, page); document.body.append(back); document.addEventListener("keydown", onKey); page.focus();
+    const back = h("div", { class: "back abk", onclick: e => e.target === back && close() }, page);   /* phone back calls back.click() */ document.body.append(back); document.addEventListener("keydown", onKey); page.focus();
   }
   function openMenu() {
     const close = () => back.remove(), ROLE = { admin: "מנהל", instructor: "אחות אחראית", volunteer: "מתנדב" };
