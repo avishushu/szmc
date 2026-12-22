@@ -979,7 +979,7 @@ main.hm .wss.s2{color:var(--rd)}
 .sttop{display:flex;align-items:center;justify-content:space-between}.stclose{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);color:inherit;cursor:pointer}.stclose svg{width:20px;height:20px}
 .sth{display:flex;align-items:center;gap:10px;margin:30px 4px 0}.sth h2{margin:0;font-size:1.2rem;font-weight:800}.sthi{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--br);color:var(--on)}.sthi svg{width:19px;height:19px}
 .stib{margin-inline-start:auto;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--br);background:none;color:var(--br);font:italic 700 1rem serif;cursor:pointer}.stib[aria-expanded=true]{background:var(--br);color:var(--on)}
-.stinfo{margin:10px 0 0;padding:12px 14px;border-radius:16px;background:var(--tint);font-size:.9rem;line-height:1.5}.stinfo[hidden]{display:none}
+.stinfo{white-space:pre-line;margin:10px 0 0;padding:12px 14px;border-radius:16px;background:var(--tint);font-size:.9rem;line-height:1.5}.stinfo[hidden]{display:none}
 .stnote{font-size:.8rem;color:var(--mut);margin:0;padding:10px 0;border-top:1px solid var(--ln)}
 .stme{display:flex;align-items:center;gap:12px;padding:14px 0}.stme .av{width:52px;height:52px;font-size:1.1rem}.stme b{display:block;font-size:1.2rem}.stme small{color:var(--mut)}
 .stln{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--ln);background:none;color:inherit;font:inherit;cursor:pointer}
@@ -1001,6 +1001,30 @@ input.lead::-moz-range-track{height:6px;border-radius:3px;background:var(--ln)}i
 .stc .swt:first-child{margin:-2px -16px 0!important;padding:18px 16px;border:0;border-radius:23px 23px 0 0;background:var(--tint)}.stc .swt:first-child b{font-size:1.08rem}
 .stc .swt:not(:first-child){padding-inline-start:10px}.stc .swt:has(+.leadbox){border-bottom:0}
 .stc>div>.swt:last-child{border-bottom:0}
+
+/* home: same language as settings. Visual only; calendar cells and status colours are untouched */
+main.hm{position:relative;z-index:0}
+.hbg{position:absolute;z-index:-1;inset:0;overflow:hidden;overflow:clip;pointer-events:none}.hbg svg{display:block;position:absolute;top:0;left:-70px;width:260px;height:260px;opacity:.16}
+main.hm .greet h1{font-size:1.85rem;font-weight:800;letter-spacing:-.6px}
+main.hm .tk{padding:10px;gap:0;border:1px solid var(--ln);border-radius:28px;background:color-mix(in srgb,var(--sf) 80%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:var(--sh);overflow:hidden}
+main.hm .tk::before,main.hm .tk::after{display:none}
+main.hm .tk .stub{border-radius:20px;background:var(--br);color:var(--on);min-width:84px;padding:12px 8px}
+main.hm .tk .stub b{font-size:2.7rem;font-weight:800}
+main.hm .tk .tb{border:0;padding:6px 14px 4px}
+main.hm .tk .tb .t{font-size:1.4rem;font-weight:800;letter-spacing:-.3px}
+main.hm .tk .tb .h{font-size:.92rem}
+main.hm .tk .tb .f{flex-wrap:wrap;gap:8px}
+main.hm .tk .tb .w,main.hm .tk .tb .c{padding:3px 11px;border-radius:99px;background:var(--tint);font-size:.78rem}
+main.hm .tk .tb .mini{width:30px}
+main.hm .tk.none{padding:18px 14px}
+main.hm .tk.none .tb .go{border-radius:99px}
+main.hm .nowc{border-radius:28px}
+main.hm .mcard{border-radius:26px}
+main.hm .stats{border-radius:24px}
+main.hm .vsw{border-radius:99px}main.hm .nav .vsw button{border-radius:99px}
+main.hm.enter>.greet,main.hm.enter .tk,main.hm.enter .mcard,main.hm.enter .stats{animation:hmIn .5s cubic-bezier(.2,.9,.3,1) backwards}
+main.hm.enter .tk{animation-delay:.07s}main.hm.enter .mcard{animation-delay:.14s}main.hm.enter .stats{animation-delay:.2s}
+@keyframes hmIn{from{opacity:0;transform:translateY(16px)}}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -3665,7 +3689,7 @@ function pushSettings() {
     const card = (...k) => h("div", { class: "stc" }, ...k), head = (t, ic, extra) => h("div", { class: "sth" }, h("span", { class: "sthi" }, ico(ic)), h("h2", {}, t), extra || null);
     const phB = h("bdi", { dir: "ltr" }, member.ph || "");
     const seg = h("div", { class: "stseg", role: "radiogroup", "aria-label": "מצב תצוגה" });
-    const info = h("p", { class: "stinfo", id: "stinfo", hidden: "" }, "עדכונים והתראות מופיעים תמיד במסך ההתראות, בתפריט הראשי בלחיצה על הפעמון בראש המסך. ניתן לקבל אותם גם כהתראת פוש לנייד, גם כשהאפליקציה סגורה.");
+    const info = h("p", { class: "stinfo", id: "stinfo", hidden: "" }, "תמיד אפשר לראות את כל העדכונים וההתראות במסך ההתראות בתוך האפליקציה, לכניסה למסך ההתראות לחצו על סמל הפעמון בראש המסך.\nניתן לקבל את ההתראות גם כהתראות פוש לטלפון כשהאפליקציה לא פתוחה לבחירתכם.");
     const infoB = h("button", { class: "stib", type: "button", "aria-label": "הסבר על התראות", "aria-expanded": "false", "aria-controls": "stinfo", onclick: () => { info.hidden = !info.hidden; infoB.setAttribute("aria-expanded", String(!info.hidden)); } }, "i");
     const paintTheme = () => { const now = window.szTheme?.get() || "system";
       seg.replaceChildren(...[["light", "בהיר"], ["dark", "כהה"], ["system", "מערכת"]].map(([v, l]) => h("button", { type: "button", role: "radio", "aria-checked": String(now === v),
@@ -3680,7 +3704,7 @@ function pushSettings() {
         h("button", { class: "btn ghost", onclick: close }, "ביטול")));
       const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     };
-    const wm = h("div", { class: "stbg" }); wm.innerHTML = '<svg class="stwm" aria-hidden="true" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg"><polygon fill="#D2DBE5" points="104.228,0 125,35.978 99.302,80.489 47.905,80.489 27.133,44.511 78.530,44.511"/><polygon fill="#054775" points="222.867,44.511 202.095,80.489 150.698,80.489 125,35.978 145.772,0 171.470,44.511"/><polygon  fill="#18669B" points="243.639,169.511 202.095,169.511 176.397,125 202.095,80.489 243.639,80.489 217.941,125"/><polygon fill="#5E89B1" points="145.772,250 125,214.022 150.698,169.511 202.095,169.511 222.867,205.489 171.470,205.489"/><polygon fill="#96ADC5" points="27.133,205.489 47.905,169.511 99.302,169.511 125,214.022 104.228,250 78.530,205.489"/><polygon  fill="#C4CFD9" points="6.361,80.489 47.905,80.489 73.603,125 47.905,169.511 6.361,169.511 32.059,125"/><g><g fill="#dc2626"><path d="M132.51 112.51L125.00 99.50L125.00 91.00L135.01 108.34ZM125.00 99.50L117.49 112.51L114.99 108.34L125.00 91.00ZM132.66 112.25L117.34 112.25L114.79 108.00L135.21 108.00Z"/></g><g fill="#dc2626"><path d="M139.87 125.26L132.21 111.99L134.62 107.65L144.83 125.35ZM147.08 112.25L132.07 112.25L134.42 108.00L154.44 108.00ZM139.57 125.25L147.08 112.25L154.44 108.00L144.43 125.34Z"/></g><g fill="#dc2626"><path d="M147.08 137.75L139.57 124.75L144.43 124.66L154.44 142.00ZM132.07 137.75L147.08 137.75L154.44 142.00L134.42 142.00ZM132.21 138.01L139.87 124.74L144.83 124.65L134.62 142.35Z"/></g><g fill="#dc2626"><path d="M117.34 137.75L132.66 137.75L135.21 142.00L114.79 142.00ZM117.49 137.49L125.00 150.50L125.00 159.00L114.99 141.66ZM125.00 150.50L132.51 137.49L135.01 141.66L125.00 159.00Z"/></g><g fill="#dc2626"><path d="M102.92 137.75L117.93 137.75L115.58 142.00L95.56 142.00ZM110.43 124.75L102.92 137.75L95.56 142.00L105.57 124.66ZM110.13 124.74L117.79 138.01L115.38 142.35L105.17 124.65Z"/></g><g fill="#dc2626"><path d="M117.79 111.99L110.13 125.26L105.17 125.35L115.38 107.65ZM102.92 112.25L110.43 125.25L105.57 125.34L95.56 108.00ZM117.93 112.25L102.92 112.25L95.56 108.00L115.58 108.00Z"/></g></g></svg>';
+    const wm = h("div", { class: "stbg" }); wm.innerHTML = APP_MARK;
     const root = h("div", { class: "stx0" });
     let top0 = null; const drift = () => {
       if (!root.isConnected) return void document.removeEventListener("scroll", drift, true);
@@ -3702,7 +3726,20 @@ function pushSettings() {
 
   let brdSel = null, brdSelW = 0;   // week view: selected day (index 0-6) and the week it belongs to
   let brdWk = null;   // week view: the Sunday of the shown week (kept across re-renders)
-  function tBoard(main) {
+  const APP_MARK = '<svg class="stwm" aria-hidden="true" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg"><polygon fill="#D2DBE5" points="104.228,0 125,35.978 99.302,80.489 47.905,80.489 27.133,44.511 78.530,44.511"/><polygon fill="#054775" points="222.867,44.511 202.095,80.489 150.698,80.489 125,35.978 145.772,0 171.470,44.511"/><polygon  fill="#18669B" points="243.639,169.511 202.095,169.511 176.397,125 202.095,80.489 243.639,80.489 217.941,125"/><polygon fill="#5E89B1" points="145.772,250 125,214.022 150.698,169.511 202.095,169.511 222.867,205.489 171.470,205.489"/><polygon fill="#96ADC5" points="27.133,205.489 47.905,169.511 99.302,169.511 125,214.022 104.228,250 78.530,205.489"/><polygon  fill="#C4CFD9" points="6.361,80.489 47.905,80.489 73.603,125 47.905,169.511 6.361,169.511 32.059,125"/><g><g fill="#dc2626"><path d="M132.51 112.51L125.00 99.50L125.00 91.00L135.01 108.34ZM125.00 99.50L117.49 112.51L114.99 108.34L125.00 91.00ZM132.66 112.25L117.34 112.25L114.79 108.00L135.21 108.00Z"/></g><g fill="#dc2626"><path d="M139.87 125.26L132.21 111.99L134.62 107.65L144.83 125.35ZM147.08 112.25L132.07 112.25L134.42 108.00L154.44 108.00ZM139.57 125.25L147.08 112.25L154.44 108.00L144.43 125.34Z"/></g><g fill="#dc2626"><path d="M147.08 137.75L139.57 124.75L144.43 124.66L154.44 142.00ZM132.07 137.75L147.08 137.75L154.44 142.00L134.42 142.00ZM132.21 138.01L139.87 124.74L144.83 124.65L134.62 142.35Z"/></g><g fill="#dc2626"><path d="M117.34 137.75L132.66 137.75L135.21 142.00L114.79 142.00ZM117.49 137.49L125.00 150.50L125.00 159.00L114.99 141.66ZM125.00 150.50L132.51 137.49L135.01 141.66L125.00 159.00Z"/></g><g fill="#dc2626"><path d="M102.92 137.75L117.93 137.75L115.58 142.00L95.56 142.00ZM110.43 124.75L102.92 137.75L95.56 142.00L105.57 124.66ZM110.13 124.74L117.79 138.01L115.38 142.35L105.17 124.65Z"/></g><g fill="#dc2626"><path d="M117.79 111.99L110.13 125.26L105.17 125.35L115.38 107.65ZM102.92 112.25L110.43 125.25L105.57 125.34L95.56 108.00ZM117.93 112.25L102.92 112.25L95.56 108.00L115.58 108.00Z"/></g></g></svg>';
+let homeSeen = false;   // entrance animation runs once per app open
+function homeBackdrop(main) {   // the logo behind the top of the home screen, scrolling slower than the page
+  const bg = h("div", { class: "hbg", "aria-hidden": "true" }); bg.innerHTML = APP_MARK;
+  let top0 = null; const drift = () => {
+    if (!bg.isConnected) return void document.removeEventListener("scroll", drift, true);
+    const t = main.getBoundingClientRect().top; top0 ??= t;
+    bg.firstChild.style.transform = `translate3d(0,${Math.max(0, top0 - t) * 0.65}px,0)`;
+  };
+  document.addEventListener("scroll", drift, { capture: true, passive: true }); requestAnimationFrame(drift);
+  main.prepend(bg);
+  if (!homeSeen) { homeSeen = true; main.classList.add("enter"); setTimeout(() => main.classList.remove("enter"), 900); }
+}
+function tBoard(main) {
     main.classList.add("hm");
     let liveT = 0, lastGap = 0;   // timer that repaints the "now on shift" card at the half-shift / shift end
     const stats = h("div", { class: "stats" }), hero = h("div"), title = h("h2"), grid = h("div", { class: "grid" }), info = h("span", { class: "mut sm" });
@@ -3740,6 +3777,7 @@ function pushSettings() {
         lgd, h("div", { class: "mnav" }, prevB, todayBtn, nextB)),
       stats, h("div", { class: "hinf" }, info, btnRef));
     swipeMonth(main.querySelector(".mcard"));
+    homeBackdrop(main);
     if (!guidePill()) stP.then(m => {   // unseen update stories: same pill spot as the guide
       const gr = main.querySelector(".greet"), n = m ? m.unseen(roleKey()).length : 0;
       if (gr && n && !gr.querySelector(".sty")) gr.append(h("button", { class: "sty", "aria-label": `מה חדש באפליקציה, ${n} ${n === 1 ? "עדכון" : "עדכונים"}. לחצו לצפייה`, onclick: () => openUpdates(false) }, h("i", {}, h("span", { class: "pd" }, ico("play")), h("span", { class: "pt" }, h("b", {}, "מה חדש"), h("small", {}, n === 1 ? "עדכון אחד" : n + " עדכונים"))), h("em", { class: "nw" }, "חדש")));
