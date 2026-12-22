@@ -1081,6 +1081,27 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
 :where(body.sx) .sheet .x{width:44px;height:44px;border-radius:50%}
 :where(body.sx) .dlg{border-radius:28px}
 :where(body.sx) .ditem{border-radius:16px}
+
+/* volunteer day sheet: one card per shift, two tiles for the two halves. CSS only */
+.sheet.dsh.vol{background:var(--bg)}
+.dsh.vol>.row h2{font-size:1.55rem;font-weight:800;letter-spacing:-.4px}
+.dsh.vol .vrow,.dsh.vol .vrow:first-child{position:relative;margin:0 0 14px;padding:16px;border:1px solid var(--ln);border-radius:26px;background:var(--sf);box-shadow:var(--sh)}
+.dsh.vol .vrow:has(.vst.mine){border:2px solid var(--mn);padding:15px}
+.dsh.vol .vrow>:not(.vh){margin-inline-start:0}
+.dsh.vol .vh{flex-wrap:wrap;row-gap:6px}
+.dsh.vol .vt{display:flex;flex-direction:column;align-items:flex-start;gap:0}.dsh.vol .vt b{font-size:1.3rem;font-weight:800}.dsh.vol .vt small{font-size:.9rem;color:var(--mut);margin:0}
+.dsh.vol .vst{padding:5px 12px;border-radius:99px;background:var(--tint);font-size:.8rem;font-weight:700}
+.dsh.vol .vst.mine{background:var(--mnb);color:var(--mn)}
+.dsh.vol .vlb{margin-top:12px;font-size:.8rem;font-weight:700;color:var(--mut)}
+.dsh.vol .vrow .wl{box-shadow:none;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.dsh.vol .vrow .who{flex-wrap:wrap;margin-top:6px;padding:10px 12px;border-radius:18px;background:var(--bg)}
+.dsh.vol .vsplit{gap:8px;padding-top:12px;align-items:stretch}
+.dsh.vol .vsc{display:flex;flex-direction:column;padding:10px;border-radius:20px;background:var(--bg);border:1px solid var(--ln)}
+.dsh.vol .vsc:has(.vtrk.gap){border-color:var(--am)}.dsh.vol .vsc:has(.vtrk.red){border-color:var(--rd)}
+.dsh.vol .vsh{flex-wrap:wrap;justify-content:center;text-align:center}.dsh.vol .vsl2 b{display:block;font-weight:800}.dsh.vol .vsl2 small{display:block}
+.dsh.vol .vss{text-align:center}
+.dsh.vol .vsc .vjb{margin-top:auto;border-radius:16px;background:var(--sf)}.dsh.vol .vsc .vss+.vjb{margin-top:10px}
+.dsh.vol .vjoin{margin-top:10px;flex-wrap:wrap}.dsh.vol .vjb{border-radius:20px}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
