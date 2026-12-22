@@ -989,12 +989,18 @@ main.hm .wss.s2{color:var(--rd)}
 .stc>div>p{margin:10px 0!important}
 .stseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px -6px;padding:4px;border-radius:99px;background:var(--tint)}
 .stseg button{border:0;background:none;color:inherit;font:inherit;font-size:.9rem;min-height:38px;border-radius:99px;cursor:pointer}.stseg [aria-checked=true]{background:var(--sf);font-weight:700}
-.leadbox{padding:12px 0;text-align:center}
-.leadbox input.lead{-webkit-appearance:none;appearance:none;direction:rtl;width:100%;height:40px;margin:4px 0 0;padding:0;border:0;background:none;box-shadow:none;touch-action:none;cursor:pointer}
-input.lead::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to left,var(--br) var(--p),var(--ln) var(--p))}
+.leadbox{margin:0 0 14px;padding:14px 14px 10px;border-radius:18px;background:var(--tint)}
+.leadtop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem}.leadtop b{padding:4px 12px;border-radius:99px;background:var(--br);color:var(--on);font-size:.85rem}
+.rail{position:relative;height:44px;margin-top:6px}.rail>i{position:absolute;top:18px;width:8px;height:8px;margin-right:-4px;border-radius:50%;background:var(--br);opacity:.45}
+.leadbox input.lead{-webkit-appearance:none;appearance:none;direction:rtl;position:relative;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;touch-action:none;cursor:pointer}
+input.lead::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to left,var(--br) calc(15px + (100% - 30px) * var(--p)),color-mix(in srgb,var(--br) 22%,transparent) 0)}
 input.lead::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;border:1px solid var(--ln);box-shadow:0 2px 8px #0004}
 input.lead::-moz-range-track{height:6px;border-radius:3px;background:var(--ln)}input.lead::-moz-range-progress{height:6px;border-radius:3px;background:var(--br)}input.lead::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--ln)}
-.ticks{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mut)}
+.ticks{position:relative;height:20px}.ticks span{position:absolute;transform:translateX(50%);white-space:nowrap;font-size:.75rem;color:var(--mut)}.ticks span.on{color:var(--br);font-weight:800}
+/* first row = the master switch for this device; the rows under it are its details */
+.stc .swt:first-child{margin:-2px -16px 0!important;padding:18px 16px;border:0;border-radius:23px 23px 0 0;background:var(--tint)}.stc .swt:first-child b{font-size:1.08rem}
+.stc .swt:not(:first-child){padding-inline-start:10px}.stc .swt:has(+.leadbox){border-bottom:0}
+.stc>div>.swt:last-child{border-bottom:0}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -3568,7 +3574,9 @@ function pushSettings() {
           if (sr.enabled) {   // rail: shortest lead first (right side); free drag, snaps to the nearest option on release
           const L = [...PUSH_LEADS].reverse(), max = L.length - 1, cur = leadPend ?? sr.minutesBefore;
           const out = h("b", {}), rng = h("input", { type: "range", class: "lead", min: "0", max: String(max), step: "any", "aria-label": "כמה זמן לפני המשמרת" });
-          const show = () => { const t = L[Math.round(rng.value)][1] + " לפני המשמרת"; out.textContent = t; rng.setAttribute("aria-valuetext", t); rng.style.setProperty("--p", (rng.value / max) * 100 + "%"); };
+          const at = k => `calc(15px + (100% - 30px) * ${k / max})`;   // centre of the thumb at option k
+          const ticks = L.map(([, l], k) => h("span", { style: `right:${at(k)}` }, l));
+          const show = () => { const n = Math.round(rng.value), t = L[n][1] + " לפני המשמרת"; out.textContent = t; rng.setAttribute("aria-valuetext", t); rng.style.setProperty("--p", String(rng.value / max)); ticks.forEach((e, k) => e.classList.toggle("on", k === n)); };
           const pick = k => { const from = +rng.value, t0 = performance.now(); leadPend = L[k][0];
             const tick = t => { const q = Math.min(1, Math.max(0, (t - t0) / 180)); rng.value = String(from + (k - from) * (1 - (1 - q) ** 3)); show(); if (q < 1) requestAnimationFrame(tick); };
             requestAnimationFrame(tick); };
@@ -3577,7 +3585,8 @@ function pushSettings() {
           rng.addEventListener("change", () => pick(Math.round(rng.value)));
           rng.addEventListener("keydown", e => { const d = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); pick(Math.min(max, Math.max(0, L.findIndex(([m]) => m === (leadPend ?? cur)) + d))); });
           for (const ev of ["touchstart", "touchmove"]) rng.addEventListener(ev, e => e.stopPropagation(), { passive: true });
-          kids.push(h("div", { class: "leadbox" }, out, rng, h("div", { class: "ticks" }, ...L.map(([, l]) => h("span", {}, l)))));
+          kids.push(h("div", { class: "leadbox" }, h("div", { class: "leadtop" }, h("span", {}, "מתי להזכיר"), out),
+            h("div", { class: "rail" }, ...L.map((_, k) => h("i", { style: `right:${at(k)}` })), rng), h("div", { class: "ticks" }, ...ticks)));
         }
         }
       }
