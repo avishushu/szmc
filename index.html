@@ -971,21 +971,25 @@ main.hm .wss{font-size:.78rem;font-weight:800;white-space:nowrap;color:var(--mut
 main.hm .wss.s1{color:var(--am)}
 main.hm .wss.s2{color:var(--rd)}
 
-/* settings screen: navy header with the logo, category list, one sheet per category */
-.sthero{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#14213d;color:#fff;border-radius:22px;padding:22px 16px}
-.sthero img{border-radius:20px;background:#fff}.sthero h1{margin:8px 0 2px;color:#fff;font-size:1.35rem}.sthero span{font-size:.85rem;opacity:.75}
-.stcard{background:var(--sf);border:1px solid var(--ln);border-radius:18px;overflow:hidden;margin-top:14px}
-.stit{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
-.stit+.stit{border-top:1px solid var(--ln)}.stit:active{background:var(--tint)}.stit>svg{width:18px;height:18px;color:var(--mut);flex:none}
-.stic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--br);flex:none}.stic svg{width:20px;height:20px}
-.sttx{flex:1;min-width:0}.sttx b{display:block}.sttx small{display:block;color:var(--mut);font-size:.8rem}
-.stout{width:100%;min-height:52px;margin-top:14px;border:1px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--rd);font:inherit;font-weight:700;cursor:pointer}
-.stflt{display:flex;justify-content:center;margin-top:12px}
-.leadbox{margin-top:10px;padding:12px 14px;border:1px solid var(--ln);border-radius:14px;text-align:center}
-.leadbox input.lead{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:6px 0 0;padding:0;border:0;background:none;box-shadow:none;touch-action:pan-y}
+/* settings screen: grouped frosted cards over the full app logo */
+.stx0{position:relative;isolation:isolate}
+.stbg{position:absolute;z-index:-1;top:0;left:50%;width:min(340px,92%);transform:translateX(-50%);opacity:.3;pointer-events:none}.stbg svg{display:block;width:100%;height:auto}
+.stx0 h1{font-size:2.1rem;letter-spacing:-.6px;margin:14px 4px}
+.stc{background:color-mix(in srgb,var(--sf) 62%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid var(--ln);border-radius:24px;padding:2px 16px;margin-top:10px}
+.sth{font-size:.85rem;font-weight:600;color:var(--mut);margin:22px 16px 0}.stnote{font-size:.8rem;color:var(--mut);margin:8px 16px 0}
+.stme{display:flex;align-items:center;gap:12px;padding:14px 0}.stme .av{width:52px;height:52px;font-size:1.1rem}.stme b{display:block;font-size:1.2rem}.stme small{color:var(--mut)}
+.stln{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--ln);background:none;color:inherit;font:inherit;cursor:pointer}
+.stln span{flex:1;text-align:start}.stln bdi{color:var(--mut)}.stln svg{width:16px;height:16px;color:var(--mut)}
+.stout{justify-content:center;border:0;color:var(--rd)}
+.stc .swt{background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:12px 0;margin:0!important}
+.stc>div>p{margin:10px 0!important}
+.stseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px -6px;padding:4px;border-radius:99px;background:var(--tint)}
+.stseg button{border:0;background:none;color:inherit;font:inherit;font-size:.9rem;min-height:38px;border-radius:99px;cursor:pointer}.stseg [aria-checked=true]{background:var(--sf);font-weight:700}
+.leadbox{padding:12px 0;border-bottom:1px solid var(--ln);text-align:center}
+.leadbox input.lead{-webkit-appearance:none;appearance:none;direction:rtl;width:100%;height:40px;margin:4px 0 0;padding:0;border:0;background:none;box-shadow:none;touch-action:none;cursor:pointer}
 input.lead::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to left,var(--br) var(--p),var(--ln) var(--p))}
-input.lead::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--br)}
-input.lead::-moz-range-track{height:6px;border-radius:3px;background:var(--ln)}input.lead::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--br)}
+input.lead::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;border:1px solid var(--ln);box-shadow:0 2px 8px #0004}
+input.lead::-moz-range-track{height:6px;border-radius:3px;background:var(--ln)}input.lead::-moz-range-progress{height:6px;border-radius:3px;background:var(--br)}input.lead::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--ln)}
 .ticks{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mut)}
 </style>
 <style id="chat-ui">
@@ -3529,7 +3533,8 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     } catch (e) { console.warn("push refresh failed", e); if ((pushRetry = (pushRetry || 0) + 1) <= 2) setTimeout(() => { if (user) pushRefresh(); }, 30000 * pushRetry); }   // a registration that failed (network, or the connection mode changed under it) is retried twice in this session, not only at the next login
     finally { pushRefreshing = false; bellSync(); }
   }
-  function pushSettings() {
+  let leadPend = null;   // reminder time picked on the rail, written when the settings screen is left
+function pushSettings() {
     const box = h("div"), swt = (title, sub, on, onchg, dis) => { const i = h("input", { type: "checkbox", role: "switch" }); i.checked = !!on; i.disabled = !!dis; i.addEventListener("change", () => onchg(i)); return h("label", { class: "swt", style: "margin-top:10px" }, h("span", { class: "stx" }, h("b", {}, title), h("small", {}, sub)), i, h("i", { class: "trk" })); };
     const savePrefs = async np => { try { await pushWrite({ notifPrefs: np }); pushDoc = { ...(pushDoc || {}), notifPrefs: np }; toast("נשמר"); } catch (er) { toast(er?.code === "permission-denied" ? "אין הרשאה לשמור" : "השמירה נכשלה. אפשר לנסות שוב.", 3200); } paint(); };
     const paint = () => {
@@ -3547,20 +3552,23 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       if (!pushDoc) { kids.push(h("p", { class: "mut sm" }, "טוען העדפות…")); pushLoad().then(paint).catch(() => { pushDoc = {}; paint(); }); }
       else {
         kids.push(h("p", { class: "mut sm", style: "margin:10px 0 0" }, "אילו התראות לקבל (חל על כל המכשירים שלך):"));
-        const p = pushPrefsOf(pushDoc), sr = p.shiftReminder, up = o => savePrefs({ shiftReminder: { ...sr, ...(o.shiftReminder || {}) }, gapAlert: { ...p.gapAlert, ...(o.gapAlert || {}) }, staffAlerts: { ...p.staffAlerts, ...(o.staffAlerts || {}) }, volChanges: { ...p.volChanges, ...(o.volChanges || {}) } });
+        const p = pushPrefsOf(pushDoc), sr = p.shiftReminder, up = o => savePrefs({ shiftReminder: { ...sr, ...(leadPend != null ? { minutesBefore: leadPend } : {}), ...(o.shiftReminder || {}) }, gapAlert: { ...p.gapAlert, ...(o.gapAlert || {}) }, staffAlerts: { ...p.staffAlerts, ...(o.staffAlerts || {}) }, volChanges: { ...p.volChanges, ...(o.volChanges || {}) } });
         if (member?.role !== "instructor") {
           kids.push(swt("עדכוני שיבוץ", "כשהצוות מסיר אותי ממשמרת או משבץ אותי", p.staffAlerts.enabled, i => up({ staffAlerts: { enabled: i.checked } })));
           kids.push(swt("תזכורת לפני משמרת", "למשמרות שאני רשום אליהן", sr.enabled, i => up({ shiftReminder: { enabled: i.checked } })));
-          if (sr.enabled) {   // reminder rail: the label follows the thumb, the write happens only on release
-          const at = Math.max(0, PUSH_LEADS.findIndex(([m]) => m === sr.minutesBefore));
-          const out = h("b", {}, PUSH_LEADS[at][1] + " לפני המשמרת");
-          const rng = h("input", { type: "range", class: "lead", min: "0", max: String(PUSH_LEADS.length - 1), step: "1", "aria-label": "כמה זמן לפני המשמרת" });
-          rng.value = String(at); rng.setAttribute("aria-valuetext", out.textContent);
-          const fill = () => rng.style.setProperty("--p", (rng.value / (PUSH_LEADS.length - 1)) * 100 + "%"); fill();
-          rng.addEventListener("input", () => { out.textContent = PUSH_LEADS[rng.value][1] + " לפני המשמרת"; rng.setAttribute("aria-valuetext", out.textContent); fill(); });
-          rng.addEventListener("change", () => { const m = PUSH_LEADS[rng.value][0]; if (m !== sr.minutesBefore) up({ shiftReminder: { minutesBefore: m } }); });
-          rng.addEventListener("touchstart", e => e.stopPropagation(), { passive: true });   // dragging the thumb must not drag the sheet
-          kids.push(h("div", { class: "leadbox" }, out, rng, h("div", { class: "ticks" }, ...PUSH_LEADS.map(([, l]) => h("span", {}, l)))));
+          if (sr.enabled) {   // rail: shortest lead first (right side); free drag, snaps to the nearest option on release
+          const L = [...PUSH_LEADS].reverse(), max = L.length - 1, cur = leadPend ?? sr.minutesBefore;
+          const out = h("b", {}), rng = h("input", { type: "range", class: "lead", min: "0", max: String(max), step: "any", "aria-label": "כמה זמן לפני המשמרת" });
+          const show = () => { const t = L[Math.round(rng.value)][1] + " לפני המשמרת"; out.textContent = t; rng.setAttribute("aria-valuetext", t); rng.style.setProperty("--p", (rng.value / max) * 100 + "%"); };
+          const pick = k => { const from = +rng.value, t0 = performance.now(); leadPend = L[k][0];
+            const tick = t => { const q = Math.min(1, Math.max(0, (t - t0) / 180)); rng.value = String(from + (k - from) * (1 - (1 - q) ** 3)); show(); if (q < 1) requestAnimationFrame(tick); };
+            requestAnimationFrame(tick); };
+          rng.value = String(Math.max(0, L.findIndex(([m]) => m === cur))); show();
+          rng.addEventListener("input", () => { leadPend = L[Math.round(rng.value)][0]; show(); });
+          rng.addEventListener("change", () => pick(Math.round(rng.value)));
+          rng.addEventListener("keydown", e => { const d = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); pick(Math.min(max, Math.max(0, L.findIndex(([m]) => m === (leadPend ?? cur)) + d))); });
+          for (const ev of ["touchstart", "touchmove"]) rng.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+          kids.push(h("div", { class: "leadbox" }, out, rng, h("div", { class: "ticks" }, ...L.map(([, l]) => h("span", {}, l)))));
         }
         }
         if (member?.role !== "instructor") kids.push(swt("התראות על חוסרים", "כשמדריך שולח התראה על משמרת שחסרים בה מתנדבים", p.gapAlert.enabled, i => up({ gapAlert: { enabled: i.checked } })));
@@ -3568,8 +3576,22 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       }
       box.replaceChildren(...kids);
     };
-    paint(); return box;
-  }
+  // save the picked time once: when the screen is left, or the app goes to the background
+  const flush = () => {
+    if (leadPend == null || !pushDoc) return;
+    const p = pushPrefsOf(pushDoc), m = leadPend; leadPend = null;
+    if (m !== p.shiftReminder.minutesBefore) savePrefs({ shiftReminder: { ...p.shiftReminder, minutesBefore: m }, gapAlert: { ...p.gapAlert }, staffAlerts: { ...p.staffAlerts }, volChanges: { ...p.volChanges } });
+  };
+  const hidden = () => document.visibilityState === "hidden" && flush();
+  document.addEventListener("visibilitychange", hidden);
+  let seen = false; const gone = new MutationObserver(() => {
+    if (box.isConnected) return void (seen = true);
+    if (seen) { gone.disconnect(); document.removeEventListener("visibilitychange", hidden); flush(); }
+  });
+  gone.observe(document.body, { childList: true, subtree: true });
+  box.flushLead = flush;
+  paint(); requestAnimationFrame(() => { seen ||= box.isConnected; }); return box;
+}
   /* banner for a VOLUNTEER whose connection runs through the bypass chain: under the profile in the settings (full) and at the top of the menu (short). It never names the technical mode */
   const filtered = () => member?.role === "volunteer" && (PX || RST);
   const FILTER_ASK = "שלום, אנא פתחו בסינון עבור המכשיר שלי את האתר imhere.study ואת שרתי גוגל הבאים: firestore.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com, www.gstatic.com, fcmregistrations.googleapis.com, firebaseinstallations.googleapis.com. הם נדרשים להפעלת אפליקציית שיבוץ המתנדבים. תודה.";
@@ -3623,45 +3645,32 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const ROLE = { admin: "מנהל", instructor: "אחות אחראית", volunteer: "מתנדב" };
     const sect = (title, ...kids) => [h("h2", { class: "sec" }, title), h("div", { class: "panel setp" }, ...kids)];
     const row = (label, value, action) => h("div", { class: "kv" }, h("span", { class: "mut" }, label), h("div", { class: "kvv" }, h("b", {}, value), action || null));
-    const openSet = (title, nodes, onClose) => {   // one category = one sheet (same pattern as the phone sheet)
-      const close = () => { back.remove(); onClose?.(); };
-      const body = h("div", { class: "sheet stsh", role: "dialog", "aria-modal": "true", "aria-label": title }, h("div", { class: "grab" }),
-        h("div", { class: "row" }, h("h2", {}, title), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))), ...nodes);
+    const empNo = (user?.email || "").replace(MAIL, "");
+    const card = (...k) => h("div", { class: "stc" }, ...k), head = t => h("h2", { class: "sth" }, t);
+    const phB = h("bdi", { dir: "ltr" }, member.ph || "");
+    const seg = h("div", { class: "stseg", role: "radiogroup", "aria-label": "מצב תצוגה" });
+    const paintTheme = () => { const now = window.szTheme?.get() || "system";
+      seg.replaceChildren(...[["light", "בהיר"], ["dark", "כהה"], ["system", "מערכת"]].map(([v, l]) => h("button", { type: "button", role: "radio", "aria-checked": String(now === v),
+        onclick: () => { window.szTheme?.set(v); paintTheme(); seg.querySelector("[aria-checked=true]")?.focus(); } }, l))); };
+    paintTheme();
+    const push = pushSettings();
+    const askOut = () => {
+      const close = () => back.remove();
+      const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "יציאה מהחשבון" }, h("div", { class: "grab" }),
+        h("h2", {}, "לצאת מהחשבון?"), h("div", { style: "display:grid;gap:8px;margin-top:14px" },
+        h("button", { class: "btn", onclick: async e => { const b = e.currentTarget; busy(b, true); try { push.flushLead(); mem.clear(); await pushDetach(); await signOut(auth); close(); } finally { busy(b, false); } } }, "יציאה מהחשבון"),
+        h("button", { class: "btn ghost", onclick: close }, "ביטול")));
       const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     };
-    const item = (icon, title, sub, open) => { const sm = h("small", {}, sub()); return h("button", { class: "stit", type: "button", onclick: () => open(() => { sm.textContent = sub(); }) },
-      h("span", { class: "stic" }, ico(icon)), h("span", { class: "sttx" }, h("b", {}, title), sm), ico("cl")); };
-    const pushState = () => pushSupported() && Notification.permission !== "denied" && pushOn() ? "פעילות במכשיר הזה" : "כבויות במכשיר הזה";
-    const themeName = () => ({ light: "בהיר", dark: "כהה" })[window.szTheme?.get()] || "לפי המכשיר";
-
-    const openMe = done => {
-      const phB = h("b", { dir: "ltr" }, member.ph || "");
-      openSet("פרטים אישיים", [h("div", { class: "setp" }, row("שם", member.n),
-        h("div", { class: "kv" }, h("span", { class: "mut" }, "טלפון"), h("div", { class: "kvv" }, phB, h("button", { class: "lnk", onclick: () => openPhone(() => { phB.textContent = member.ph; done(); }) }, "שינוי"))),
-        row("תפקיד", ROLE[member.role] || "חבר", h("span", { class: "chip" }, GROUPS[GROUP] || GROUP)),
-        row("מספר עובד", h("bdi", { dir: "ltr" }, empNo), null),
-        h("p", { class: "mut sm" }, "השם והטלפון מוצגים לחברי הקבוצה. לשינוי השם פנה למנהל."))], done);
-    };
-    const openTheme = done => {
-      const seg = h("div", { class: "seg s3", role: "radiogroup", "aria-label": "מצב תצוגה" });
-      const paintTheme = () => { const now = window.szTheme?.get() || "system";
-        seg.replaceChildren(...[["light", "בהיר"], ["dark", "כהה"], ["system", "מערכת"]].map(([v, l]) => h("button", { class: "so", role: "radio", "aria-checked": String(now === v),
-          onclick: () => { window.szTheme?.set(v); paintTheme(); done(); seg.querySelector("[aria-checked=true]")?.focus(); } }, l))); };
-      paintTheme();
-      openSet("תצוגה", [h("p", { class: "mut sm" }, "בהיר, כהה, או לפי הגדרת המכשיר. הבחירה נשמרת במכשיר הזה."), seg], done);
-    };
-    const openOut = () => openSet("יציאה מהחשבון", [h("p", { class: "mut sm" }, "לצאת מהחשבון במכשיר הזה?"),
-      h("button", { class: "btn", onclick: async e => { const b = e.currentTarget; busy(b, true); try { mem.clear(); await pushDetach(); await signOut(auth); b.closest(".back")?.remove(); } finally { busy(b, false); } } }, "יציאה מהחשבון")]);
-
-    const empNo = (user?.email || "").replace(MAIL, "");
-    main.append(h("div", { class: "sthero" }, h("img", { src: "icons/icon-192.png", alt: "", width: "76", height: "76" }), h("h1", {}, "הגדרות"),
-        h("b", {}, member.n), h("span", {}, `${ROLE[member.role] || "חבר"} · ${GROUPS[GROUP] || GROUP}`)),
-      ...(filtered() ? [h("div", { class: "stflt" }, filterCapsule())] : []),
-      h("div", { class: "stcard" },
-        item("user", "פרטים אישיים", () => member.ph || "שם, טלפון ומספר עובד", openMe),
-        item("bell", "התראות", pushState, done => openSet("התראות", [pushSettings()], done)),
-        item("sun", "תצוגה", themeName, openTheme)),
-      h("button", { class: "stout", type: "button", onclick: openOut }, "יציאה מהחשבון"));
+    const wm = h("div", { class: "stbg" }); wm.innerHTML = '<svg class="stwm" aria-hidden="true" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg"><polygon fill="#D2DBE5" points="104.228,0 125,35.978 99.302,80.489 47.905,80.489 27.133,44.511 78.530,44.511"/><polygon fill="#054775" points="222.867,44.511 202.095,80.489 150.698,80.489 125,35.978 145.772,0 171.470,44.511"/><polygon  fill="#18669B" points="243.639,169.511 202.095,169.511 176.397,125 202.095,80.489 243.639,80.489 217.941,125"/><polygon fill="#5E89B1" points="145.772,250 125,214.022 150.698,169.511 202.095,169.511 222.867,205.489 171.470,205.489"/><polygon fill="#96ADC5" points="27.133,205.489 47.905,169.511 99.302,169.511 125,214.022 104.228,250 78.530,205.489"/><polygon  fill="#C4CFD9" points="6.361,80.489 47.905,80.489 73.603,125 47.905,169.511 6.361,169.511 32.059,125"/><g><g fill="#dc2626"><path d="M132.51 112.51L125.00 99.50L125.00 91.00L135.01 108.34ZM125.00 99.50L117.49 112.51L114.99 108.34L125.00 91.00ZM132.66 112.25L117.34 112.25L114.79 108.00L135.21 108.00Z"/></g><g fill="#dc2626"><path d="M139.87 125.26L132.21 111.99L134.62 107.65L144.83 125.35ZM147.08 112.25L132.07 112.25L134.42 108.00L154.44 108.00ZM139.57 125.25L147.08 112.25L154.44 108.00L144.43 125.34Z"/></g><g fill="#dc2626"><path d="M147.08 137.75L139.57 124.75L144.43 124.66L154.44 142.00ZM132.07 137.75L147.08 137.75L154.44 142.00L134.42 142.00ZM132.21 138.01L139.87 124.74L144.83 124.65L134.62 142.35Z"/></g><g fill="#dc2626"><path d="M117.34 137.75L132.66 137.75L135.21 142.00L114.79 142.00ZM117.49 137.49L125.00 150.50L125.00 159.00L114.99 141.66ZM125.00 150.50L132.51 137.49L135.01 141.66L125.00 159.00Z"/></g><g fill="#dc2626"><path d="M102.92 137.75L117.93 137.75L115.58 142.00L95.56 142.00ZM110.43 124.75L102.92 137.75L95.56 142.00L105.57 124.66ZM110.13 124.74L117.79 138.01L115.38 142.35L105.17 124.65Z"/></g><g fill="#dc2626"><path d="M117.79 111.99L110.13 125.26L105.17 125.35L115.38 107.65ZM102.92 112.25L110.43 125.25L105.57 125.34L95.56 108.00ZM117.93 112.25L102.92 112.25L95.56 108.00L115.58 108.00Z"/></g></g></svg>';
+    main.append(h("div", { class: "stx0" }, wm, h("h1", {}, "הגדרות"),
+      card(h("div", { class: "stme" }, h("div", { class: "av" }, ini(member.n)), h("div", {}, h("b", {}, member.n), h("small", {}, `${ROLE[member.role] || "חבר"} · ${GROUPS[GROUP] || GROUP} · מספר עובד ${empNo}`))),
+        h("button", { class: "stln", type: "button", onclick: () => openPhone(() => { phB.textContent = member.ph; }) }, h("span", {}, "טלפון"), phB, ico("cl"))),
+      h("p", { class: "stnote" }, "השם והטלפון מוצגים לחברי הקבוצה. לשינוי השם פנה למנהל."),
+      ...(filtered() ? [filterCapsule()] : []),
+      head("התראות"), card(push),
+      head("תצוגה"), card(seg),
+      card(h("button", { class: "stln stout", type: "button", onclick: askOut }, "יציאה מהחשבון"))));
   }
 
   let brdSel = null, brdSelW = 0;   // week view: selected day (index 0-6) and the week it belongs to
