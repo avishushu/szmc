@@ -990,13 +990,19 @@ main.hm .wss.s2{color:var(--rd)}
 .stseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px -6px;padding:4px;border-radius:99px;background:var(--tint)}
 .stseg button{border:0;background:none;color:inherit;font:inherit;font-size:.9rem;min-height:38px;border-radius:99px;cursor:pointer}.stseg [aria-checked=true]{background:var(--sf);font-weight:700}
 .leadbox{margin:0 0 14px;padding:14px 14px 10px;border-radius:18px;background:var(--tint)}
-.leadtop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem}.leadtop b{padding:4px 12px;border-radius:99px;background:var(--br);color:var(--on);font-size:.85rem}
+.leadtop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem}.leadtop b{padding:4px 12px;border-radius:99px;background:var(--br);color:var(--on);font-size:.85rem}
 .rail{position:relative;height:44px;margin-top:6px}.rail>i{position:absolute;top:18px;width:8px;height:8px;margin-right:-4px;border-radius:50%;background:var(--br);opacity:.45}
 .leadbox input.lead{-webkit-appearance:none;appearance:none;direction:rtl;position:relative;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;touch-action:none;cursor:pointer}
 input.lead::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to left,var(--br) calc(15px + (100% - 30px) * var(--p)),color-mix(in srgb,var(--br) 22%,transparent) 0)}
 input.lead::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;border:1px solid var(--ln);box-shadow:0 2px 8px #0004}
 input.lead::-moz-range-track{height:6px;border-radius:3px;background:var(--ln)}input.lead::-moz-range-progress{height:6px;border-radius:3px;background:var(--br)}input.lead::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--ln)}
-.ticks{position:relative;height:20px}.ticks span{position:absolute;transform:translateX(50%);white-space:nowrap;font-size:.75rem;color:var(--mut)}.ticks span.on{color:var(--br);font-weight:800}
+.rail .rtr,.rail .rfl{position:absolute;top:19px;right:15px;height:6px;border-radius:3px;pointer-events:none}
+.rail .rtr{left:15px;background:color-mix(in srgb,var(--br) 22%,transparent)}.rail .rfl{width:calc((100% - 30px) * var(--p));background:var(--br)}
+.rail .rkn{position:absolute;top:7px;right:calc((100% - 30px) * var(--p));box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid var(--ln);box-shadow:0 2px 8px #0004;pointer-events:none}
+.rail:focus-within .rkn{outline:2px solid var(--br);outline-offset:2px}
+.leadbox .rail input.lead{position:absolute;inset:0;opacity:0;z-index:1}
+.ticks span{font-size:clamp(.62rem,3.1vw,.75rem)}
+.ticks{position:relative;height:1.6em}.ticks span{position:absolute;transform:translateX(50%);white-space:nowrap;font-size:.75rem;color:var(--mut)}.ticks span.on{color:var(--br);font-weight:800}
 /* first row = the master switch for this device; the rows under it are its details */
 .stc .swt:first-child{margin:-2px -16px 0!important;padding:18px 16px;border:0;border-radius:23px 23px 0 0;background:var(--tint)}.stc .swt:first-child b{font-size:1.08rem}
 .stc .swt:not(:first-child){padding-inline-start:10px}.stc .swt:has(+.leadbox){border-bottom:0}
@@ -1024,7 +1030,57 @@ main.hm .stats{border-radius:24px}
 main.hm .vsw{border-radius:99px}main.hm .nav .vsw button{border-radius:99px}
 main.hm.enter>.greet,main.hm.enter .tk,main.hm.enter .mcard,main.hm.enter .stats{animation:hmIn .5s cubic-bezier(.2,.9,.3,1) backwards}
 main.hm.enter .tk{animation-delay:.07s}main.hm.enter .mcard{animation-delay:.14s}main.hm.enter .stats{animation-delay:.2s}
+main.hm .tk{background:color-mix(in srgb,var(--sf) 68%,transparent)}
+main.hm .mcard,main.hm .stats,main.hm .nowc{background:color-mix(in srgb,var(--sf) 76%,transparent);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+main.hm .tk .tb{background:transparent}
+.stx0 .stc:has(.stout){margin-bottom:12px}
+.stx0 .sth:has(+.stc .stout){margin-top:46px}
 @keyframes hmIn{from{opacity:0;transform:translateY(16px)}}
+
+/* notifications screen: same language as home and settings */
+.back.inb .sheet{position:relative;z-index:0;background:var(--bg);border-radius:30px 30px 0 0;height:94dvh;max-height:94dvh;overflow-x:hidden}
+.back.inb .sheet .hbg{inset:0}
+.back.inb .sheet h2{font-size:2rem;font-weight:800;letter-spacing:-.6px}
+.back.inb .x{width:44px;height:44px;border-radius:50%;background:var(--sf);border:1px solid var(--ln)}
+.back.inb .ntools{display:flex;gap:8px;margin:8px 0 4px}
+.back.inb .nbt{flex:1;justify-content:center;min-height:42px;border-radius:99px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 76%,transparent);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.back.inb .nlist{display:block}
+.back.inb .nday{margin:22px 12px 8px;font-size:1rem;font-weight:800;color:var(--tx)}
+.back.inb .nit{margin:0;border-radius:0;border-width:0 1px 1px;background:color-mix(in srgb,var(--sf) 82%,transparent);padding:14px}
+.back.inb .nit:first-child,.back.inb .nday+.nit{border-top-width:1px;border-radius:22px 22px 0 0}
+.back.inb .nit:has(+.nday),.back.inb .nit:last-child{border-radius:0 0 22px 22px}
+.back.inb .nday+.nit:has(+.nday),.back.inb .nday+.nit:last-child{border-radius:22px}
+.back.inb .nit.un{background:color-mix(in srgb,var(--br) 10%,var(--sf))}
+.back.inb .nic{border-radius:12px}
+.back.inb .pnb{margin-top:12px;border-radius:24px}.back.inb .pnb .btn{border-radius:99px}
+.back.inb .empty{margin-top:22px;padding:34px 18px;border-radius:26px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 76%,transparent)}
+.back.inb .sheet .row{gap:8px}.back.inb .sheet .row h2{margin-inline-end:auto}
+.back.inb .nmore{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--ln);background:var(--sf);color:var(--br);font:700 1.3rem/1 sans-serif;cursor:pointer}
+.back.inb .ncnt{margin:2px 2px 0;font-size:.9rem;font-weight:600;color:var(--br)}
+.back.inb .nmenu{position:absolute;z-index:3;top:76px;left:16px;min-width:220px;overflow:hidden;border-radius:18px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 90%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 40px #0004;transform-origin:top left;animation:nmIn .22s cubic-bezier(.3,1.4,.5,1)}
+.back.inb .nmenu[hidden]{display:none}
+.back.inb .nmenu .nbt{display:flex;width:100%;justify-content:space-between;flex-direction:row-reverse;border:0;border-radius:0;min-height:50px;padding:0 16px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.back.inb .nmenu .nbt+.nbt{border-top:1px solid var(--ln)}.back.inb .nmenu .nbt:disabled{opacity:.4}
+@keyframes nmIn{from{opacity:0;transform:scale(.6)}}
+
+/* shared look for the other volunteer / instructor screens. :where keeps specificity low, so status colours still win */
+.sxbg{display:none;position:fixed;z-index:-1;top:70px;left:-70px;width:260px;height:260px;opacity:.14;pointer-events:none}.sxbg svg{display:block;width:100%;height:100%}
+body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .sxbg,body:has(.stx0) .sxbg{display:none}
+@media print{.sxbg{display:none!important}}
+:where(body.sx) main h1{font-size:1.85rem;font-weight:800;letter-spacing:-.6px}
+:where(body.sx) .sec,:where(body.sx) .gday{font-weight:800;margin-top:22px}
+:where(body.sx) .panel,:where(body.sx) .item,:where(body.sx) .wl,:where(body.sx) .act-card,:where(body.sx) .gsum,:where(body.sx) .gecard,:where(body.sx) .rhp{border-radius:24px}
+:where(body.sx) .panel,:where(body.sx) .item,:where(body.sx) .wl,:where(body.sx) .act-card{background:color-mix(in srgb,var(--sf) 78%,transparent);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+:where(body.sx) .gg{border-radius:22px}
+:where(body.sx) .btn{border-radius:99px;min-height:48px}
+:where(body.sx) .chip{border-radius:99px}
+:where(body.sx) .seg,:where(body.sx) .so{border-radius:99px}
+:where(body.sx) input:not([type=range]):not([type=checkbox]):not([type=radio]),:where(body.sx) select,:where(body.sx) textarea{border-radius:16px}
+:where(body.sx) .sheet{border-radius:30px 30px 0 0}
+:where(body.sx) .sheet h2{font-weight:800;letter-spacing:-.3px}
+:where(body.sx) .sheet .x{width:44px;height:44px;border-radius:50%}
+:where(body.sx) .dlg{border-radius:28px}
+:where(body.sx) .ditem{border-radius:16px}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -2009,7 +2065,7 @@ if (!FIREBASE_CONFIG.projectId) {
   const load = (y, m, f) => getMonth(idOf(y, m), y * 12 + m, f);
   const miss = s => past(s) ? 0 : ["a", "b"].reduce((u, x) => u + Math.max(0, (s.min?.[x] ?? 0) - (s.cnt?.[x] ?? 0)), 0);
   const startMs = s => s.start?.toMillis?.() ?? 0;
-  const urgent = s => { const st = startMs(s), n = Date.now(); return st > n && st - n < 48 * 36e5; };
+  const urgent = s => !past(s) && startMs(s) - Date.now() < 48 * 36e5;   // a shift that already started (and has not ended) is still urgent
   const shiftState = s => miss(s) ? (urgent(s) ? 2 : 1) : 0;
   const tm = ms => new Date(ms).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
   const tr = (a, b) => h("bdi", { dir: "ltr" }, `${tm(a)}–${tm(b)}`);
@@ -2378,6 +2434,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     let chg = false;
     if (shTab !== tab) { chg = true; tabAt = performance.now(); if (!vtActive) { const ks = tabsFor().map(x => x[0]), a = ks.indexOf(shTab), b = ks.indexOf(tab); fx(main, a < 0 || b < 0 ? 0 : (b > a ? -1 : 1) * 28); } shTab = tab; }   // RTL: a tab further left brings the page in from the left
     ({ board: tBoard, mine: tMine, upcoming: tUpcoming, gaps: tGaps, me: tMe, admin: tAdmin })[tab](main);
+    appSkin();
     if (chg) stag(main, tab === "admin" ? ":scope > div > :not(.agrid), :scope > div > .agrid > *" : ":scope > *");
   }
 
@@ -3060,12 +3117,12 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   };
   function openAddWeekend() {
     const H = 36e5, now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), last = new Date(now.getFullYear(), now.getMonth() + 2, 0);
-    const PLAN = [[0, 1, "ab"], [0, 2, "a"], [1, 0, "ab"], [1, 1, "a"], [2, 1, "ab"], [2, 2, "a"]];   // [days after Thursday, shift 0 morning / 1 evening / 2 night, "ab" whole / "a" first half]
+    const PLAN = [[0, 1, "ab"], [0, 2, "a"], [1, 0, "b"], [1, 1, "a"], [2, 1, "ab"], [2, 2, "a"]];   // [days after Thursday, shift 0 morning / 1 evening / 2 night, "ab" whole / "a" first half / "b" second half]
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
     const winter = D => { try { return /GMT\+2$/.test(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", timeZoneName: "shortOffset" }).format(new Date(D.getFullYear(), D.getMonth(), D.getDate(), 12))); } catch { return D.getTimezoneOffset() >= -120; } };   // Israel winter time (GMT+2)
     const keyOf = r => `d${r.d}_s${r.i + 1}`;
     let items = [], push = false, skipped = false;   // items: one row per shift; n = shortages to add
-    const baseOf = T => PLAN.filter(([dd, i, ty]) => !(dd === 1 && i === 1 && ty === "a" && winter(addD(T, 1)))).map(([dd, i, type]) => {   // summer time only: Friday evening first half is added, and Saturday evening is the second half only
+    const baseOf = T => PLAN.filter(([dd, i, ty]) => !(dd === 1 && i === 1 && ty === "a" && winter(addD(T, 1)))).map(([dd, i, type]) => {   // Friday morning is the second half only; summer time only: Friday evening first half is added, and Saturday evening is the second half only
       const D = addD(T, dd); if (dd === 2 && i === 1 && !winter(D)) type = "b";
       const y = D.getFullYear(), m = D.getMonth(), d = D.getDate(), s = shOf(idOf(y, m), d, i + 1);
       return { y, m, d, i, type, s, live: !!s && startMs(s) > Date.now() };
@@ -3417,8 +3474,13 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     };
     const dayLbl = ms => { const d = new Date(ms), t0 = new Date(); t0.setHours(0, 0, 0, 0); const diff = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
       return diff <= 0 ? "היום" : diff === 1 ? "אתמול" : d.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" }); };
+    const ncnt = h("p", { class: "ncnt" }), menu = h("div", { class: "nmenu", id: "nmenu" }, rd, del);
+    menu.hidden = true;
+    const setMenu = open => { menu.hidden = !open; more.setAttribute("aria-expanded", String(open)); };
+    const more = h("button", { class: "nmore", type: "button", "aria-label": "פעולות נוספות", "aria-expanded": "false", "aria-controls": "nmenu", onclick: e => { e.stopPropagation(); setMenu(menu.hidden); } }, "⋯");
     const draw = () => {
       const items = inboxVisible().slice().sort((a, b) => b.t - a.t);
+      const nu = items.filter(inboxIsUnread).length; ncnt.hidden = !nu; ncnt.textContent = nu === 1 ? "התראה אחת שלא נקראה" : `${nu} התראות שלא נקראו`;
       rd.disabled = !items.some(inboxIsUnread); del.disabled = !items.length; drawBanner();
       if (!items.length) { list.replaceChildren(h("div", { class: "empty" }, ico("bell"), h("b", {}, "אין התראות"), h("p", { class: "mut sm" }, "כאן יופיעו עדכוני שיבוץ, חוסרים ותזכורות למשמרות."))); return; }
       let last = "", out = [];
@@ -3432,8 +3494,11 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       list.replaceChildren(...out);
     };
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "התראות" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "התראות"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
-      h("div", { class: "ntools" }, rd, del), banner, list);
+      h("div", { class: "row" }, h("h2", {}, "התראות"), more, h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      ncnt, menu, banner, list);
+    body.addEventListener("click", () => setMenu(false));
+    const mark = h("div", { class: "hbg", "aria-hidden": "true" }); mark.innerHTML = APP_MARK; body.prepend(mark);
+    body.addEventListener("scroll", () => { mark.firstChild.style.transform = `translate3d(0,${body.scrollTop * 0.65}px,0)`; }, { passive: true });
     const back = h("div", { class: "back inb", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     inboxDraw = () => { draw(); clearPush(); };   // a new notification arriving while the screen is open: its push disappears too
     draw(); pushClearShown(); document.addEventListener("visibilitychange", onVis);   // entering the screen clears every push still in the tray
@@ -3600,7 +3665,8 @@ function pushSettings() {
           const out = h("b", {}), rng = h("input", { type: "range", class: "lead", min: "0", max: String(max), step: "any", "aria-label": "כמה זמן לפני המשמרת" });
           const at = k => `calc(15px + (100% - 30px) * ${k / max})`;   // centre of the thumb at option k
           const ticks = L.map(([, l], k) => h("span", { style: `right:${at(k)}` }, l));
-          const show = () => { const n = Math.round(rng.value), t = L[n][1] + " לפני המשמרת"; out.textContent = t; rng.setAttribute("aria-valuetext", t); rng.style.setProperty("--p", String(rng.value / max)); ticks.forEach((e, k) => e.classList.toggle("on", k === n)); };
+          const rail = h("div", { class: "rail" });
+          const show = () => { const n = Math.round(rng.value), t = L[n][1] + " לפני המשמרת"; out.textContent = t; rng.setAttribute("aria-valuetext", t); rail.style.setProperty("--p", String(rng.value / max)); ticks.forEach((e, k) => e.classList.toggle("on", k === n)); };
           const pick = k => { const from = +rng.value, t0 = performance.now(); leadPend = L[k][0];
             const tick = t => { const q = Math.min(1, Math.max(0, (t - t0) / 180)); rng.value = String(from + (k - from) * (1 - (1 - q) ** 3)); show(); if (q < 1) requestAnimationFrame(tick); };
             requestAnimationFrame(tick); };
@@ -3610,7 +3676,7 @@ function pushSettings() {
           rng.addEventListener("keydown", e => { const d = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); pick(Math.min(max, Math.max(0, L.findIndex(([m]) => m === (leadPend ?? cur)) + d))); });
           for (const ev of ["touchstart", "touchmove"]) rng.addEventListener(ev, e => e.stopPropagation(), { passive: true });
           kids.push(h("div", { class: "leadbox" }, h("div", { class: "leadtop" }, h("span", {}, "מתי להזכיר"), out),
-            h("div", { class: "rail" }, ...L.map((_, k) => h("i", { style: `right:${at(k)}` })), rng), h("div", { class: "ticks" }, ...ticks)));
+            (rail.append(h("span", { class: "rtr" }), h("span", { class: "rfl" }), ...L.map((_, k) => h("i", { style: `right:${at(k)}` })), h("span", { class: "rkn" }), rng), rail), h("div", { class: "ticks" }, ...ticks)));
         }
         }
       }
@@ -3720,7 +3786,7 @@ function pushSettings() {
       ...(filtered() ? [filterCapsule()] : []),
       head("התראות", "bell", infoB), info, card(push),
       head("תצוגה", "sun"), card(seg),
-      card(h("button", { class: "stln stout", type: "button", onclick: askOut }, "יציאה מהחשבון")));
+      head("חשבון", "lock"), card(h("button", { class: "stln stout", type: "button", onclick: askOut }, "יציאה מהחשבון")));
     main.append(root);
   }
 
@@ -3738,6 +3804,12 @@ function homeBackdrop(main) {   // the logo behind the top of the home screen, s
   document.addEventListener("scroll", drift, { capture: true, passive: true }); requestAnimationFrame(drift);
   main.prepend(bg);
   if (!homeSeen) { homeSeen = true; main.classList.add("enter"); setTimeout(() => main.classList.remove("enter"), 900); }
+}
+function appSkin() {   // new look for volunteer + instructor screens (admin unchanged): one fixed logo behind the screens
+  document.body.classList.toggle("sx", !!member && member.role !== "admin");
+  if (document.querySelector(".sxbg")) return;
+  const bg = h("div", { class: "sxbg", "aria-hidden": "true" }); bg.innerHTML = APP_MARK; document.body.prepend(bg);
+  document.addEventListener("scroll", e => { const y = e.target.scrollTop ?? window.scrollY; if (e.target === document || e.target.matches?.("main")) bg.firstChild.style.transform = `translate3d(0,${-Math.min(y, 600) * 0.35}px,0)`; }, { capture: true, passive: true });
 }
 function tBoard(main) {
     main.classList.add("hm");
@@ -3758,7 +3830,7 @@ function tBoard(main) {
       view = v; try { localStorage.setItem("brdView", v); } catch {}
       mdx = 0; paint();
     };
-    const vsw = h("div", { class: "vsw", role: "tablist", "aria-label": "תצוגת לוח" }, h("button", { role: "tab", onclick: () => setView("m") }, "חודש"), h("button", { role: "tab", onclick: () => setView("w") }, "שבוע"));
+    const vsw = h("div", { class: "vsw", role: "tablist", "aria-label": "תצוגת לוח" }, h("button", { role: "tab", onclick: () => setView("m") }, "חודשי"), h("button", { role: "tab", onclick: () => setView("w") }, "שבועי"));
     const lgd = h("div", { class: "lgd" });
     const legM = () => (isStaff() ? [h("span", {}, h("i", { class: "pm" }), "חוסר שהתמלא"), h("span", {}, h("i"), "מתנדב משובץ"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "דחוף"), h("span", {}, h("i", { class: "pn" }), "ריק")] : [h("span", {}, h("i"), "מאויש"), h("span", {}, h("i", { class: "p1" }), "חוסר"), h("span", {}, h("i", { class: "p2" }), "חוסר דחוף"), h("span", {}, h("i", { class: "pn" }), "ללא דרישה"), h("span", {}, h("i", { class: "pm" }), "אני רשום")]);
     const legW = () => isStaff() ? [h("span", {}, h("b", { class: "dd" }), "מאויש"), h("span", {}, h("b", { class: "dd p1" }), "חוסר"), h("span", {}, h("b", { class: "dd p2" }), "דחוף"), h("span", {}, h("b", { class: "dd pm" }), "התמלא"), h("span", {}, h("b", { class: "dd pn" }), "ללא דרישה")] : [h("span", {}, h("b", { class: "dd" }), "מאויש"), h("span", {}, h("b", { class: "dd p1" }), "חוסר"), h("span", {}, h("b", { class: "dd p2" }), "דחוף"), h("span", {}, h("b", { class: "dd pn" }), "ללא דרישה"), h("span", {}, h("b", { class: "dd pm" }), "אני רשום")];
