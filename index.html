@@ -973,10 +973,14 @@ main.hm .wss.s2{color:var(--rd)}
 
 /* settings screen: grouped frosted cards over the full app logo */
 .stx0{position:relative;isolation:isolate}
-.stbg{position:absolute;z-index:-1;top:0;left:50%;width:min(340px,92%);transform:translateX(-50%);opacity:.3;pointer-events:none}.stbg svg{display:block;width:100%;height:auto}
 .stx0 h1{font-size:2.1rem;letter-spacing:-.6px;margin:14px 4px}
 .stc{background:color-mix(in srgb,var(--sf) 62%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid var(--ln);border-radius:24px;padding:2px 16px;margin-top:10px}
-.sth{font-size:.85rem;font-weight:600;color:var(--mut);margin:22px 16px 0}.stnote{font-size:.8rem;color:var(--mut);margin:8px 16px 0}
+.stbg{position:absolute;z-index:-1;inset:0 -14px;overflow:hidden;overflow:clip;pointer-events:none}.stbg svg{display:block;position:absolute;top:0;left:-56px;width:270px;height:270px;opacity:.3;will-change:transform}
+.sttop{display:flex;align-items:center;justify-content:space-between}.stclose{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);color:inherit;cursor:pointer}.stclose svg{width:20px;height:20px}
+.sth{display:flex;align-items:center;gap:10px;margin:30px 4px 0}.sth h2{margin:0;font-size:1.2rem;font-weight:800}.sthi{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--br);color:var(--on)}.sthi svg{width:19px;height:19px}
+.stib{margin-inline-start:auto;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--br);background:none;color:var(--br);font:italic 700 1rem serif;cursor:pointer}.stib[aria-expanded=true]{background:var(--br);color:var(--on)}
+.stinfo{margin:10px 0 0;padding:12px 14px;border-radius:16px;background:var(--tint);font-size:.9rem;line-height:1.5}.stinfo[hidden]{display:none}
+.stnote{font-size:.8rem;color:var(--mut);margin:0;padding:10px 0;border-top:1px solid var(--ln)}
 .stme{display:flex;align-items:center;gap:12px;padding:14px 0}.stme .av{width:52px;height:52px;font-size:1.1rem}.stme b{display:block;font-size:1.2rem}.stme small{color:var(--mut)}
 .stln{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--ln);background:none;color:inherit;font:inherit;cursor:pointer}
 .stln span{flex:1;text-align:start}.stln bdi{color:var(--mut)}.stln svg{width:16px;height:16px;color:var(--mut)}
@@ -985,7 +989,7 @@ main.hm .wss.s2{color:var(--rd)}
 .stc>div>p{margin:10px 0!important}
 .stseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px -6px;padding:4px;border-radius:99px;background:var(--tint)}
 .stseg button{border:0;background:none;color:inherit;font:inherit;font-size:.9rem;min-height:38px;border-radius:99px;cursor:pointer}.stseg [aria-checked=true]{background:var(--sf);font-weight:700}
-.leadbox{padding:12px 0;border-bottom:1px solid var(--ln);text-align:center}
+.leadbox{padding:12px 0;text-align:center}
 .leadbox input.lead{-webkit-appearance:none;appearance:none;direction:rtl;width:100%;height:40px;margin:4px 0 0;padding:0;border:0;background:none;box-shadow:none;touch-action:none;cursor:pointer}
 input.lead::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to left,var(--br) var(--p),var(--ln) var(--p))}
 input.lead::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;border:1px solid var(--ln);box-shadow:0 2px 8px #0004}
@@ -2088,7 +2092,9 @@ const sysLoad = async force => {   // background check for admins: ONE read of t
   /* ---------- app shell + tabs ---------- */
   const TABS = [["board", "בית", "home"], ["gaps", "חוסרים", "alert"], ["me", "הגדרות", "gear"]];
   const enterApp = () => { if ($app.querySelector(".auth")) vt(() => shell(), "n", "app"); else shell(); };   // spinner / login screen cross-fades into the app
-  const navTab = k => {   // user-initiated tab change: animated page swap (RTL: a tab further left brings the page in from the left)
+  let meBack = null;   // the tab settings was opened from
+const navTab = k => {
+  if (k === "me" && tab !== "me") meBack = tab;   // user-initiated tab change: animated page swap (RTL: a tab further left brings the page in from the left)
     const run = () => { tab = k; shell(); };
     if (k === tab) return void run();
     const ks = tabsFor().map(x => x[0]), a = ks.indexOf(tab), b = ks.indexOf(k);
@@ -3539,8 +3545,7 @@ function pushSettings() {
     const savePrefs = async np => { try { await pushWrite({ notifPrefs: np }); pushDoc = { ...(pushDoc || {}), notifPrefs: np }; toast("נשמר"); } catch (er) { toast(er?.code === "permission-denied" ? "אין הרשאה לשמור" : "השמירה נכשלה. אפשר לנסות שוב.", 3200); } paint(); };
     const paint = () => {
       const sup = pushSupported(), denied = sup && Notification.permission === "denied", on = sup && pushOn(), kids = [];
-      kids.push(h("p", { class: "mut sm", style: "margin:0 0 4px" }, "תזכורות לפני משמרות ועדכונים מהצוות מופיעים תמיד במסך ההתראות (הפעמון בראש המסך). אפשר לקבל אותם גם כהתראת פוש, כשהאפליקציה סגורה."));
-      if (!sup) kids.push(h("p", { class: "mut sm", style: "margin:0" }, "הדפדפן הזה לא תומך בהתראות פוש. באייפון צריך קודם להוסיף את האפליקציה למסך הבית ולפתוח אותה משם."));
+            if (!sup) kids.push(h("p", { class: "mut sm", style: "margin:0" }, "הדפדפן הזה לא תומך בהתראות פוש. באייפון צריך קודם להוסיף את האפליקציה למסך הבית ולפתוח אותה משם."));
       else kids.push(swt("התראות פוש במכשיר הזה", denied ? "חסום בהגדרות המכשיר או הדפדפן" : on ? "פעיל. ההפעלה נשמרת לכל מכשיר בנפרד" : "כבוי", on, async i => {
         i.disabled = true;
         try { if (i.checked) await pushEnable(); else await pushDisable(); toast(i.checked ? "ההתראות הופעלו" : "ההתראות כובו"); }
@@ -3551,10 +3556,14 @@ function pushSettings() {
       if (sup && !on && !denied && pe) kids.push(h("p", { class: "mut sm", style: "margin:8px 0 0" }, pe.s === "token" ? "המכשיר לא הצליח להירשם לשירות ההתראות של גוגל. זה קורה בדרך כלל ברשת Wi‑Fi שחוסמת שירותי גוגל. אפשר לעבור לנתונים סלולריים ולהפעיל שוב." : pe.s === "write" ? "המכשיר נרשם, אבל השמירה בשרת נכשלה. אפשר לנסות שוב." : "רכיב ההתראות לא נטען. כדאי לבדוק חיבור ולנסות שוב.", " (" + pe.s + ": " + pe.m + ")"));
       if (!pushDoc) { kids.push(h("p", { class: "mut sm" }, "טוען העדפות…")); pushLoad().then(paint).catch(() => { pushDoc = {}; paint(); }); }
       else {
-        kids.push(h("p", { class: "mut sm", style: "margin:10px 0 0" }, "אילו התראות לקבל (חל על כל המכשירים שלך):"));
+        kids.push(h("p", { class: "mut sm", style: "margin:10px 0 0" }, "על מה יישלחו התראות פוש לנייד:"));
         const p = pushPrefsOf(pushDoc), sr = p.shiftReminder, up = o => savePrefs({ shiftReminder: { ...sr, ...(leadPend != null ? { minutesBefore: leadPend } : {}), ...(o.shiftReminder || {}) }, gapAlert: { ...p.gapAlert, ...(o.gapAlert || {}) }, staffAlerts: { ...p.staffAlerts, ...(o.staffAlerts || {}) }, volChanges: { ...p.volChanges, ...(o.volChanges || {}) } });
         if (member?.role !== "instructor") {
           kids.push(swt("עדכוני שיבוץ", "כשהצוות מסיר אותי ממשמרת או משבץ אותי", p.staffAlerts.enabled, i => up({ staffAlerts: { enabled: i.checked } })));
+        }
+        if (member?.role !== "instructor") kids.push(swt("התראות על חוסרים", "כשמדריך שולח התראה על משמרת שחסרים בה מתנדבים", p.gapAlert.enabled, i => up({ gapAlert: { enabled: i.checked } })));
+        if (isStaff()) kids.push(swt("הרשמות וביטולים של מתנדבים", member?.role === "instructor" ? "כשמתנדב נרשם למשמרת, מבטל או משנה הרשמה, וכשחוסר אוייש" : "כשמתנדב נרשם למשמרת, מבטל או משנה הרשמה, וכשהצוות משבץ, מסיר או מעלה חוסר", p.volChanges.enabled, i => up({ volChanges: { enabled: i.checked } })));
+        if (member?.role !== "instructor") {
           kids.push(swt("תזכורת לפני משמרת", "למשמרות שאני רשום אליהן", sr.enabled, i => up({ shiftReminder: { enabled: i.checked } })));
           if (sr.enabled) {   // rail: shortest lead first (right side); free drag, snaps to the nearest option on release
           const L = [...PUSH_LEADS].reverse(), max = L.length - 1, cur = leadPend ?? sr.minutesBefore;
@@ -3571,8 +3580,6 @@ function pushSettings() {
           kids.push(h("div", { class: "leadbox" }, out, rng, h("div", { class: "ticks" }, ...L.map(([, l]) => h("span", {}, l)))));
         }
         }
-        if (member?.role !== "instructor") kids.push(swt("התראות על חוסרים", "כשמדריך שולח התראה על משמרת שחסרים בה מתנדבים", p.gapAlert.enabled, i => up({ gapAlert: { enabled: i.checked } })));
-        if (isStaff()) kids.push(swt("הרשמות וביטולים של מתנדבים", member?.role === "instructor" ? "כשמתנדב נרשם למשמרת, מבטל או משנה הרשמה, וכשחוסר אוייש" : "כשמתנדב נרשם למשמרת, מבטל או משנה הרשמה, וכשהצוות משבץ, מסיר או מעלה חוסר", p.volChanges.enabled, i => up({ volChanges: { enabled: i.checked } })));
       }
       box.replaceChildren(...kids);
     };
@@ -3646,9 +3653,11 @@ function pushSettings() {
     const sect = (title, ...kids) => [h("h2", { class: "sec" }, title), h("div", { class: "panel setp" }, ...kids)];
     const row = (label, value, action) => h("div", { class: "kv" }, h("span", { class: "mut" }, label), h("div", { class: "kvv" }, h("b", {}, value), action || null));
     const empNo = (user?.email || "").replace(MAIL, "");
-    const card = (...k) => h("div", { class: "stc" }, ...k), head = t => h("h2", { class: "sth" }, t);
+    const card = (...k) => h("div", { class: "stc" }, ...k), head = (t, ic, extra) => h("div", { class: "sth" }, h("span", { class: "sthi" }, ico(ic)), h("h2", {}, t), extra || null);
     const phB = h("bdi", { dir: "ltr" }, member.ph || "");
     const seg = h("div", { class: "stseg", role: "radiogroup", "aria-label": "מצב תצוגה" });
+    const info = h("p", { class: "stinfo", id: "stinfo", hidden: "" }, "עדכונים והתראות מופיעים תמיד במסך ההתראות, בתפריט הראשי בלחיצה על הפעמון בראש המסך. ניתן לקבל אותם גם כהתראת פוש לנייד, גם כשהאפליקציה סגורה.");
+    const infoB = h("button", { class: "stib", type: "button", "aria-label": "הסבר על התראות", "aria-expanded": "false", "aria-controls": "stinfo", onclick: () => { info.hidden = !info.hidden; infoB.setAttribute("aria-expanded", String(!info.hidden)); } }, "i");
     const paintTheme = () => { const now = window.szTheme?.get() || "system";
       seg.replaceChildren(...[["light", "בהיר"], ["dark", "כהה"], ["system", "מערכת"]].map(([v, l]) => h("button", { type: "button", role: "radio", "aria-checked": String(now === v),
         onclick: () => { window.szTheme?.set(v); paintTheme(); seg.querySelector("[aria-checked=true]")?.focus(); } }, l))); };
@@ -3663,14 +3672,23 @@ function pushSettings() {
       const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     };
     const wm = h("div", { class: "stbg" }); wm.innerHTML = '<svg class="stwm" aria-hidden="true" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg"><polygon fill="#D2DBE5" points="104.228,0 125,35.978 99.302,80.489 47.905,80.489 27.133,44.511 78.530,44.511"/><polygon fill="#054775" points="222.867,44.511 202.095,80.489 150.698,80.489 125,35.978 145.772,0 171.470,44.511"/><polygon  fill="#18669B" points="243.639,169.511 202.095,169.511 176.397,125 202.095,80.489 243.639,80.489 217.941,125"/><polygon fill="#5E89B1" points="145.772,250 125,214.022 150.698,169.511 202.095,169.511 222.867,205.489 171.470,205.489"/><polygon fill="#96ADC5" points="27.133,205.489 47.905,169.511 99.302,169.511 125,214.022 104.228,250 78.530,205.489"/><polygon  fill="#C4CFD9" points="6.361,80.489 47.905,80.489 73.603,125 47.905,169.511 6.361,169.511 32.059,125"/><g><g fill="#dc2626"><path d="M132.51 112.51L125.00 99.50L125.00 91.00L135.01 108.34ZM125.00 99.50L117.49 112.51L114.99 108.34L125.00 91.00ZM132.66 112.25L117.34 112.25L114.79 108.00L135.21 108.00Z"/></g><g fill="#dc2626"><path d="M139.87 125.26L132.21 111.99L134.62 107.65L144.83 125.35ZM147.08 112.25L132.07 112.25L134.42 108.00L154.44 108.00ZM139.57 125.25L147.08 112.25L154.44 108.00L144.43 125.34Z"/></g><g fill="#dc2626"><path d="M147.08 137.75L139.57 124.75L144.43 124.66L154.44 142.00ZM132.07 137.75L147.08 137.75L154.44 142.00L134.42 142.00ZM132.21 138.01L139.87 124.74L144.83 124.65L134.62 142.35Z"/></g><g fill="#dc2626"><path d="M117.34 137.75L132.66 137.75L135.21 142.00L114.79 142.00ZM117.49 137.49L125.00 150.50L125.00 159.00L114.99 141.66ZM125.00 150.50L132.51 137.49L135.01 141.66L125.00 159.00Z"/></g><g fill="#dc2626"><path d="M102.92 137.75L117.93 137.75L115.58 142.00L95.56 142.00ZM110.43 124.75L102.92 137.75L95.56 142.00L105.57 124.66ZM110.13 124.74L117.79 138.01L115.38 142.35L105.17 124.65Z"/></g><g fill="#dc2626"><path d="M117.79 111.99L110.13 125.26L105.17 125.35L115.38 107.65ZM102.92 112.25L110.43 125.25L105.57 125.34L95.56 108.00ZM117.93 112.25L102.92 112.25L95.56 108.00L115.58 108.00Z"/></g></g></svg>';
-    main.append(h("div", { class: "stx0" }, wm, h("h1", {}, "הגדרות"),
+    const root = h("div", { class: "stx0" });
+    let top0 = null; const drift = () => {
+      if (!root.isConnected) return void document.removeEventListener("scroll", drift, true);
+      const t = root.getBoundingClientRect().top; top0 ??= t;
+      wm.firstChild.style.transform = `translate3d(0,${Math.max(0, top0 - t) * 0.65}px,0)`;
+    };
+    document.addEventListener("scroll", drift, { capture: true, passive: true }); requestAnimationFrame(drift);
+    root.append(wm, h("div", { class: "sttop" }, h("h1", {}, "הגדרות"), h("button", { class: "stclose", type: "button", "aria-label": "סגירת ההגדרות", onclick: () => navTab(meBack && meBack !== "me" ? meBack : homeTab()) }, ico("x"))),
+      head("פרופיל", "user"),
       card(h("div", { class: "stme" }, h("div", { class: "av" }, ini(member.n)), h("div", {}, h("b", {}, member.n), h("small", {}, `${ROLE[member.role] || "חבר"} · ${GROUPS[GROUP] || GROUP} · מספר עובד ${empNo}`))),
-        h("button", { class: "stln", type: "button", onclick: () => openPhone(() => { phB.textContent = member.ph; }) }, h("span", {}, "טלפון"), phB, ico("cl"))),
-      h("p", { class: "stnote" }, "השם והטלפון מוצגים לחברי הקבוצה. לשינוי השם פנה למנהל."),
+        h("button", { class: "stln", type: "button", onclick: () => openPhone(() => { phB.textContent = member.ph; }) }, h("span", {}, "טלפון"), phB, ico("cl")),
+        h("p", { class: "stnote" }, "השם והטלפון מוצגים לחברי הקבוצה. לשינוי השם פנה למנהל.")),
       ...(filtered() ? [filterCapsule()] : []),
-      head("התראות"), card(push),
-      head("תצוגה"), card(seg),
-      card(h("button", { class: "stln stout", type: "button", onclick: askOut }, "יציאה מהחשבון"))));
+      head("התראות", "bell", infoB), info, card(push),
+      head("תצוגה", "sun"), card(seg),
+      card(h("button", { class: "stln stout", type: "button", onclick: askOut }, "יציאה מהחשבון")));
+    main.append(root);
   }
 
   let brdSel = null, brdSelW = 0;   // week view: selected day (index 0-6) and the week it belongs to
