@@ -1115,7 +1115,32 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
 .jseg.on,.jseg[aria-checked=true]{background:var(--mn);color:var(--on)}.jseg.on b{font-size:1.35rem}
 .jseg:disabled{opacity:.45;cursor:default}.jseg:focus-visible{outline:2px solid var(--br);outline-offset:-5px}
 .jlbs{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
+/* narrower capsule; two exact halves, the divider is painted over them and takes no space */
+.jcap{position:relative;display:grid;gap:0!important;padding:0!important;grid-template-columns:1fr;height:72px;max-width:270px;margin-inline:auto;border-radius:36px}
+.jcap.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.jcap .jseg{width:100%!important;height:100%;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;transform:none!important;box-sizing:border-box}
+.jcap.two::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:2px;background:var(--sf);box-shadow:0 0 0 .5px var(--ln);pointer-events:none}
+.jcap .jseg b{font-size:1rem}.jcap .jseg.on b{font-size:1.2rem}
+.jcap .jlack{color:var(--am);font-size:.72rem;font-weight:800;opacity:1}
+.jcap .jseg[aria-checked=true] .jlack{padding:1px 7px;border-radius:99px;background:var(--sf)}
+.jlbs{max-width:270px;margin-inline:auto}
 @keyframes jin{from{opacity:0;transform:scale(.92)}}
+
+/* clean sign-up dialog: one surface, no nested frames */
+.dlg.jdlg .dhd{display:block;text-align:center;margin:0 0 12px;padding:0 0 10px;border:0;border-bottom:1px solid var(--ln)}
+.dlg.jdlg .dhd .dic{display:none}.dlg.jdlg .dhd h2{margin:0;font-size:1.3rem;font-weight:800}
+.dlg.jdlg .dhero{background:none;border:0;box-shadow:none;padding:0;margin:0;text-align:center;color:var(--tx)}
+.dlg.jdlg .hr1{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;min-height:32px}.dlg.jdlg .hr1 b{font-size:1.25rem;font-weight:800;color:var(--tx)}
+.dlg.jdlg .hr2{margin-top:2px;color:var(--mut)}
+.dlg.jdlg .tl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:14px 0 0;padding:0;background:none;border:0;box-shadow:none}
+.dlg.jdlg .tb{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:8px 4px;border:0;border-radius:18px;background:var(--tint);box-shadow:none;text-align:center}
+.dlg.jdlg .tb b{font-size:1.4rem;font-weight:800;line-height:1.15}.dlg.jdlg .tb small,.dlg.jdlg .tb .dd{font-size:.76rem;color:var(--mut)}
+.dlg.jdlg .lbl{justify-content:center;margin-top:14px}.dlg.jdlg .chips{justify-content:center}.dlg.jdlg .pc{border:0;box-shadow:none;background:var(--tint)}
+.dlg.jdlg .gecard.jcard{margin:16px 0 0;padding:0;border:0;background:none;box-shadow:none}
+.dlg.jdlg .getg{margin-top:10px}
+.dlg.jdlg .lock{margin:12px 0 0;padding:0;border:0;background:none;box-shadow:none;font-size:.8rem;color:var(--mut)}
+.dlg.jdlg .msg:empty{display:none}
+.dlg.jdlg .dact{padding-top:20px}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -5054,7 +5079,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
         const paintCtl = () => {
         const set = (p, z) => { partial = p; pick = z; paint(); paintCtl(); ctl.querySelector(".jcap [aria-checked=true], .jcap button:not(:disabled)")?.focus(); };
         const half = z => h("button", { class: "jseg", type: "button", role: "radio", "aria-checked": String(pick === z), disabled: !room(z), onclick: () => set(true, z) },
-          h("b", {}, !room(z) ? "מלא" : pick === z ? "✓ שלי" : "בחירה"), room(z) && lack(z) ? h("small", {}, "חסרים כאן") : null);
+          h("b", {}, !room(z) ? "מלא" : pick === z ? "נבחר ✓" : "בחר חצי"), room(z) && lack(z) ? h("small", { class: "jlack" }, "כאן יש חוסר") : null);
         const lbl = z => h("span", { class: "gelb" }, h("b", {}, HL[z]), h("small", {}, span(z)));
         ctl.replaceChildren(h("div", { class: "gecard jcard" },
           !partial
@@ -5063,7 +5088,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
           h("div", { class: "jlbs", style: partial ? "" : "visibility:hidden", "aria-hidden": String(!partial) }, lbl("a"), lbl("b")),
           forced ? null : h("div", { class: "getg" }, h("button", { class: "gesp", type: "button", onclick: () => set(!partial, null) }, ico(partial ? "merge" : "split"), partial ? "בטל פיצול" : "פצל משמרת"))));
       };
-        const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", "aria-labelledby": `${sid}c${i}`, tabindex: "-1" },
+        const dlg = h("div", { class: "dlg jdlg", role: "dialog", "aria-modal": "true", "aria-labelledby": `${sid}c${i}`, tabindex: "-1" },
           h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("cal")), h("h2", { id: `${sid}c${i}` }, "אישור שיבוץ")), dyn,
           list.length ? h("div", {}, h("div", { class: "lbl" }, "משובצים במשמרת", h("span", { class: "cnt" }, String(list.length))),
             h("div", { class: "chips" }, ...list.map(p => h("span", { class: "pc" }, h("span", { class: "av" }, ini(p.n)), h("b", {}, p.n), hcap(p.h, mine && p.n === mine.n))))) : null,
