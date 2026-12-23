@@ -1106,13 +1106,15 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
 /* half tiles without the bar; inactive push rows; sign-up capsule */
 .dsh.vol .vtrk{display:none}.dsh.vol .vsc .vss{margin:8px 0 0}.dsh.vol .vss .vg,.dsh.vol .vjt .vg{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--sf);border:1px solid currentColor}
 .pushoff .swt:not(:first-child),.pushoff .leadbox{opacity:.45;filter:grayscale(1);cursor:pointer}.pushoff .leadbox *{pointer-events:none}
-.jfull,.jh{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:92px;padding:12px 8px;font:inherit;color:inherit;cursor:pointer;border-radius:28px;transition:transform .15s,background .2s}
-.jfull{margin-top:12px;border:2px solid var(--mn);background:var(--mnb);color:var(--mn);animation:jin .25s}.jfull b{font-size:1.35rem;font-weight:800}
-.jlb{margin:12px 0 6px;text-align:center;font-weight:700;font-size:.9rem}.jsplit{display:grid;grid-template-columns:1fr 1fr;gap:8px;animation:jin .25s}
-.jh{border:2px dashed var(--ln);background:var(--sf)}.jh[aria-checked=true]{border:2px solid var(--mn);background:var(--mnb);color:var(--mn)}.jh:disabled{opacity:.45}
-.jh b{font-size:1.05rem;font-weight:800}.jh em{font-style:normal;font-size:.72rem;font-weight:800;color:var(--am)}
-.jfull:active,.jh:active{transform:scale(.97)}
-.jtg{display:block;margin:8px auto 0;min-height:36px;padding:0 18px;border:1px solid var(--ln);border-radius:99px;background:none;color:var(--br);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+/* same capsule as the staff gap editor */
+.jcard{padding:14px 12px}
+.jcap{display:flex;height:72px;border-radius:36px;overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mut) 40%,var(--sf));animation:jin .25s}
+.jseg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;padding:0 6px;background:transparent;color:var(--tx);font:inherit;line-height:1.1;cursor:pointer;transition:background .2s}
+.jseg+.jseg{border-inline-start:2px solid var(--ln)}
+.jseg b{font-size:1.1rem;font-weight:800}.jseg small{font-size:.74rem;font-weight:700;opacity:.95}
+.jseg.on,.jseg[aria-checked=true]{background:var(--mn);color:var(--on)}.jseg.on b{font-size:1.35rem}
+.jseg:disabled{opacity:.45;cursor:default}.jseg:focus-visible{outline:2px solid var(--br);outline-offset:-5px}
+.jlbs{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
 @keyframes jin{from{opacity:0;transform:scale(.92)}}
 </style>
 <style id="chat-ui">
@@ -5050,13 +5052,16 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
           ok.disabled = choose;
         };
         const paintCtl = () => {
-        const set = (p, z) => { partial = p; pick = z; paint(); paintCtl(); ctl.querySelector("[aria-checked=true], .jfull, .jh:not(:disabled)")?.focus(); };
-        const half = z => h("button", { class: "jh", type: "button", role: "radio", "aria-checked": String(pick === z), disabled: !room(z), onclick: () => set(true, z) },
-          h("b", {}, HL[z]), h("small", {}, room(z) ? span(z) : "מלא"), room(z) && lack(z) ? h("em", {}, "חסרים כאן") : null);
-        ctl.replaceChildren(!partial
-          ? h("button", { class: "jfull", type: "button", onclick: () => set(true, null) }, h("b", {}, "משמרת מלאה"), h("small", {}, "לחיצה לשינוי"))
-          : h("div", {}, h("p", { class: "jlb" }, pick ? "החצי שנבחר" : "בחירת חצי"), h("div", { class: "jsplit", role: "radiogroup", "aria-label": "בחירת חצי משמרת" }, half("a"), half("b"))),
-          ...(forced ? [] : [h("button", { class: "jtg", type: "button", onclick: () => set(!partial, null) }, partial ? "בטל פיצול" : "פצל")]));
+        const set = (p, z) => { partial = p; pick = z; paint(); paintCtl(); ctl.querySelector(".jcap [aria-checked=true], .jcap button:not(:disabled)")?.focus(); };
+        const half = z => h("button", { class: "jseg", type: "button", role: "radio", "aria-checked": String(pick === z), disabled: !room(z), onclick: () => set(true, z) },
+          h("b", {}, !room(z) ? "מלא" : pick === z ? "✓ שלי" : "בחירה"), room(z) && lack(z) ? h("small", {}, "חסרים כאן") : null);
+        const lbl = z => h("span", { class: "gelb" }, h("b", {}, HL[z]), h("small", {}, span(z)));
+        ctl.replaceChildren(h("div", { class: "gecard jcard" },
+          !partial
+            ? h("div", { class: "jcap" }, h("button", { class: "jseg on", type: "button", onclick: () => set(true, null) }, h("b", {}, "משמרת מלאה"), h("small", {}, "לחיצה לשינוי")))
+            : h("div", { class: "jcap two", role: "radiogroup", "aria-label": "בחירת חצי משמרת" }, half("a"), half("b")),
+          h("div", { class: "jlbs", style: partial ? "" : "visibility:hidden", "aria-hidden": String(!partial) }, lbl("a"), lbl("b")),
+          forced ? null : h("div", { class: "getg" }, h("button", { class: "gesp", type: "button", onclick: () => set(!partial, null) }, ico(partial ? "merge" : "split"), partial ? "בטל פיצול" : "פצל משמרת"))));
       };
         const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", "aria-labelledby": `${sid}c${i}`, tabindex: "-1" },
           h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("cal")), h("h2", { id: `${sid}c${i}` }, "אישור שיבוץ")), dyn,
@@ -5065,7 +5070,12 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
           ctl, inLock ? h("p", { class: "lock" }, ico("lock"), h("span", {}, `אחרי השיבוץ אי אפשר לבטל פחות מ-${lockH} שעות לפני המשמרת. במקרים חריגים יש לפנות לאחות האחראית.`)) : null,
           err, h("div", { class: "dact" }, ok, no));
         const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg);
-        paint(); paintCtl(); document.body.append(cf); dlg.focus();
+        paint(); paintCtl(); document.body.append(cf);
+      // fixed size: measure every state once and keep the tallest
+      const was = [partial, pick]; let tallest = 0;
+      for (const [p, z] of [[false, null], [true, null], [true, "a"], [true, "b"]]) { if (forced && !p) continue; partial = p; pick = z; paint(); paintCtl(); tallest = Math.max(tallest, dlg.offsetHeight); }
+      [partial, pick] = was; paint(); paintCtl();
+      Object.assign(dlg.style, { display: "flex", flexDirection: "column", minHeight: `min(${tallest}px, calc(100dvh - 32px))` }); dlg.querySelector(".dact").style.marginTop = "auto"; dlg.focus();
       };
 
       /* bottom action: join the whole shift (partial is offered inside the confirmation window) · registered banner · lock note */
