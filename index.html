@@ -1102,6 +1102,18 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
 .dsh.vol .vss{text-align:center}
 .dsh.vol .vsc .vjb{margin-top:auto;border-radius:16px;background:var(--sf)}.dsh.vol .vsc .vss+.vjb{margin-top:10px}
 .dsh.vol .vjoin{margin-top:10px;flex-wrap:wrap}.dsh.vol .vjb{border-radius:20px}
+
+/* half tiles without the bar; inactive push rows; sign-up capsule */
+.dsh.vol .vtrk{display:none}.dsh.vol .vsc .vss{margin:8px 0 0}.dsh.vol .vss .vg,.dsh.vol .vjt .vg{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--sf);border:1px solid currentColor}
+.pushoff .swt:not(:first-child),.pushoff .leadbox{opacity:.45;filter:grayscale(1);cursor:pointer}.pushoff .leadbox *{pointer-events:none}
+.jfull,.jh{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:92px;padding:12px 8px;font:inherit;color:inherit;cursor:pointer;border-radius:28px;transition:transform .15s,background .2s}
+.jfull{margin-top:12px;border:2px solid var(--mn);background:var(--mnb);color:var(--mn);animation:jin .25s}.jfull b{font-size:1.35rem;font-weight:800}
+.jlb{margin:12px 0 6px;text-align:center;font-weight:700;font-size:.9rem}.jsplit{display:grid;grid-template-columns:1fr 1fr;gap:8px;animation:jin .25s}
+.jh{border:2px dashed var(--ln);background:var(--sf)}.jh[aria-checked=true]{border:2px solid var(--mn);background:var(--mnb);color:var(--mn)}.jh:disabled{opacity:.45}
+.jh b{font-size:1.05rem;font-weight:800}.jh em{font-style:normal;font-size:.72rem;font-weight:800;color:var(--am)}
+.jfull:active,.jh:active{transform:scale(.97)}
+.jtg{display:block;margin:8px auto 0;min-height:36px;padding:0 18px;border:1px solid var(--ln);border-radius:99px;background:none;color:var(--br);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+@keyframes jin{from{opacity:0;transform:scale(.92)}}
 </style>
 <style id="chat-ui">
 /* chat UI v1 */
@@ -3702,6 +3714,8 @@ function pushSettings() {
         }
       }
       box.replaceChildren(...kids);
+      const off = !(on && !denied); box.classList.toggle("pushoff", off);
+      if (off) { box.querySelectorAll(".swt:not(:first-child) input").forEach(i => { i.checked = false; i.setAttribute("aria-disabled", "true"); }); box.querySelectorAll("input.lead").forEach(i => { i.tabIndex = -1; }); }
     };
   // save the picked time once: when the screen is left, or the app goes to the background
   const flush = () => {
@@ -3717,6 +3731,10 @@ function pushSettings() {
   });
   gone.observe(document.body, { childList: true, subtree: true });
   box.flushLead = flush;
+  box.addEventListener("click", e => {
+    if (!box.classList.contains("pushoff") || !e.target.closest(".swt:not(:first-child), .leadbox")) return;
+    e.preventDefault(); e.stopPropagation(); toast("יש להפעיל התראות פוש");
+  }, true);
   paint(); requestAnimationFrame(() => { seen ||= box.isConnected; }); return box;
 }
   /* banner for a VOLUNTEER whose connection runs through the bypass chain: under the profile in the settings (full) and at the top of the menu (short). It never names the technical mode */
@@ -5010,9 +5028,12 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
       /* confirmation window. x0 = what is being joined (ab / a / b); canPartial = offer "partial" (only from the bottom button) */
       const confirmJoin = (x0, canPartial, canFull) => {
         const forced = canPartial && !(room("a") && room("b"));     // only one half has room left → partial only
-        let partial = forced, pick = forced ? (room("a") ? "a" : "b") : null, whole = false;   // whole = switched to the full shift (only offered when joining from a single half)
-        const cur = () => partial ? (pick || "ab") : whole ? "ab" : x0;
-        const err = h("p", { class: "msg", role: "alert" }), no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
+        const lack = z => (s.min?.[z] ?? 0) > (s.cnt?.[z] ?? 0);
+      // start from the tapped half, or from the only half that is short; otherwise the whole shift
+      const want = forced ? (room("a") ? "a" : "b") : x0 !== "ab" ? x0 : lack("a") && !lack("b") && room("a") ? "a" : lack("b") && !lack("a") && room("b") ? "b" : null;
+      let partial = !!want, pick = want;
+      const cur = () => partial ? (pick || "ab") : "ab";
+      const err = h("p", { class: "msg", role: "alert" }), no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
         const ok = h("button", { class: "btn ok", onclick: async e => {
           const btn = e.currentTarget, x = cur(); err.textContent = ""; no.disabled = true; busy(btn, true);
           try { await mutate(id, k, x); cf.remove(); reopen(); toast(x === "ab" ? "נרשמת למשמרת" : `נרשמת: ${HL[x]}`); }
@@ -5029,15 +5050,14 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
           ok.disabled = choose;
         };
         const paintCtl = () => {
-          const rows = [];
-          if (canFull && room("a") && room("b")) rows.push(h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "שיבוץ מלא"), h("small", {}, "כל המשמרת, שני החצאים")),
-            h("input", { type: "checkbox", role: "switch", checked: whole, onchange: e => { whole = e.target.checked; paint(); paintCtl(); ctl.querySelector("input")?.focus(); } }), h("i", { class: "trk" })));
-          if (canPartial && !forced) rows.push(h("label", { class: "swt" }, h("span", { class: "stx" }, h("b", {}, "שיבוץ חלקי"), h("small", {}, "חצי משמרת בלבד")),
-            h("input", { type: "checkbox", role: "switch", checked: partial, onchange: e => { partial = e.target.checked; pick = null; paint(); paintCtl(); ctl.querySelector("input")?.focus(); } }), h("i", { class: "trk" })));
-          if (partial) rows.push(h("div", { class: "seg", role: "radiogroup", "aria-label": "בחירת חצי משמרת" }, ...["a", "b"].map(x =>
-            h("button", { class: "so", role: "radio", "aria-checked": String(pick === x), disabled: !room(x), onclick: () => { pick = x; paint(); paintCtl(); ctl.querySelector("[aria-checked=true]")?.focus(); } }, h("span", { class: "hf" }, HL[x]), h("small", {}, room(x) ? span(x) : "מלא")))));
-          ctl.replaceChildren(...rows);
-        };
+        const set = (p, z) => { partial = p; pick = z; paint(); paintCtl(); ctl.querySelector("[aria-checked=true], .jfull, .jh:not(:disabled)")?.focus(); };
+        const half = z => h("button", { class: "jh", type: "button", role: "radio", "aria-checked": String(pick === z), disabled: !room(z), onclick: () => set(true, z) },
+          h("b", {}, HL[z]), h("small", {}, room(z) ? span(z) : "מלא"), room(z) && lack(z) ? h("em", {}, "חסרים כאן") : null);
+        ctl.replaceChildren(!partial
+          ? h("button", { class: "jfull", type: "button", onclick: () => set(true, null) }, h("b", {}, "משמרת מלאה"), h("small", {}, "לחיצה לשינוי"))
+          : h("div", {}, h("p", { class: "jlb" }, pick ? "החצי שנבחר" : "בחירת חצי"), h("div", { class: "jsplit", role: "radiogroup", "aria-label": "בחירת חצי משמרת" }, half("a"), half("b"))),
+          ...(forced ? [] : [h("button", { class: "jtg", type: "button", onclick: () => set(!partial, null) }, partial ? "בטל פיצול" : "פצל")]));
+      };
         const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", "aria-labelledby": `${sid}c${i}`, tabindex: "-1" },
           h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("cal")), h("h2", { id: `${sid}c${i}` }, "אישור שיבוץ")), dyn,
           list.length ? h("div", {}, h("div", { class: "lbl" }, "משובצים במשמרת", h("span", { class: "cnt" }, String(list.length))),
@@ -5132,11 +5152,11 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
             room(x) && !blocked && !isInst() ? joinBtn(g ? tone : "", g ? "השתבץ לחוסר" : "השתבץ למשמרת", g ? (g === 1 ? "חסר מתנדב" : `חסרים ${g} מתנדבים`) : "יש מקום פנוי", () => confirmJoin(x, false, true))
               : h("div", { class: "vss" }, g ? h("span", { class: "vg " + tone }, g === 1 ? "חסר מתנדב" : `חסרים ${g} מתנדבים`) : (q ? "מאויש" : "לא הוגדר חוסר")));
         };
-        const tailTxt = [!list.length ? h("span", {}, "אין משובצים") : null, showGap ? h("span", { class: "vg " + tone }, gTxt) : null].filter(Boolean);
+        const tailTxt = [showGap ? h("span", { class: "vg " + tone }, gTxt) : null].filter(Boolean);
         const tail = started || mine ? null : split
-          ? h("div", {}, !list.length ? h("div", { class: "vjoin" }, h("span", {}, "אין משובצים")) : null, h("div", { class: "vsplit" }, vhalf("a"), vhalf("b")))
-          : canJoin ? joinBtn(gaps.length ? tone : "", gaps.length ? "השתבץ לחוסר" : "השתבץ למשמרת", [gaps.length ? gTxt : "יש מקום פנוי", list.length ? null : "אין משובצים"].filter(Boolean).join(" · "), () => confirmJoin("ab", true))
-          : h("div", { class: "vjoin" }, h("span", { class: "vjt" }, ...(tailTxt.length ? tailTxt : [h("span", {}, "יש מקום פנוי")])));
+          ? h("div", {}, h("div", { class: "vsplit" }, vhalf("a"), vhalf("b")))
+          : canJoin ? joinBtn(gaps.length ? tone : "", gaps.length ? "השתבץ לחוסר" : "השתבץ למשמרת", [gaps.length ? gTxt : "יש מקום פנוי", null].filter(Boolean).join(" · "), () => confirmJoin("ab", true))
+          : tailTxt.length || list.length ? h("div", { class: "vjoin" }, h("span", { class: "vjt" }, ...(tailTxt.length ? tailTxt : [h("span", {}, "יש מקום פנוי")]))) : null;
         panels[i] = h("section", { class: "spanel vrow" + (started ? " end" : ""), id: `${sid}p${i}`, role: "group", "aria-label": NAMES[i] },
           h("div", { class: "vh" }, h("div", { class: "vt" }, h("b", {}, NAMES[i].replace(/^משמרת /, "")), h("small", {}, tr(st, st + 8 * H))), right),
           !started && rows.length ? h("div", { class: "vlb" }, "משובצים", h("span", { class: "cnt" }, String(rows.length))) : null,
