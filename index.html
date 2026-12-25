@@ -3966,12 +3966,7 @@ function pushSettings() {
     };
     const wm = h("div", { class: "stbg" }); wm.innerHTML = APP_MARK;
     const root = h("div", { class: "stx0" });
-    let top0 = null; const drift = () => {
-      if (!root.isConnected) return void document.removeEventListener("scroll", drift, true);
-      const t = root.getBoundingClientRect().top; top0 ??= t;
-      wm.firstChild.style.transform = `translate3d(0,${Math.max(0, top0 - t) * 0.65}px,0)`;
-    };
-    document.addEventListener("scroll", drift, { capture: true, passive: true }); requestAnimationFrame(drift);
+      slowLogo(wm, root);
     root.append(wm, h("div", { class: "sttop" }, h("h1", {}, "הגדרות"), h("button", { class: "stclose", type: "button", "aria-label": "סגירת ההגדרות", onclick: () => navTab(meBack && meBack !== "me" ? meBack : homeTab()) }, ico("x"))),
       head("פרופיל", "user"),
       card(h("div", { class: "stme" }, h("div", { class: "av" }, ini(member.n)), h("div", {}, h("b", {}, member.n), h("small", {}, `${ROLE[member.role] || "חבר"} · ${GROUPS[GROUP] || GROUP} · מספר עובד ${empNo}`))),
@@ -3986,25 +3981,41 @@ function pushSettings() {
 
   let brdSel = null, brdSelW = 0;   // week view: selected day (index 0-6) and the week it belongs to
   let brdWk = null;   // week view: the Sunday of the shown week (kept across re-renders)
-  const APP_MARK = '<svg class="stwm" aria-hidden="true" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg"><polygon fill="#D2DBE5" points="104.228,0 125,35.978 99.302,80.489 47.905,80.489 27.133,44.511 78.530,44.511"/><polygon fill="#054775" points="222.867,44.511 202.095,80.489 150.698,80.489 125,35.978 145.772,0 171.470,44.511"/><polygon  fill="#18669B" points="243.639,169.511 202.095,169.511 176.397,125 202.095,80.489 243.639,80.489 217.941,125"/><polygon fill="#5E89B1" points="145.772,250 125,214.022 150.698,169.511 202.095,169.511 222.867,205.489 171.470,205.489"/><polygon fill="#96ADC5" points="27.133,205.489 47.905,169.511 99.302,169.511 125,214.022 104.228,250 78.530,205.489"/><polygon  fill="#C4CFD9" points="6.361,80.489 47.905,80.489 73.603,125 47.905,169.511 6.361,169.511 32.059,125"/><g><g fill="#dc2626"><path d="M132.51 112.51L125.00 99.50L125.00 91.00L135.01 108.34ZM125.00 99.50L117.49 112.51L114.99 108.34L125.00 91.00ZM132.66 112.25L117.34 112.25L114.79 108.00L135.21 108.00Z"/></g><g fill="#dc2626"><path d="M139.87 125.26L132.21 111.99L134.62 107.65L144.83 125.35ZM147.08 112.25L132.07 112.25L134.42 108.00L154.44 108.00ZM139.57 125.25L147.08 112.25L154.44 108.00L144.43 125.34Z"/></g><g fill="#dc2626"><path d="M147.08 137.75L139.57 124.75L144.43 124.66L154.44 142.00ZM132.07 137.75L147.08 137.75L154.44 142.00L134.42 142.00ZM132.21 138.01L139.87 124.74L144.83 124.65L134.62 142.35Z"/></g><g fill="#dc2626"><path d="M117.34 137.75L132.66 137.75L135.21 142.00L114.79 142.00ZM117.49 137.49L125.00 150.50L125.00 159.00L114.99 141.66ZM125.00 150.50L132.51 137.49L135.01 141.66L125.00 159.00Z"/></g><g fill="#dc2626"><path d="M102.92 137.75L117.93 137.75L115.58 142.00L95.56 142.00ZM110.43 124.75L102.92 137.75L95.56 142.00L105.57 124.66ZM110.13 124.74L117.79 138.01L115.38 142.35L105.17 124.65Z"/></g><g fill="#dc2626"><path d="M117.79 111.99L110.13 125.26L105.17 125.35L115.38 107.65ZM102.92 112.25L110.43 125.25L105.57 125.34L95.56 108.00ZM117.93 112.25L102.92 112.25L95.56 108.00L115.58 108.00Z"/></g></g></svg>';
+  const APP_MARK = '<svg class="stwm" aria-hidden="true" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg"><polygon fill="#D2DBE5" points="104.228,0 125,35.978 99.302,80.489 47.905,80.489 27.133,44.511 78.530,44.511"/><polygon fill="#054775" points="222.867,44.511 202.095,80.489 150.698,80.489 125,35.978 145.772,0 171.470,44.511"/><polygon  fill="#18669B" points="243.639,169.511 202.095,169.511 176.397,125 202.095,80.489 243.639,80.489 217.941,125"/><polygon fill="#5E89B1" points="145.772,250 125,214.022 150.698,169.511 202.095,169.511 222.867,205.489 171.470,205.489"/><polygon fill="#96ADC5" points="27.133,205.489 47.905,169.511 99.302,169.511 125,214.022 104.228,250 78.530,205.489"/><polygon  fill="#C4CFD9" points="6.361,80.489 47.905,80.489 73.603,125 47.905,169.511 6.361,169.511 32.059,125"/><g transform="translate(125 125) scale(2) translate(-125 -125)"><g fill="#dc2626"><path d="M132.51 112.51L125.00 99.50L125.00 91.00L135.01 108.34ZM125.00 99.50L117.49 112.51L114.99 108.34L125.00 91.00ZM132.66 112.25L117.34 112.25L114.79 108.00L135.21 108.00Z"/></g><g fill="#dc2626"><path d="M139.87 125.26L132.21 111.99L134.62 107.65L144.83 125.35ZM147.08 112.25L132.07 112.25L134.42 108.00L154.44 108.00ZM139.57 125.25L147.08 112.25L154.44 108.00L144.43 125.34Z"/></g><g fill="#dc2626"><path d="M147.08 137.75L139.57 124.75L144.43 124.66L154.44 142.00ZM132.07 137.75L147.08 137.75L154.44 142.00L134.42 142.00ZM132.21 138.01L139.87 124.74L144.83 124.65L134.62 142.35Z"/></g><g fill="#dc2626"><path d="M117.34 137.75L132.66 137.75L135.21 142.00L114.79 142.00ZM117.49 137.49L125.00 150.50L125.00 159.00L114.99 141.66ZM125.00 150.50L132.51 137.49L135.01 141.66L125.00 159.00Z"/></g><g fill="#dc2626"><path d="M102.92 137.75L117.93 137.75L115.58 142.00L95.56 142.00ZM110.43 124.75L102.92 137.75L95.56 142.00L105.57 124.66ZM110.13 124.74L117.79 138.01L115.38 142.35L105.17 124.65Z"/></g><g fill="#dc2626"><path d="M117.79 111.99L110.13 125.26L105.17 125.35L115.38 107.65ZM102.92 112.25L110.43 125.25L105.57 125.34L95.56 108.00ZM117.93 112.25L102.92 112.25L95.56 108.00L115.58 108.00Z"/></g></g></svg>';
 let heroAt = -1;   // tab entry (tabAt) whose top card already rose in
 let homeSeen = false;   // entrance animation runs once per app open
-function homeBackdrop(main) {   // the logo behind the top of the home screen, scrolling slower than the page
-  const bg = h("div", { class: "hbg", "aria-hidden": "true" }); bg.innerHTML = APP_MARK;
-  let top0 = null; const drift = () => {
-    if (!bg.isConnected) return void document.removeEventListener("scroll", drift, true);
-    const t = main.getBoundingClientRect().top; top0 ??= t;
-    bg.firstChild.style.transform = `translate3d(0,${Math.max(0, top0 - t) * 0.65}px,0)`;
+/* slow background drift tied to the scroll by the browser itself (runs with the scrolling, no per-event JavaScript).
+   el moves rate px for every scrolled px, over the first `range` px. false = the browser has no scroll timelines */
+function scrollDrift(el, rate, range) {
+  if (!window.ScrollTimeline) return false;
+  el.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(0,${range * rate}px,0)` }],
+    { timeline: new ScrollTimeline({ source: document.scrollingElement }), rangeStart: "0px", rangeEnd: range + "px", fill: "both" });
+  return true;
+}
+/* a logo at the top of a screen (bg = its .hbg / .stbg box inside host) that scrolls slower than the page */
+function slowLogo(bg, host) {
+  const svg = bg.firstChild;
+  if (scrollDrift(svg, 0.65, 3000)) return;
+  // older browsers: a fixed logo that only creeps up, so a late scroll event is hardly visible (counter-moving a scrolling one stutters)
+  let placed = false;
+  const drift = () => {
+    if (!host.isConnected) return void document.removeEventListener("scroll", drift, true);
+    if (!placed) { placed = true; const r = svg.getBoundingClientRect(); Object.assign(svg.style, { position: "fixed", top: r.top + window.scrollY + "px", left: r.left + "px" }); }
+    svg.style.transform = `translate3d(0,${-window.scrollY * 0.35}px,0)`;
   };
   document.addEventListener("scroll", drift, { capture: true, passive: true }); requestAnimationFrame(drift);
+}
+function homeBackdrop(main) {   // the logo behind the top of the home screen, scrolling slower than the page
+  const bg = h("div", { class: "hbg", "aria-hidden": "true" }); bg.innerHTML = APP_MARK;
   main.prepend(bg);
+  slowLogo(bg, main);
   if (!homeSeen) { homeSeen = true; main.classList.add("enter"); setTimeout(() => main.classList.remove("enter"), 900); }
 }
 function appSkin() {   // new look for volunteer + instructor screens (admin unchanged): one fixed logo behind the screens
   document.body.classList.toggle("sx", !!member && member.role !== "admin");
   if (document.querySelector(".sxbg")) return;
   const bg = h("div", { class: "sxbg", "aria-hidden": "true" }); bg.innerHTML = APP_MARK; document.body.prepend(bg);
-  document.addEventListener("scroll", e => { const y = e.target.scrollTop ?? window.scrollY; if (e.target === document || e.target.matches?.("main")) bg.firstChild.style.transform = `translate3d(0,${-Math.min(y, 600) * 0.35}px,0)`; }, { capture: true, passive: true });
+  if (!scrollDrift(bg.firstChild, -0.35, 600)) document.addEventListener("scroll", e => { const y = e.target.scrollTop ?? window.scrollY; if (e.target === document || e.target.matches?.("main")) bg.firstChild.style.transform = `translate3d(0,${-Math.min(y, 600) * 0.35}px,0)`; }, { capture: true, passive: true });
 }
 function tBoard(main) {
     main.classList.add("hm");
