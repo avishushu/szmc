@@ -260,6 +260,7 @@ a.legal{color:var(--br);font-weight:700;text-decoration:underline;text-underline
 .dylist{display:flex;flex-direction:column;max-height:236px;overflow-y:auto;margin-top:6px}
 .dyi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 2px;border:0;border-top:1px solid var(--ln);background:none;color:inherit;font:inherit;text-align:start}.dyi:first-child{border-top:0}.dyi .av{width:32px;height:32px;font-size:.76rem}.dyi .wn small{color:var(--mut);font-size:.76rem}.dyi>.ico{width:20px;height:20px;color:var(--br)}
 .vsum{flex:none;margin:4px 2px 0;font-weight:600}
+.sheet.dsh.vol>.vsum{margin:20px 0 14px;padding:12px 16px;border-radius:18px;background:var(--tint);color:var(--tx);text-align:center;line-height:1.5}   /* its own strip above the shifts, clearly apart from the title */
 .vrow{padding:22px 2px 18px;border-top:1px solid color-mix(in srgb,var(--mut) 30%,var(--ln))}.vrow:first-child{border-top:0}.vrow.end,.vrow.none{opacity:.5}
 .vh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}.vt{min-width:0;display:flex;align-items:baseline;gap:10px}.vt b{font-size:1.25rem;font-weight:800;line-height:1.15;color:var(--br)}.vt small{margin:0;color:var(--mut);font-weight:600;font-size:.84rem}
 .vst{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-weight:700;font-size:.88rem;flex:none}.vst.mine{color:var(--mn)}.vst .ico{width:16px;height:16px}
@@ -1098,6 +1099,7 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
 /* volunteer day sheet: one card per shift, two tiles for the two halves. CSS only */
 .sheet.dsh.vol{background:var(--bg)}
 .dsh.vol>.row h2{font-size:1.55rem;font-weight:800;letter-spacing:-.4px}
+.dsh.vol>.row h2.ttl{font-size:1.15rem;letter-spacing:0}
 .dsh.vol .vrow,.dsh.vol .vrow:first-child{position:relative;margin:0 0 14px;padding:16px;border:1px solid var(--ln);border-radius:26px;background:var(--sf);box-shadow:var(--sh)}
 .dsh.vol .vrow:has(.vst.mine){border:2px solid var(--mn);padding:15px}
 .dsh.vol .vrow>:not(.vh){margin-inline-start:0}
@@ -1230,7 +1232,7 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
     #splash {
       position: fixed; inset: 0; z-index: 99999;
       display: flex; align-items: center; justify-content: center;
-      transition: visibility 0s linear calc(var(--d5) + 0.05s);
+      transition: visibility 0s linear calc(var(--d5) + 2.5s);
     }
     #splash::before {   /* רקע הספלאש: דועך באמצע היציאה ומגלה את האפליקציה, והרסיסים ממשיכים לעוף מעליה */
       content: ""; position: absolute; inset: 0;
@@ -1349,18 +1351,8 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
       from { transform: scale(0.95); }
       to   { transform: scale(1); }
     }
-    /* שלב 4: יציאה. חלקי הלוגו בזוויות 0/60/120..., חלקי המגן באמצע: 30/90/150... */
-    #splash.opening polygon,
-    #splash.opening #sx-star {
-      transition: transform var(--d5) var(--ease5), opacity calc(var(--d5) * 0.25) ease-in calc(var(--d5) * 0.75);
-      opacity: 0;   /* נשאר גלוי עד ~75% מהיציאה ואז נמוג, כשהרסיסים כבר ענקיים */
-    }
-    /* פיצוץ: כל הרסיסים (6 חלקי הלוגו + מגן הדוד) מוגדלים סביב אותה נקודה, מרכז הלוגו,
-       ולכן כולם מתרחקים ממנו רדיאלית, באותו יחס, ומתגדלים יחד */
-    #splash.opening polygon { transform-box: fill-box; transform-origin: center; transform: translate(calc(var(--cx) * (var(--F) - 1) * 1px), calc(var(--cy) * (var(--F) - 1) * 1px)) scale(var(--G)); }   /* מרכז הרסיס מתרחק פי F מהמרכז (כמו קודם), והרסיס עצמו גדל רק פי G */
-    #splash.opening #sx-star { transform: scale(calc(2 * var(--F))); }   /* המגן נח על סקאלה 2, לכן 2 * F */
-    /* חלקי המגן עצמם נפרדים זה מזה החוצה לאורך וקטור הכיוון שלהם (מרכז-רדיאלי, אותו מרחק לכולם) ואז הקבוצה כולה מוגדלת */
-    #splash.opening .star-piece { transform-box: fill-box; transform-origin: center; transform: translate(calc(var(--vx) * 0.35), calc(var(--vy) * 0.35)) scale(calc(var(--G) / var(--F))); transition: transform var(--d5) var(--ease5); }
+    /* שלב 4: יציאה. כל רסיס הופך לשכבה נפרדת (ראו flyOut) שנעה על ה-GPU, כך שעומס באפליקציה לא תוקע אותה */
+    #splash .shard { position: absolute; z-index: 1; overflow: visible; will-change: transform, opacity; }
     /* לפני ההתחלה הלוגו מוסתר; בהמתנה לאפליקציה תנועה שמתחילה מלוגו מלא */
     #splash.pre polygon, #splash.pre #sx-star { opacity: 0; }
     /* המתנה אחרי אנימציות 4,5: המשושים "נושמים" בגל החוצה וחזרה */
@@ -1429,21 +1421,75 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
         splash.classList.remove('entering', 'loading');
         void splash.offsetWidth;
 
-        // הכנה קצרה (התכווצות + רעד), אחר כך יציאה
-        splash.classList.add('bracing');
-        splash.querySelectorAll('polygon').forEach(el => { el.style.opacity = '1'; });
+        whenCalm(() => {
+          // הכנה קצרה (התכווצות + רעד), אחר כך יציאה
+          splash.classList.add('bracing');
+          splash.querySelectorAll('polygon').forEach(el => { el.style.opacity = '1'; });
+          braceTimer = setTimeout(flyOut, 420 * slow('--slow-step4'));
+        });
+      }
 
-        braceTimer = setTimeout(() => {
-          animated.forEach(el => { el.style.transform = el.style.opacity = ''; });
-          splash.classList.remove('bracing');
-          splash.classList.add('opening');
+      // ממתין שהאפליקציה תסיים לצייר (3 פריימים חלקים ברצף), ולכל היותר 0.7 שניות
+      function whenCalm(done) {
+        const t0 = performance.now();
+        let last = t0, good = 0, fired = false;
+        const go = () => { if (!fired) { fired = true; done(); } };
+        const tick = t => {
+          good = t - last < 50 ? good + 1 : 0;
+          last = t;
+          if (good >= 3 || t - t0 > 700) go(); else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        setTimeout(go, 900);   // גם כשאין פריימים (הלשונית ברקע)
+      }
 
-          // הסרה מה-DOM בסיום היציאה
-          setTimeout(() => {
-            splash.remove();
-            document.dispatchEvent(new CustomEvent('splash:done'));
-          }, 1100 * slow('--slow-step4'));
-        }, 420 * slow('--slow-step4'));
+      // הפיצוץ: כל רסיס מתרחק ממרכז הלוגו (פי F) וגדל (פי G), כ-<svg> עצמאי שמונפש ב-transform/opacity בלבד
+      function flyOut() {
+        const logoEl = splash.querySelector('.logo-svg');
+        const box = logoEl.getBoundingClientRect(), host = splash.getBoundingClientRect();
+        const u = logoEl.clientWidth ? logoEl.clientWidth / 250 : box.width / 250;
+        const ox = box.left + box.width / 2 - host.left, oy = box.top + box.height / 2 - host.top;
+        const num = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
+        const F = num(splash, '--F') || 10, G = num(splash, '--G') || 4;
+        const D = 1000 * slow('--slow-step4'), K = 2, S0 = 0.95;   // K: רזולוציית הציור של הרסיס · S0: הכיווץ שבסוף ההכנה
+        const shards = [];
+        const add = (src, fill, scale, sx, sy, ex, ey) => {   // sx,sy → ex,ey: מרכז הרסיס ביחידות הלוגו, יחסית למרכז
+          const b = src.getBBox(), w = b.width * scale * u * K, h = b.height * scale * u * K;
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), shape = src.cloneNode(false);
+          shape.removeAttribute('id'); shape.removeAttribute('style');
+          svg.setAttribute('class', 'shard'); svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.width} ${b.height}`);
+          svg.setAttribute('fill', fill);
+          svg.style.cssText = `width:${w}px;height:${h}px;left:${ox - w / 2}px;top:${oy - h / 2}px`;
+          svg.append(shape);
+          shards.push({ svg, from: `translate3d(${sx * S0 * u}px,${sy * S0 * u}px,0) scale(${S0 / K})`, to: `translate3d(${ex * u}px,${ey * u}px,0) scale(${G / K})` });
+        };
+        splash.querySelectorAll('.logo-svg > polygon').forEach(p => {
+          const b = p.getBBox(), x = b.x + b.width / 2 - 125, y = b.y + b.height / 2 - 125;
+          add(p, p.getAttribute('fill'), 1, x, y, x + num(p, '--cx') * (F - 1), y + num(p, '--cy') * (F - 1));
+        });
+        splash.querySelectorAll('.star-piece').forEach(g => g.querySelectorAll('path').forEach(path => {
+          const b = g.getBBox(), c = path.getBBox();   // כל חלקי המגן של אותו כיוון נעים יחד
+          const gx = b.x + b.width / 2 - 125, gy = b.y + b.height / 2 - 125, dx = c.x + c.width / 2 - 125 - gx, dy = c.y + c.height / 2 - 125 - gy;
+          add(path, g.getAttribute('fill'), 2, 2 * (gx + dx), 2 * (gy + dy), 2 * F * (gx + num(g, '--vx') * 0.35) + 2 * G * dx, 2 * F * (gy + num(g, '--vy') * 0.35) + 2 * G * dy);
+        }));
+
+        let gone = false;
+        const finish = () => {   // הסרה מה-DOM רק כשהאנימציה באמת הסתיימה
+          if (gone) return;
+          gone = true;
+          splash.remove();
+          document.dispatchEvent(new CustomEvent('splash:done'));
+        };
+        shards.forEach(o => { o.svg.style.transform = o.from; splash.append(o.svg); });
+        logoEl.style.opacity = '0';
+        splash.classList.remove('bracing');
+        splash.classList.add('opening');
+        const runs = shards.flatMap(o => [
+          o.svg.animate([{ transform: o.from }, { transform: o.to }], { duration: D, easing: 'cubic-bezier(.15,.45,.5,.85)', fill: 'forwards' }),
+          o.svg.animate([{ opacity: 1 }, { opacity: 1, offset: .75, easing: 'ease-in' }, { opacity: 0 }], { duration: D, fill: 'forwards' })
+        ]);
+        Promise.all(runs.map(r => r.finished)).then(finish, finish);
+        setTimeout(finish, D + 2500);   // רשת ביטחון
       }
 
       // לקריאה מהאפליקציה כשהיא יודעת מה להציג: window.setSplashAppReady(true)
