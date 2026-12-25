@@ -124,6 +124,7 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .toast{position:fixed;inset:auto 16px calc(100px + env(safe-area-inset-bottom)) 16px;z-index:20;margin:auto;max-width:360px;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;text-align:center;box-shadow:var(--sh)}
 /* auth screens */
 .auth{max-width:440px;margin:0 auto;min-height:100vh;padding:calc(48px + env(safe-area-inset-top)) 20px 32px;display:flex;flex-direction:column}
+.auth .grp{background:var(--sf);border:1px solid var(--ln);border-radius:14px;overflow:hidden}.auth .grp label{display:flex;align-items:center;gap:10px;margin:0;padding:0 14px;min-height:58px;white-space:nowrap}.auth .grp label+label{border-top:1px solid var(--ln)}.auth .grp label:focus-within{background:var(--tint)}.auth .grp .pw{flex:1}.auth .grp input{margin:0;border:0;border-radius:0;background:none}.auth .grp .pw button{inset-block:0;margin:auto;inset-inline-end:-8px}.auth .grp+.msg+.btn{margin-top:16px}
 .auth .logo{margin-bottom:20px}.auth .sub{color:var(--mut);margin:6px 0 24px}.auth .foot{margin-top:auto;padding-top:24px;text-align:center;color:var(--mut);font-size:.8rem}
 .steps{list-style:none;margin:20px 0 0;padding:0}.steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;position:relative}
 .steps li+li::before{content:"";position:absolute;inset-inline-start:13px;top:-12px;height:22px;border-inline-start:2px solid var(--ln)}
@@ -1348,6 +1349,18 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
     #splash.opening #sx-star { transform: scale(calc(2 * var(--F))); }   /* המגן נח על סקאלה 2, לכן 2 * F */
     /* חלקי המגן עצמם נפרדים זה מזה החוצה לאורך וקטור הכיוון שלהם (מרכז-רדיאלי, אותו מרחק לכולם) ואז הקבוצה כולה מוגדלת */
     #splash.opening .star-piece { transform-box: fill-box; transform-origin: center; transform: translate(calc(var(--vx) * 0.35), calc(var(--vy) * 0.35)) scale(calc(var(--G) / var(--F))); transition: transform var(--d5) var(--ease5); }
+    /* לפני ההתחלה הלוגו מוסתר; בהמתנה לאפליקציה תנועה שמתחילה מלוגו מלא */
+    #splash.pre polygon, #splash.pre #sx-star { opacity: 0; }
+    /* המתנה אחרי אנימציות 4,5: המשושים "נושמים" בגל החוצה וחזרה */
+    #splash.loading.w-breath polygon { opacity: 1; animation: tileBreath 1.8s ease-in-out calc(var(--i) * 0.15s) infinite; }
+    @keyframes tileBreath { 0%, 60%, 100% { transform: translate(0, 0); } 30% { transform: translate(calc(var(--cx) * 0.13px), calc(var(--cy) * 0.13px)); } }
+    /* המתנה אחרי אנימציות 8,9: דופק במגן הדוד, וגל שמדליק את המשושים */
+    #splash.loading.w-pulse #sx-star { animation: starBeat 1.5s ease-in-out infinite; }
+    #splash.loading.w-pulse .shock { animation: beatRing 1.5s ease-out infinite; }
+    #splash.loading.w-pulse polygon { opacity: 1; animation: tileBeat 1.5s ease-in-out infinite; }
+    @keyframes starBeat { 0%, 45%, 100% { transform: scale(2); } 12% { transform: scale(2.4); } 24% { transform: scale(2.05); } 34% { transform: scale(2.22); } }
+    @keyframes beatRing { 0% { transform: scale(0.3); opacity: 0; } 12% { opacity: 0.7; } 70%, 100% { transform: scale(1.15); opacity: 0; } }
+    @keyframes tileBeat { 0%, 60%, 100% { opacity: 1; } 12% { opacity: 0.35; } 35% { opacity: 1; } }
 </style>
 
 <div id="splash" aria-hidden="true">
@@ -1389,12 +1402,6 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
 
       const slow = (name) => parseFloat(getComputedStyle(splash).getPropertyValue(name)) || 1;
 
-      // משך כניסה ראשונית (שלבים 1-3) במילישניות
-      function entranceMs() {
-        const s3 = slow('--slow-step3');
-        return 1000 * slow('--slow-step1') + 1000 * slow('--slow-step2') * slow('--overlap') + 260 * s3 * 5 + 550 * s3 + 40;
-      }
-
       function tryExit() {
         if (exited || !isAppReady || !entranceDone) return;
         exited = true;
@@ -1433,12 +1440,63 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
         tryExit();
       };
 
-      splash.classList.add('entering');
-      entranceTimer = setTimeout(() => {
-        entranceDone = true;
-        splash.classList.replace('entering', 'loading');
-        tryExit();
-      }, entranceMs());
+      // 4 אנימציות פתיחה, אחת אקראית בכל פתיחה (בלי לחזור על הקודמת)
+      const polys = [...splash.querySelectorAll('polygon')], star = document.getElementById('sx-star');
+      const C = [[-49,-85],[49,-85],[85,0],[49,85],[-49,85],[-85,0]]; // לפי סדר המשושים ב-SVG
+      const E = 'cubic-bezier(.22,1,.36,1)', B = 'cubic-bezier(.34,1.4,.64,1)';
+      const an = (el, k, duration, delay = 0, easing = E) => el.animate(k, { duration, delay, easing, fill: 'backwards' });
+      const starIn = (delay, from = 'scale(.6) rotate(-60deg)') => an(star, [{ opacity: 0, transform: from }, { opacity: 1, transform: 'scale(2)' }], 750, delay, B);
+      const INTRO = [
+        () => { // סיבוב נעילה
+          an(splash.querySelector('.logo-svg'), [{ opacity: 0, transform: 'rotate(-120deg) scale(.6)' }, { opacity: 1, transform: 'none' }], 1650);
+          an(star, [{ transform: 'scale(2) rotate(120deg)' }, { transform: 'scale(2) rotate(0deg)' }], 1650);
+          return 1650;
+        },
+        () => { // קווי מתאר
+          polys.forEach((p, i) => {
+            p.setAttribute('pathLength', 1);
+            const line = { stroke: p.getAttribute('fill'), strokeWidth: 2, strokeDasharray: 1 };
+            an(p, [{ ...line, strokeDashoffset: 1, fillOpacity: 0 }, { ...line, strokeDashoffset: 0, fillOpacity: 0, offset: .65 }, { ...line, strokeDashoffset: 0, fillOpacity: 1 }], 1650, i * 75, 'ease-in-out');
+          });
+          starIn(1425);
+          return 2175;
+        },
+        () => { // זוגות ממול
+          polys.forEach((p, i) => an(p, [{ opacity: 0, transform: `translate(${-C[i][0] / 2}px,${-C[i][1] / 2}px) rotate(60deg)` }, { opacity: 1, transform: 'none' }], 975, (i % 3) * 255));
+          starIn(1050);
+          return 1800;
+        },
+        () => { // גל מלמטה
+          polys.forEach((p, i) => an(p, [{ opacity: 0, transform: 'translateY(70px)' }, { opacity: 1, transform: 'none' }], 900, C[i][1] < 0 ? 330 : C[i][1] ? 0 : 165, B));
+          starIn(780, 'translateY(40px) scale(2)');
+          return 1530;
+        }
+      ];
+      let last = -1;
+      try { last = Number(localStorage.getItem('spAnim') ?? -1); } catch {}
+      let pick = Math.floor(Math.random() * INTRO.length);
+      if (pick === last) pick = (pick + 1) % INTRO.length;
+      try { localStorage.setItem('spAnim', pick); } catch {}
+
+      // מתחילים רק כשהדף סיים להיטען (או אחרי 1.5 שניות ברשת איטית) ואחרי ציור ראשון
+      splash.classList.add('pre');
+      let started = false;
+      const start = () => {
+        if (started) return;
+        started = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          splash.classList.remove('pre');
+          const ms = INTRO[pick]();
+          an(splash.querySelector('.bg-blue'), [{ opacity: 0 }, { opacity: .9 }], ms);
+          entranceTimer = setTimeout(() => {
+            entranceDone = true;
+            splash.classList.add('loading', pick < 2 ? 'w-breath' : 'w-pulse');
+            tryExit();
+          }, ms);
+        }));
+      };
+      document.addEventListener('DOMContentLoaded', start, { once: true });
+      setTimeout(start, 1500);
       maxTimer = setTimeout(() => { isAppReady = true; tryExit(); }, MAX_WAIT_MS);
     })();
   </script>
@@ -1895,7 +1953,7 @@ if (!FIREBASE_CONFIG.projectId) {
   }
   function screenLogin(mode) {
     const isIn = mode === "in"; authMode = mode;
-    const emp = h("input", { inputmode: "numeric", autocomplete: "username", required: true, placeholder: "מספר עובד מלא (6 ספרות)" });
+    const emp = h("input", { inputmode: "numeric", autocomplete: "username", required: true, placeholder: "6 ספרות" });
     const pw = h("input", { type: "password", autocomplete: isIn ? "current-password" : "new-password", required: true });
     const eye = h("button", { type: "button", "aria-label": "הצג סיסמה", onclick: () => { pw.type = pw.type === "password" ? "text" : "password"; } }, ico("eye"));
     const msg = h("p", { class: "msg", role: "alert" });
@@ -1911,10 +1969,10 @@ if (!FIREBASE_CONFIG.projectId) {
         catch { msg.textContent = isIn ? "מספר עובד או סיסמה שגויים." : "לא ניתן ליצור חשבון. ייתכן שהמספר כבר רשום."; busy(btn, false); }
       };
       if (isIn) go(); else warnPw(go);   // creating an account: warn first that the password cannot be recovered
-    } }, h("label", {}, "מספר עובד", emp), h("label", {}, "סיסמה", h("div", { class: "pw" }, pw, eye)), msg, btn);
+    } }, h("div", { class: "grp" }, h("label", {}, "מספר עובד", emp), h("label", {}, "סיסמה", h("div", { class: "pw" }, pw, eye))), msg, btn);
     authBox(logo(), h("h1", {}, isIn ? "ברוכים הבאים" : "יצירת חשבון"),
       h("p", { class: "sub" }, isIn ? "כניסה למערכת שיבוץ המתנדבים" : "בחר סיסמה של 8 תווים לפחות"),
-      h("div", { class: "panel" }, form),
+      form,
       h("button", { class: "lnk", type: "button", onclick: () => screenLogin(isIn ? "up" : "in") }, isIn ? "אין לי חשבון עדיין" : "כבר יש לי חשבון"),
       h("p", { class: "foot" }, "הכניסה באמצעות מספר עובד וסיסמה"));
   }
