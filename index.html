@@ -107,7 +107,6 @@ h1{font-size:1.75rem;line-height:1.2;margin:0;font-weight:800}h2{font-size:1.15r
 .bsy::after{border-color:currentColor currentColor transparent transparent;animation:ih-spin .75s linear infinite}
 .b2 .bsy{margin-inline-end:6px}
 @keyframes ih-spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.bsy::after{animation-duration:2.4s}}
 .btn[aria-busy=true]:disabled,.b2[aria-busy=true]:disabled{opacity:.9}
 .btn.ghost{background:none;color:var(--br);border:1.5px solid var(--ln);margin-top:10px}
 .lnk{background:none;border:0;color:var(--br);font-weight:700;padding:12px;min-height:44px}
@@ -140,7 +139,7 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .greet .sty .pd{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--br),var(--br2));color:var(--on);display:grid;place-items:center;flex:none}.greet .sty .pd .ico{width:16px;height:16px}
 .greet .sty .pt{display:flex;flex-direction:column;line-height:1.2;text-align:start}.greet .sty .pt b{font-size:.84rem;font-weight:800}.greet .sty .pt small{font-size:.7rem;font-weight:600;color:var(--mut);margin:0}
 .greet .sty .nw{position:absolute;top:-7px;inset-inline-start:-4px;background:var(--rd);color:#fff;font-style:normal;font-size:.64rem;font-weight:800;padding:1px 7px;border-radius:99px;border:2px solid var(--bg)}
-@keyframes styp{50%{transform:scale(1.05)}}@keyframes styr{to{--sa:560deg}}.greet .sty{animation:styp 2.4s ease-in-out infinite,styr 4s linear infinite}
+@keyframes styp{50%{transform:scale(1.05)}}@keyframes styr{to{--sa:560deg}}.greet .sty{animation:styp 2.4s ease-in-out infinite,styr 4s linear infinite,fmFade .4s ease}
 .mbtn{position:relative}.mbtn.hasdot::after{content:"";position:absolute;top:4px;inset-inline-end:4px;width:11px;height:11px;border-radius:50%;background:var(--rd);border:2px solid var(--bg)}
 .ditem i.dwrap{position:relative;display:grid;flex:none;font-style:normal}.ditem em.rdot{position:absolute;top:-6px;inset-inline-end:-7px;width:15px;height:15px;border-radius:50%;background:var(--rd);border:2.5px solid var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--rd) 25%,transparent)}
 .ditem i.dwrap>.ico{width:22px;height:22px;color:var(--br);flex:none;opacity:1}.ditem span.dtt{line-height:1.2}.ditem .dsub{display:block;font-size:.72rem;font-weight:500;color:inherit;opacity:.85;line-height:1.1;margin-top:1px}
@@ -481,7 +480,6 @@ button.lg2-row:active{background:var(--bg)}
 .lg2-rc+.lg2-rc{border-top:1px solid var(--ln)}
 .lg2-more{display:block;width:100%;margin-top:16px;min-height:46px;border:1.5px solid var(--ln);border-radius:14px;background:none;color:var(--br);font:inherit;font-weight:800}
 @keyframes lg2in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.lg2-ex{animation:none}.lg2-chev,.lg2-seg button,.lg2-c{transition:none}}
 /* ---------- motion layer: one set of curves/durations for the whole app; deliberately NOT switched off by prefers-reduced-motion ---------- */
 :root{--e-out:cubic-bezier(.22,1,.36,1);--e-in:cubic-bezier(.4,0,1,1);--sp:1.15}   /* --sp: speed knob for entrances; 1 = brisk, 1.3 = relaxed */
 html,body{overflow-x:clip}
@@ -837,6 +835,13 @@ main.hm .day.past .cp :is(i,u).p2:not(.hf){background:color-mix(in srgb,var(--rd
 .dlg.ge .dact .btn.ok:disabled::after{background:var(--tint);color:var(--mut)}
 .dlg.ge .dact .btn.ok:active:not(:disabled){transform:scale(.98)}
 .dlg.ge .geti{padding-inline-end:44px}
+/* "+" new shortage dialog: shift tiles with their current capsule, then the editor's capsule */
+.gash{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
+.gas{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px;border:1.5px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--tx);font:inherit;cursor:pointer;transition:border-color .18s,background-color .18s,transform .14s}
+.gas small{font-size:.68rem;color:var(--mut)}.gas .gcp{width:62px;height:20px;margin-top:2px}.gas .gcp .cn{font-size:.75rem}
+.gas[aria-checked="true"]{border-color:var(--br);background:var(--tint);box-shadow:inset 0 0 0 1px var(--br)}.gas:disabled{opacity:.35;cursor:default}.gas:active:not(:disabled){transform:scale(.97)}
+.gapv{width:min(100%,200px);margin:14px auto}
+.dlg.ga .gerow+.gerow.gelbs{margin-top:10px}
 .hcap{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;font-size:.78rem;font-weight:700;color:var(--mut)}
 .hci{display:inline-flex;width:30px;height:12px;border-radius:99px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--br)}
 .hci u{flex:1}.hci u.on{background:var(--br)}
@@ -851,6 +856,13 @@ main.hm .day.past .cp :is(i,u).p2:not(.hf){background:color-mix(in srgb,var(--rd
 .vmine .vb2{border-radius:99px;min-height:38px;padding:0 16px}
 /* unified minimal dialogs and buttons */
 .dlg.hasx{position:relative;padding-top:58px}
+/* one header style: icon tile + title on the right, in the same top row as the close button (left) */
+.dlg.hasx>.dhd:first-child{margin-top:-46px;min-height:36px;padding-left:46px}
+.dlg .dhd .dic,.dlg.ge .geti .dic,.sheet h2.ttl .dic{border-radius:11px;background:var(--br);color:var(--on)}
+.dlg .dhd .dic.bad{background:var(--rdb);color:var(--rd)}
+.dlg .dhd h2{font-size:1.15rem;font-weight:800}
+.dlg.ge{padding-top:12px}.dlg.ge .geti{min-height:38px}
+.sheet h2.ttl{display:flex;align-items:center;gap:10px;min-width:0;margin:0;margin-inline-end:auto;font-size:1.15rem;font-weight:800}
 .dlg .dx{position:absolute;top:12px;left:12px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--tint);color:var(--tx);font-size:1rem;display:grid;place-items:center;cursor:pointer}
 .dlg .dact{display:flex;flex-direction:column;gap:4px}
 .dlg .dact>.btn{width:100%;margin:0;flex:none}
@@ -1029,8 +1041,8 @@ main.hm .nowc{border-radius:28px}
 main.hm .mcard{border-radius:26px}
 main.hm .stats{border-radius:24px}
 main.hm .vsw{border-radius:99px}main.hm .nav .vsw button{border-radius:99px}
-main.hm.enter>.greet,main.hm.enter .tk,main.hm.enter .mcard,main.hm.enter .stats{animation:hmIn .5s cubic-bezier(.2,.9,.3,1) backwards}
-main.hm.enter .tk{animation-delay:.07s}main.hm.enter .mcard{animation-delay:.14s}main.hm.enter .stats{animation-delay:.2s}
+main.hm.enter>.greet,main.hm.enter .mcard,main.hm.enter .stats{animation:hmIn .5s cubic-bezier(.2,.9,.3,1) backwards}
+main.hm.enter .mcard{animation-delay:.14s}main.hm.enter .stats{animation-delay:.2s}
 main.hm .tk{background:color-mix(in srgb,var(--sf) 68%,transparent)}
 main.hm .mcard,main.hm .stats,main.hm .nowc{background:color-mix(in srgb,var(--sf) 76%,transparent);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 main.hm .tk .tb{background:transparent}
@@ -1565,6 +1577,7 @@ const h = (tag, attrs = {}, ...kids) => {
   el.append(...kids.flat().filter(c => c != null && c !== false));
   return el;
 };
+const ttl = (icon, text) => h("h2", { class: "ttl" }, h("span", { class: "dic" }, ico(icon)), text);   // sheet title, same look as the dialog headers
 const $app = document.getElementById("app");
 const show = (...nodes) => $app.replaceChildren(...nodes);
 /* modal open (.back): a touch move that the modal's own content cannot scroll (a centered dialog, a short sheet, or a list already at its end) must not scroll the page behind it */
@@ -2260,7 +2273,7 @@ const sysLoad = async force => {   // background check for admins: ONE read of t
     const row = (u, dead) => h("div", { class: "ar" + (dead ? " dead" : "") }, h("b", {}, u.title || u.id), h("small", {}, [u.on ? "מתאריך " + u.on : "ללא תאריך", roles(u), u.demo ? "עם אנימציה" : "טקסט", dead ? "פג לפני " + (u.age - a.ttl) + " ימים" : u.left == null ? "ללא תפוגה" : "נשארו " + u.left + " ימים"].join(" · ")));
     const txt = a.dead.map(u => [u.id, u.title, u.on || "", roles(u)].join(" | ")).join("\n");
     const body = h("div", { class: "sheet audit", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "בדיקת עדכונים"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      h("div", { class: "row" }, ttl("bell", "בדיקת עדכונים"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       h("p", { class: "mut sm" }, `עדכון מוצג ${a.ttl} ימים מתאריכו, גם למי שהצטרף אחריו. פעילים: ${a.live.length} · פגי תוקף: ${a.dead.length}`),
       h("h3", {}, "פגי תוקף (כבר לא מוצגים)"), ...(a.dead.length ? a.dead.map(u => row(u, true)) : [h("p", { class: "mut sm" }, "אין")]),
       a.dead.length ? h("button", { class: "btn ghost", onclick: () => navigator.clipboard?.writeText(txt).then(() => toast("הועתק"), () => toast("ההעתקה נכשלה")) }, "העתקת רשימת פגי התוקף") : null,
@@ -2631,7 +2644,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
           by[id].slice().reverse().map(x => h("div", { class: "hrow" }, h("span", {}, `${new Date(x.y, x.m, x.d).toLocaleDateString("he-IL", { weekday: "short" })} · ${x.d}.${x.m + 1}`), h("span", { class: "mut" }, NAMES[x.i], ...(x.h === "ab" ? [] : [" · ", hf(x.h)])))))) : [h("p", { class: "mut sm" }, "אין היסטוריה עדיין.")]));
     };
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "הפעילות שלי" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "הפעילות שלי"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))), content);
+      h("div", { class: "row" }, ttl("cal", "הפעילות שלי"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))), content);
     const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     loadHist().then(m => { data = actSplit(m); paint(); }).catch(() => content.replaceChildren(empty("alert", "לא ניתן לטעון", "בדוק חיבור ונסה שוב.")));
   }
@@ -2959,7 +2972,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         h("span", { class: "av" }, ini(e.n)), h("div", { class: "tx" }, h("b", {}, e.n), h("span", { class: "mut sm" }, e.ph || "")), ico("cl"))) : [empty("user", "לא נמצאו מתנדבים", "")]));
     };
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "מתנדבים"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))), q, list);
+      h("div", { class: "row" }, ttl("user", "מתנדבים"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))), q, list);
     const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     getDir().then(m => { xs = Object.entries(m).filter(([, e]) => e.st === "active" && e.role === "volunteer").sort((a, b) => String(a[1].n).localeCompare(String(b[1].n), "he")); q.style.display = xs.length < 9 ? "none" : ""; paint(); })
       .catch(() => list.replaceChildren(empty("alert", "לא ניתן לטעון", "בדוק הרשאות וחיבור.")));
@@ -2967,7 +2980,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   function openHistory(uid, name) {          // staff view of one person: one read
     const close = () => back.remove(), content = h("div", {}, loading());
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, name), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      h("div", { class: "row" }, ttl("user", name), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       h("p", { class: "mut sm" }, "מידע עזר שנרשם בעת הרשמה ושיבוץ. המקור המחייב הוא מסמכי החודשים."), content);
     const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
     getDoc(doc(db, NS, GROUP, "history", uid)).then(sn => content.replaceChildren(...histNodes(sn.exists() ? sn.data().m : {}, null)))
@@ -3063,7 +3076,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const fade = on => [head, up, dn, lb, tgl].forEach(e => e.classList.toggle("fd", on));   // while the capsule slides, the text and buttons of the old shift fade; they refill when it lands
     const fillHead = () => {
       const z = L[idx], d = live(z) ? dOf(z) : null;
-      head.replaceChildren(h("div", { class: "geti" }, h("h2", {}, NAMES[z.i]), d && dirty(d) ? h("span", { class: "chip amber" }, "שונה") : null),
+      head.replaceChildren(h("div", { class: "geti" }, h("span", { class: "dic" }, ico("alert")), h("h2", {}, NAMES[z.i]), d && dirty(d) ? h("span", { class: "chip amber" }, "שונה") : null),
         h("p", { class: "gesb" }, dlabel(z.y, z.m, z.d), h("span", { class: "gesep" }, "·"), tr(z.st, z.st + 8 * H)));
     };
     const fillCtl = () => {
@@ -3170,46 +3183,55 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     paint();
     return btn;
   }
-  /* "+" in the shortages tab: add a new shortage by date + shift. Whole shift is the default; halves are the secondary choice */
+  /* "+" in the shortages tab: add a new shortage by date + shift, in the look of the shortage editor: the capsule previews the shift after adding,
+     + above and − below set how many are ADDED. Whole shift is the default; "פצל משמרת" gives each half its own + / − */
   function openAddGap() {
     const H = 36e5, now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), last = new Date(now.getFullYear(), now.getMonth() + 2, 0);
     const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    let Y = today.getFullYear(), M = today.getMonth(), D = today.getDate(), shifts = [null, null, null], sel = -1, type = "ab", count = 1, push = true;
+    let Y = today.getFullYear(), M = today.getMonth(), D = today.getDate(), shifts = [null, null, null], sel = -1, split = false, push = true, saving = false;
+    const add = { a: 1, b: 1 };
     const live = i => !!shifts[i] && startMs(shifts[i]) > Date.now();
-    const err = h("p", { class: "msg", role: "alert" }), dyn = h("div", {}, loading());
-    const no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
+    const mins = () => ({ a: shifts[sel]?.min?.a ?? 0, b: shifts[sel]?.min?.b ?? 0 });
+    const pick = i => { sel = i; split = add.a !== add.b || (live(i) && !halvesEqual(shifts[i], mins().a, mins().b)); };   // halves that already differ open split
+    const err = h("p", { class: "msg", role: "alert" }), dyn = h("div", {}, loading()), pushBox = h("div");
+    const no = h("button", { class: "gex", type: "button", "aria-label": "סגירה", onclick: () => cf.remove() }, ico("x"));
     const ok = h("button", { class: "btn ok", disabled: true, onclick: async e => {
-      if (!live(sel)) return;
-      const btn = e.currentTarget, n = count, t = type, pu = push, k = `d${D}_s${sel + 1}`; err.textContent = ""; no.disabled = true; busy(btn, true);
+      if (!live(sel) || !(add.a + add.b) || saving) return;
+      const btn = e.currentTarget, n = { ...add }, pu = push, k = `d${D}_s${sel + 1}`, id = idOf(Y, M); err.textContent = ""; no.disabled = true; saving = true; busy(btn, true);
       try {
-        const s0 = shifts[sel] || {}, c0 = s0.cnt || {}, openNow = ["a", "b"].some(x => (t === "ab" || t === x) && Math.max(0, (s0.min?.[x] ?? 0) + n - (c0[x] ?? 0)) > Math.max(0, (s0.min?.[x] ?? 0) - (c0[x] ?? 0)));   // does this add an OPEN shortage?
-        await staffEdit(idOf(Y, M), k, s1 => needEdit(s1, t, n, pu));
+        const s0 = shifts[sel] || {}, c0 = s0.cnt || {}, openNow = ["a", "b"].some(x => Math.max(0, (s0.min?.[x] ?? 0) + n[x] - (c0[x] ?? 0)) > Math.max(0, (s0.min?.[x] ?? 0) - (c0[x] ?? 0)));   // does this add an OPEN shortage?
+        await staffEdit(id, k, s1 => needEdit(s1, "ab", n, pu));
         cf.remove(); toast(!openNow ? "החוסר נוסף, והוא מאויש על ידי מתנדבים שכבר משובצים" : pu ? "החוסר נוסף, והתראה תישלח למתנדבים" : "החוסר נוסף", !openNow || pu ? 3200 : 2400); shell();
-      } catch (er) { err.textContent = ERR[er.message] || (er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. רענן ונסה שוב."); busy(btn, false); no.disabled = false; }
+      } catch (er) { err.textContent = ERR[er.message] || (er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. רענן ונסה שוב."); saving = false; busy(btn, false); no.disabled = false; }
     } }, "הוסף חוסר");
     const di = h("input", { type: "date", min: ymd(today), max: ymd(last), value: ymd(today), onchange: () => onDate() });
     const paint = fid => {
-      const sh = shifts[sel], any = [0, 1, 2].some(live), openN = sh && live(sel) ? gapSlots(sh).open.length : 0;
-      const spl = x => Math.max(0, (sh?.cnt?.[x] ?? 0) - (sh?.min?.[x] ?? 0)), fillN = sh && live(sel) ? Math.min(count, type === "ab" ? Math.min(spl("a"), spl("b")) : spl(type)) : 0;   // registered people beyond the current requirement fill the new shortages first
-      ok.disabled = !live(sel);
-      dyn.replaceChildren(...[
-        h("div", { class: "sec2" }, "משמרת"),
-        h("div", { class: "seg s3", role: "radiogroup", "aria-label": "בחירת משמרת" }, ...[0, 1, 2].map(i => h("button", { class: "so", role: "radio", "aria-checked": String(sel === i), disabled: !live(i), "data-f": "sh" + i, onclick: () => { sel = i; paint("sh" + i); } },
-          NAMES[i].replace(/^משמרת /, ""), shifts[i] ? h("small", {}, tr(startMs(shifts[i]), startMs(shifts[i]) + 8 * H)) : null))),
-        !any ? h("p", { class: "mut sm" }, shifts.some(Boolean) ? "כל המשמרות ביום הזה כבר התחילו." : "אין משמרות בתאריך הזה. החודש עדיין לא נוצר.") : null,
-        openN ? h("p", { class: "mut sm" }, `במשמרת הזו כבר ${openN === 1 ? "יש חוסר פתוח אחד" : `יש ${openN} חוסרים פתוחים`}. החוסר החדש יתווסף אליהם.`) : null,
-        h("div", { class: "sec2" }, "סוג החוסר"),
-        h("div", { role: "radiogroup", "aria-label": "סוג החוסר" },
-          h("button", { class: "tl big", role: "radio", "aria-checked": String(type === "ab"), "data-f": "tab", onclick: () => { type = "ab"; paint("tab"); } },
-            h("span", {}, h("b", {}, "משמרת מלאה"), h("small", {}, "מתנדב אחד לכל 8 שעות המשמרת"))),
-          h("div", { class: "tl2" }, ...["a", "b"].map(x => h("button", { class: "tl", role: "radio", "aria-checked": String(type === x), "data-f": "t" + x, onclick: () => { type = x; paint("t" + x); } },
-            h("span", { class: "hf" }, HL[x]), sh ? h("small", {}, tr(startMs(sh) + (x === "a" ? 0 : 4 * H), startMs(sh) + (x === "a" ? 4 : 8) * H)) : null)))),
-        h("div", { class: "kv2", style: "border-top:0;margin-top:6px" }, h("b", {}, "כמה חוסרים להוסיף"), h("div", { class: "step" },
-          h("button", { "aria-label": "הפחת", "data-f": "cm", disabled: count <= 1, onclick: () => { count--; paint("cm"); } }, "−"), h("b", {}, String(count)),
-          h("button", { "aria-label": "הוסף", "data-f": "cp", disabled: count >= 20, onclick: () => { count++; paint("cp"); } }, "+"))),
-        h("p", { class: "mut sm", style: "margin:0" }, `יתווסף: ${count} ${count === 1 ? "חוסר" : "חוסרים"}`, type === "ab" ? null : [" · ", hf(type)]),
-        fillN ? h("p", { class: "mut sm", style: "margin:0" }, fillN === 1 ? "חוסר אחד יתמלא מיד על ידי מתנדב שכבר משובץ במשמרת." : `${fillN} חוסרים יתמלאו מיד על ידי מתנדבים שכבר משובצים במשמרת.`) : null,
-        pushSwitch(push, v => { push = v; })].filter(c => c != null && c !== false));
+      const sh = shifts[sel], any = [0, 1, 2].some(live), on = live(sel), total = add.a + add.b;
+      ok.disabled = !on || !total || saving;
+      const tiles = h("div", { class: "gash", role: "radiogroup", "aria-label": "בחירת משמרת" }, ...[0, 1, 2].map(i => h("button", { class: "gas", type: "button", role: "radio", "aria-checked": String(sel === i), disabled: !live(i), "data-f": "sh" + i, onclick: () => { pick(i); paint("sh" + i); } },
+        h("b", {}, NAMES[i].replace(/^משמרת /, "")), shifts[i] ? h("small", {}, tr(startMs(shifts[i]), startMs(shifts[i]) + 8 * H)) : null, shifts[i] ? gapCap(shifts[i]) : null)));
+      const parts = [tiles];
+      if (!any) parts.push(h("p", { class: "mut sm", style: "text-align:center" }, shifts.some(Boolean) ? "כל המשמרות ביום הזה כבר התחילו." : "אין משמרות בתאריך הזה. החודש עדיין לא נוצר."));
+      if (on) {
+        const m = mins(), ra = m.a + add.a, rb = m.b + add.b, halves = split ? ["a", "b"] : ["ab"], canMerge = split && add.a === add.b && halvesEqual(sh, ra, rb), st = startMs(sh);
+        const val = x => x === "ab" ? add.a : add[x], lab = x => x === "ab" ? "המשמרת" : HL[x];
+        const bt = (ic, x, v) => { const f = x + (v > 0 ? "p" : "m"); return h("button", { class: "gebt", type: "button", "aria-label": (v > 0 ? "הוסף חוסר: " : "הפחת חוסר: ") + lab(x), "data-f": f, disabled: v > 0 ? val(x) >= 20 : val(x) <= 0, onclick: () => { for (const k of x === "ab" ? ["a", "b"] : [x]) add[k] = Math.max(0, Math.min(20, add[k] + v)); paint(f); } }, ico(ic)); };
+        const row = (cls, kids) => h("div", { class: "gerow" + cls, style: "--n:" + halves.length }, ...kids);
+        const spare = x => Math.max(0, (sh.cnt?.[x] ?? 0) - (sh.min?.[x] ?? 0)), fill = x => Math.min(add[x], spare(x));   // registered people beyond the requirement fill new shortages first
+        const what = n => !n ? "לא יתווסף" : n === 1 ? "יתווסף חוסר אחד" : `יתווספו ${n} חוסרים`;
+        const open = Math.max(gapOf(synShift(sh, ra, rb), "a"), gapOf(synShift(sh, ra, rb), "b"));
+        parts.push(h("div", { class: "gecard" },
+          row("", halves.map(x => bt("plus", x, 1))),
+          h("div", { class: "gapv" }, gapCap(sh, { lg: 1, all: 1, split, req: { a: ra, b: rb } })),
+          row("", halves.map(x => bt("minus", x, -1))),
+          row(" gelbs", split
+            ? ["a", "b"].map(x => h("span", { class: "gelb" }, h("b", {}, HL[x]), h("small", {}, tr(st + (x === "a" ? 0 : 4) * H, st + (x === "a" ? 4 : 8) * H)), h("small", {}, add[x] ? `תוספת: ${add[x]}` : "ללא תוספת")))
+            : [h("span", { class: "gelb" }, h("b", {}, what(add.a)), h("small", {}, open ? `אחרי ההוספה חסרים ${open}` : total ? "יתמלא על ידי משובצים" : "לחצו + להוספה"))])),
+          h("div", { class: "getg" }, h("button", { class: "gesp", type: "button", "data-f": "sp", disabled: split && !canMerge, onclick: () => { split = !split; paint("sp"); } }, ico(split ? "merge" : "split"), split ? "בטל פיצול" : "פצל משמרת")),
+          fill("a") + fill("b") ? h("p", { class: "gehint" }, "מתנדבים שכבר משובצים ימלאו חלק מהתוספת מיד.") : null);
+      }
+      dyn.replaceChildren(...parts.filter(Boolean));
+      pushBox.replaceChildren(pushSwitch(push, v => { push = v; }));
       if (fid) dyn.querySelector(`[data-f="${fid}"]`)?.focus();
     };
     const onDate = async () => {
@@ -3217,19 +3239,18 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       Y = v[0]; M = v[1] - 1; D = v[2];
       try { await load(Y, M); } catch {}
       shifts = [1, 2, 3].map(j => shOf(idOf(Y, M), D, j));
-      if (!live(sel)) sel = [0, 1, 2].find(live) ?? -1;
+      pick(live(sel) ? sel : [0, 1, 2].find(live) ?? -1);
       paint();
     };
-    const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", tabindex: "-1" },
-      h("div", { class: "dhd" }, h("span", { class: "dic" }, ico("plus")), h("h2", {}, "חוסר חדש")),
-      h("label", {}, "תאריך", di), dyn, err, h("div", { class: "dact" }, ok, no));
-    const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg);
+    const dlg = h("div", { class: "dlg ge ga", role: "dialog", "aria-modal": "true", "aria-label": "חוסר חדש", tabindex: "-1", onkeydown: e => { if (e.key === "Escape" && !saving) cf.remove(); } },
+      no, h("div", { class: "geti" }, h("span", { class: "dic" }, ico("plus")), h("h2", {}, "חוסר חדש")), h("label", {}, "תאריך", di), dyn, pushBox, err, h("div", { class: "dact" }, ok));
+    const cf = h("div", { class: "back cf", onclick: e => e.target === cf && !saving && cf.remove() }, dlg);
     document.body.append(cf); dlg.focus(); onDate();
   }
   /* weekend shortages (staff): one tap raises the standard weekend set, one whole-shift or first-half shortage per line:
      Thu evening + first half of night, Fri morning + first half of evening, Sat evening + first half of night. Same effect as "+" for each of them */
   const needEdit = (s1, t, n, pu) => {   // adds n shortages = n more needed people in the chosen half/halves; people already registered fill them first
-    const c1 = s1.cnt || {}, mn = { a: (s1.min?.a ?? 0) + (t === "b" ? 0 : n), b: (s1.min?.b ?? 0) + (t === "a" ? 0 : n) };
+    const c1 = s1.cnt || {}, ad = typeof n === "object" ? n : { a: t === "b" ? 0 : n, b: t === "a" ? 0 : n }, mn = { a: (s1.min?.a ?? 0) + ad.a, b: (s1.min?.b ?? 0) + ad.b };   // n: a number for the chosen half/halves, or {a,b}
     const open = ["a", "b"].some(x => Math.max(0, mn[x] - (c1[x] ?? 0)) > Math.max(0, (s1.min?.[x] ?? 0) - (c1[x] ?? 0))); pu = pu && open;   // nothing is open when registered people filled them all: no push
     const cp = { a: Math.max(s1.cap?.a ?? 4, c1.a ?? 0, mn.a), b: Math.max(s1.cap?.b ?? 4, c1.b ?? 0, mn.b) };
     const ts = Date.now();
@@ -3304,7 +3325,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         pushSwitch(push, v => { push = v; }, "תישלח התראה אחת על חוסרי סופ\"ש")].filter(c => c != null && c !== false));
     };
     const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", tabindex: "-1" },
-      h("div", { class: "dhd", style: "flex-wrap:wrap;margin-bottom:16px" }, h("span", { class: "dic" }, ico("candles")), h("h2", { style: "font-size:1.5rem;font-weight:800;line-height:1.2;margin:0" }, "חוסרי סוף שבוע"), season), dyn, err, h("div", { class: "dact" }, ok, no));
+      h("div", { class: "dhd", style: "flex-wrap:wrap;margin-bottom:16px" }, h("span", { class: "dic" }, ico("candles")), h("h2", {}, "חוסרי סוף שבוע"), season), dyn, err, h("div", { class: "dact" }, ok, no));
     const cf = h("div", { class: "back cf", onclick: e => e.target === cf && cf.remove() }, dlg);
     document.body.append(cf); dlg.focus();
     (async () => {
@@ -3431,6 +3452,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       const { done } = actSplit(m), q = new Date(), cm = done.filter(x => x.y === q.getFullYear() && x.m === q.getMonth());
       kA.firstChild.textContent = String(cm.length); kB.firstChild.textContent = String(actHrs(cm)); kC.firstChild.textContent = String(done.length);
       if (done.length) rec.append(h("h2", { class: "sec" }, "פעילות אחרונה"), h("div", { class: "list" }, done.slice(-3).reverse().map(actRow)), h("button", { class: "btn ghost", onclick: openActivity }, "לכל הפעילות"));
+      if (performance.now() - tabAt > 250 * SP) stag(rec);
     }).catch(() => { sum.style.display = "none"; });
   }
   /* ---------- instructor: upcoming shifts that already have volunteers, and exactly who is on each.
@@ -3464,7 +3486,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
             h("div", { class: "wn" }, h("b", {}, p.n), (p.h !== "ab" || p.p || p.sw) ? h("small", {}, hf(p.h), p.p ? ` (${p.p.from}–${p.p.to})` : null, p.sw ? (p.h === "ab" && !p.p ? "להחלפה" : " · להחלפה") : null) : null),
             p.ph && contactBtns(p.ph, p.n))))));
       }
-      list.replaceChildren(...out);
+      fxr(list, ...out);
     })();
   }
     /* ---------- notification center: the bell in the header opens the list of notifications sent to me (written by SzmcPusher.gs into szmc/{gid}/inbox/{uid}.items).
@@ -3614,7 +3636,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       list.replaceChildren(...out);
     };
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "התראות" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "התראות"), more, h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      h("div", { class: "row" }, ttl("bell", "התראות"), more, h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       ncnt, menu, banner, list);
     body.addEventListener("click", () => setMenu(false));
     const mark = h("div", { class: "hbg", "aria-hidden": "true" }); mark.innerHTML = APP_MARK; body.prepend(mark);
@@ -3658,7 +3680,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       catch (er) { msg.textContent = er?.code === "permission-denied" ? "אין הרשאה לפעולה." : "העדכון נכשל. בדוק חיבור ונסה שוב."; busy(btn, false); }
     } }, "שמור");
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, h("h2", {}, "שינוי מספר טלפון"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      h("div", { class: "row" }, ttl("phone", "שינוי מספר טלפון"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       h("p", { class: "mut sm" }, "המספר יוצג לחברי הקבוצה, וגם יתעדכן במשמרות הקרובות שבהן אתה רשום."),
       h("label", {}, "טלפון", inp), msg, h("div", { style: "display:grid;gap:8px;margin-top:14px" }, btn, h("button", { class: "btn ghost", onclick: close }, "ביטול")));
     const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
@@ -3891,7 +3913,7 @@ function pushSettings() {
     const askOut = () => {
       const close = () => back.remove();
       const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "יציאה מהחשבון" }, h("div", { class: "grab" }),
-        h("h2", {}, "לצאת מהחשבון?"), h("div", { style: "display:grid;gap:8px;margin-top:14px" },
+        ttl("out", "לצאת מהחשבון?"), h("div", { style: "display:grid;gap:8px;margin-top:14px" },
         h("button", { class: "btn", onclick: async e => { const b = e.currentTarget; busy(b, true); try { push.flushLead(); mem.clear(); await pushDetach(); await signOut(auth); close(); } finally { busy(b, false); } } }, "יציאה מהחשבון"),
         h("button", { class: "btn ghost", onclick: close }, "ביטול")));
       const back = h("div", { class: "back", onclick: e => e.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
@@ -3919,6 +3941,7 @@ function pushSettings() {
   let brdSel = null, brdSelW = 0;   // week view: selected day (index 0-6) and the week it belongs to
   let brdWk = null;   // week view: the Sunday of the shown week (kept across re-renders)
   const APP_MARK = '<svg class="stwm" aria-hidden="true" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg"><polygon fill="#D2DBE5" points="104.228,0 125,35.978 99.302,80.489 47.905,80.489 27.133,44.511 78.530,44.511"/><polygon fill="#054775" points="222.867,44.511 202.095,80.489 150.698,80.489 125,35.978 145.772,0 171.470,44.511"/><polygon  fill="#18669B" points="243.639,169.511 202.095,169.511 176.397,125 202.095,80.489 243.639,80.489 217.941,125"/><polygon fill="#5E89B1" points="145.772,250 125,214.022 150.698,169.511 202.095,169.511 222.867,205.489 171.470,205.489"/><polygon fill="#96ADC5" points="27.133,205.489 47.905,169.511 99.302,169.511 125,214.022 104.228,250 78.530,205.489"/><polygon  fill="#C4CFD9" points="6.361,80.489 47.905,80.489 73.603,125 47.905,169.511 6.361,169.511 32.059,125"/><g><g fill="#dc2626"><path d="M132.51 112.51L125.00 99.50L125.00 91.00L135.01 108.34ZM125.00 99.50L117.49 112.51L114.99 108.34L125.00 91.00ZM132.66 112.25L117.34 112.25L114.79 108.00L135.21 108.00Z"/></g><g fill="#dc2626"><path d="M139.87 125.26L132.21 111.99L134.62 107.65L144.83 125.35ZM147.08 112.25L132.07 112.25L134.42 108.00L154.44 108.00ZM139.57 125.25L147.08 112.25L154.44 108.00L144.43 125.34Z"/></g><g fill="#dc2626"><path d="M147.08 137.75L139.57 124.75L144.43 124.66L154.44 142.00ZM132.07 137.75L147.08 137.75L154.44 142.00L134.42 142.00ZM132.21 138.01L139.87 124.74L144.83 124.65L134.62 142.35Z"/></g><g fill="#dc2626"><path d="M117.34 137.75L132.66 137.75L135.21 142.00L114.79 142.00ZM117.49 137.49L125.00 150.50L125.00 159.00L114.99 141.66ZM125.00 150.50L132.51 137.49L135.01 141.66L125.00 159.00Z"/></g><g fill="#dc2626"><path d="M102.92 137.75L117.93 137.75L115.58 142.00L95.56 142.00ZM110.43 124.75L102.92 137.75L95.56 142.00L105.57 124.66ZM110.13 124.74L117.79 138.01L115.38 142.35L105.17 124.65Z"/></g><g fill="#dc2626"><path d="M117.79 111.99L110.13 125.26L105.17 125.35L115.38 107.65ZM102.92 112.25L110.43 125.25L105.57 125.34L95.56 108.00ZM117.93 112.25L102.92 112.25L95.56 108.00L115.58 108.00Z"/></g></g></svg>';
+let heroAt = -1;   // tab entry (tabAt) whose top card already rose in
 let homeSeen = false;   // entrance animation runs once per app open
 function homeBackdrop(main) {   // the logo behind the top of the home screen, scrolling slower than the page
   const bg = h("div", { class: "hbg", "aria-hidden": "true" }); bg.innerHTML = APP_MARK;
@@ -4058,7 +4081,13 @@ function tBoard(main) {
         rows.length ? ul : h("p", { class: "ne" }, inst ? "אין מתנדבים משובצים בחצי הנוכחי של המשמרת" : "אין עוד משובצים איתך בחצי הנוכחי"), ...(more ? [more] : []));
       liveT = setTimeout(() => { if (main.isConnected) paintHero(nextShift(), lastGap); }, Math.max(1000, (x === "a" ? nx.st + H4 : end) - n + 1000));
     }
+    function heroIn() {   // the card is empty until the data arrives, and painting it resets its classes: play the entrance now
+      if (heroAt === tabAt || !hero.className) return;
+      heroAt = tabAt; hero.style.setProperty("--i", main.classList.contains("enter") ? 0 : 1); hero.classList.add("sg");
+      setTimeout(() => hero.classList.remove("sg"), 1500 * SP);
+    }
     function paintHero(nx, gapN) {
+      queueMicrotask(heroIn);
       const n = Date.now(), inst = isStaff();
       hero.replaceChildren(); hero.className = nx || !inst ? "tk" + (nx ? "" : " none") : "";
       hero.removeAttribute("role"); hero.removeAttribute("tabindex"); hero.removeAttribute("aria-label"); hero.onclick = hero.onkeydown = null;
@@ -4153,6 +4182,7 @@ function tBoard(main) {
       paintHero(nextShift(), gapN);
       stats.replaceChildren(h("div", { class: "stat" }, h("b", {}, String(mineN)), h("span", {}, stf ? "משובצים למשמרות הבאות" : "המשמרות הקרובות שלי")),
         h("button", { class: "stat" + (gapN ? " warn" : ""), onclick: () => navTab("gaps") }, h("b", {}, String(gapN)), h("span", {}, "משמרות עם חוסר")));
+      if (!stats._rd && performance.now() - tabAt > 250 * SP) stag(stats); stats._rd = 1;
     }
     async function paint(force) {
       if (view === "w") return paintWeek(force);
@@ -4200,6 +4230,7 @@ function tBoard(main) {
       paintHero(nx, gapN);
       stats.replaceChildren(h("div", { class: "stat" }, h("b", {}, String(mineN)), h("span", {}, isStaff() ? "משובצים למשמרות הבאות" : "המשמרות הקרובות שלי")),
         h("button", { class: "stat" + (gapN ? " warn" : ""), onclick: () => navTab("gaps") }, h("b", {}, String(gapN)), h("span", {}, "משמרות עם חוסר")));
+      if (!stats._rd && performance.now() - tabAt > 250 * SP) stag(stats); stats._rd = 1;
     }
     paint();
   }
@@ -4378,7 +4409,7 @@ function tBoard(main) {
         } catch (er) { msg.textContent = er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "השמירה נכשלה. נסה שוב."; busy(save, false); }
       } }, "שמור");
       const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-        h("div", { class: "row" }, h("h2", {}, "עריכת פרטים"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+        h("div", { class: "row" }, ttl("edit", "עריכת פרטים"), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
         h("label", {}, "שם מלא", nI), h("label", {}, "טלפון", pI), h("label", {}, "תעודת זהות", iI),
         h("p", { class: "mut sm" }, "מספר העובד (שם המשתמש להתחברות) והסיסמה אינם ניתנים לשינוי. שינוי שם או טלפון מתעדכן גם במשמרות הקרובות."), msg, save);
       const back = h("div", { class: "back", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close);
@@ -4403,7 +4434,7 @@ function tBoard(main) {
       };
       const sendB = h("button", { class: "btn", onclick: () => go(false, sendB) }, "שלח"), sendC = h("button", { class: "btn ghost", onclick: () => go(true, sendC) }, "שלח וסגור");
       const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-        h("div", { class: "row" }, h("h2", {}, "הודעה אל " + nm), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+        h("div", { class: "row" }, ttl("send", "הודעה אל " + nm), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
         h("p", { class: "mut sm" }, "ההודעה נפתחת אצל המשתמש תחת ״הודעה נכנסת״ ונשלחת כהתראה, אם יש לו מכשיר רשום. שיחה סגורה קודמת נמחקת, ושיחה פתוחה נשמרת וההודעה מתווספת אליה. ״שלח״ משאיר את השיחה פתוחה להגבה, ״שלח וסגור״ סוגר אותה."),
         tI, cnt, msg, h("div", { class: "acts2" }, sendB, sendC));
       const back = h("div", { class: "back", onclick: ev => ev.target === back && close() }, body); document.body.append(back); swipeClose(back, body, close); tI.focus();
@@ -4419,7 +4450,7 @@ function tBoard(main) {
         h("div", { class: "idrow" }, h("div", {}, h("small", { class: "mut" }, "מספר עובד"), empV), h("button", { class: "lnk", onclick: () => /^[0-9a-z]+$/.test(empV.textContent) && copy(empV.textContent) }, "העתק")),
         h("div", { class: "idrow" }, h("div", { style: "min-width:0" }, h("small", { class: "mut" }, "UID"), h("b", { dir: "ltr", style: "word-break:break-all;font-size:.85rem" }, uid)), h("button", { class: "lnk", onclick: () => copy(uid) }, "העתק")));
       const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-        h("div", { class: "row" }, h("h2", {}, e.n), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+        h("div", { class: "row" }, ttl("user", e.n), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
         h("p", { class: "mut" }, e.ph), self ? h("p", { class: "mut sm" }, "אי אפשר לשנות את התפקיד או הסטטוס של החשבון שלך.") : null,
         idBlock, h("label", {}, "תפקיד"), h("div", { class: "acts" }, rb("volunteer"), rb("instructor"), rb("admin")),
         isRoot ? h("label", {}, "קבוצה") : null, isRoot ? h("div", { class: "acts" }, ...gids.map(gb)) : null,
@@ -5008,7 +5039,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
     const vTxt = ![0, 1, 2].some(live) ? "כל המשמרות ביום הזה הסתיימו" : (vN ? (vN === 1 ? "נרשמת למשמרת אחת" : `נרשמת ל-${vN} משמרות`) : "לא נרשמת למשמרת ביום הזה") + (vG ? (vG === 1 ? " · חוסר במשמרת אחת" : ` · חוסר ב-${vG} משמרות`) : "");
     const dd = new Date(y, m, d), isToday = dd.toDateString() === new Date().toDateString(), sumEl = h("p", { class: "dysum" });
     const body = h("div", { class: "sheet dsh" + (vol ? " vol" : " stf"), role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
-      h("div", { class: "row" }, vol ? h("h2", {}, dlabel(y, m, d)) : h("div", { class: "dyh" }, h("span", { class: "dyw" }, dd.toLocaleDateString("he-IL", { weekday: "long" }) + (isToday ? " · היום" : "")), h("h2", {}, dd.toLocaleDateString("he-IL", { day: "numeric", month: "long" }))), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
+      h("div", { class: "row" }, vol ? ttl("cal", dlabel(y, m, d)) : h("div", { class: "dyh" }, h("span", { class: "dyw" }, dd.toLocaleDateString("he-IL", { weekday: "long" }) + (isToday ? " · היום" : "")), h("h2", {}, dd.toLocaleDateString("he-IL", { day: "numeric", month: "long" }))), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       vol ? h("p", { class: "vsum mut sm" }, vTxt) : sumEl, scroller);
     if (again) body.style.animation = "none";
     const reopen = () => { if (stf) return refresh(); back.dataset.nx = "1"; close(); onDone(); openSheet(id, y, m, d, [1, 2, 3].map(j => shOf(id, d, j)), onDone, sel, true); };
