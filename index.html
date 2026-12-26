@@ -139,7 +139,7 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .greet .sty .pd{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--br),var(--br2));color:var(--on);display:grid;place-items:center;flex:none}.greet .sty .pd .ico{width:16px;height:16px}
 .greet .sty .pt{display:flex;flex-direction:column;line-height:1.2;text-align:start}.greet .sty .pt b{font-size:.84rem;font-weight:800}.greet .sty .pt small{font-size:.7rem;font-weight:600;color:var(--mut);margin:0}
 .greet .sty .nw{position:absolute;top:-7px;inset-inline-start:-4px;background:var(--rd);color:#fff;font-style:normal;font-size:.64rem;font-weight:800;padding:1px 7px;border-radius:99px;border:2px solid var(--bg)}
-@keyframes styp{50%{transform:scale(1.05)}}@keyframes styr{to{--sa:560deg}}.greet .sty{animation:styp 2.4s ease-in-out infinite,styr 4s linear infinite,fmFade .4s ease}
+@keyframes styp{50%{transform:scale(1.05)}}@keyframes styr{to{--sa:560deg}}.greet .sty{animation:styp 2.4s ease-in-out 3,styr 4s linear 2 forwards,fmFade .4s ease}
 .mbtn{position:relative}.mbtn.hasdot::after{content:"";position:absolute;top:4px;inset-inline-end:4px;width:11px;height:11px;border-radius:50%;background:var(--rd);border:2px solid var(--bg)}
 .ditem i.dwrap{position:relative;display:grid;flex:none;font-style:normal}.ditem em.rdot{position:absolute;top:-6px;inset-inline-end:-7px;width:15px;height:15px;border-radius:50%;background:var(--rd);border:2.5px solid var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--rd) 25%,transparent)}
 .ditem i.dwrap>.ico{width:22px;height:22px;color:var(--br);flex:none;opacity:1}.ditem span.dtt{line-height:1.2}.ditem .dsub{display:block;font-size:.72rem;font-weight:500;color:inherit;opacity:.85;line-height:1.1;margin-top:1px}
@@ -160,8 +160,19 @@ input[type=checkbox]{width:22px;min-height:22px;margin:0 0 0 10px;vertical-align
 .pips{display:flex;gap:3px;height:6px}.pips i{width:6px;height:6px;border-radius:50%;background:var(--br)}.pips i.p1{background:var(--am)}.pips i.p2{background:var(--rd)}.pips i.pn{background:var(--ln)}.pips i.pm{background:var(--mn)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin:14px 2px 0;font-size:.8rem;color:var(--mut)}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;background:var(--br)}
 .legend i.p1{background:var(--am)}.legend i.p2{background:var(--rd)}.legend i.pm{background:var(--mn)}
-.sk{aspect-ratio:1/1.12;border-radius:12px;background:linear-gradient(90deg,var(--ln),var(--sf),var(--ln));background-size:200% 100%;animation:sk 1.2s infinite}
-@keyframes sk{to{background-position:-200% 0}}
+/* loading placeholders: static shapes, and ONE soft wave that travels across them (--d = position along the wave) */
+.sk{position:relative;aspect-ratio:1/1.12;border-radius:12px}
+.sk::after{content:"";position:absolute;inset:5px;border-radius:9px;background:var(--br);opacity:.05;animation:skw 1.8s ease-in-out calc(var(--d,0)*90ms) infinite}
+@keyframes skw{0%,55%,100%{opacity:.05}25%{opacity:.2}}
+.skl{display:grid;gap:10px;margin-top:10px}
+.skc{display:grid;gap:9px;padding:16px;border:1px solid var(--ln);border-radius:20px;background:var(--sf)}
+.skc i{display:block;height:11px;border-radius:99px;background:var(--mut);opacity:.14;animation:skl 1.8s ease-in-out calc(var(--d,0)*140ms) infinite}
+.skc i:nth-child(1){width:46%;height:14px}.skc i:nth-child(2){width:72%}.skc i:nth-child(3){width:30%}
+@keyframes skl{0%,55%,100%{opacity:.14}25%{opacity:.34}}
+/* weak devices: no background blur, solid surfaces instead */
+html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite .stc,html.lite main.hm .tk,html.lite .back.inb .nbt{background:var(--sf)}html.lite .bar{background:var(--bg)}
+.offb{position:fixed;z-index:30;top:calc(8px + env(safe-area-inset-top,0px));left:0;right:0;width:max-content;max-width:calc(100% - 32px);margin:auto;padding:8px 16px;border-radius:99px;background:var(--rd);color:#fff;font-weight:700;font-size:.85rem;box-shadow:var(--sh);pointer-events:none;animation:fmFade .3s ease}
 .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .item{display:flex;align-items:center;gap:14px;text-align:start;width:100%;padding:12px 14px;border:1px solid var(--ln);border-radius:16px;background:var(--sf);box-shadow:var(--sh)}
 .item .dt{width:52px;text-align:center;border-radius:12px;background:var(--tint);color:var(--br);padding:6px 0;font-weight:800;line-height:1.1;flex:none}.item .dt small{display:block;font-size:.7rem;font-weight:700}.item .dt span{font-size:1.3rem}
@@ -1786,6 +1797,8 @@ const busy = (btn, on) => {
   if (on) { btn.setAttribute("aria-busy", "true"); btn.prepend(h("span", { class: "bsy" }, spinner(20))); } else btn.removeAttribute("aria-busy");
 };
 const ini = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("");
+const skel = (n = 4) => h("div", { class: "skl", role: "status", "aria-label": "טוען" }, ...Array.from({ length: n }, (_, i) => h("div", { class: "skc", style: "--d:" + i }, h("i"), h("i"), h("i"))));
+if ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4) document.documentElement.classList.add("lite");
 const toast = (t, ms = 2400) => { const e = h("div", { class: "toast", role: "status" }, t); document.body.append(e); setTimeout(() => e.remove(), ms); };
 
 if (!FIREBASE_CONFIG.projectId) {
@@ -1796,6 +1809,27 @@ if (!FIREBASE_CONFIG.projectId) {
   const app = initializeApp(FIREBASE_CONFIG);
   const auth = getAuth(app);
   const RST = (() => { try { const t = +localStorage.getItem("fsRest"); return t > 0 && Date.now() - t < 2592e5; } catch { return false; } })();   // (valid for 3 days) backup mode (volunteers only): plain REST requests instead of the Firestore stream, switched on automatically when both the direct and the proxy connection fail; re-tried every 24h
+/* connection banner, all connection modes (incl. REST, which has no live listeners). It is shown only when the site itself really does not answer:
+   the browser's offline event / a failed request only triggers a check, never the banner by itself. The check asks the static host (no database reads) */
+let offBar = null, netBusy = false, netTimer = 0;
+const netPing = async () => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 6000);
+  try { await fetch("/?ping=" + Date.now(), { method: "HEAD", cache: "no-store", signal: c.signal }); return true; } catch { return false; } finally { clearTimeout(t); }
+};
+const netState = async () => {
+  clearTimeout(netTimer);
+  if (netBusy || document.hidden) return;   // nothing in the background
+  netBusy = true;
+  let up = await netPing();
+  if (!up && !offBar) { await new Promise(r => setTimeout(r, 2500)); up = await netPing(); }   // a short blip does not count
+  netBusy = false;
+  if (up) { if (offBar) { offBar.remove(); offBar = null; toast("החיבור חזר"); } return; }
+  if (!offBar) { offBar = h("div", { class: "offb", role: "alert" }, "אין חיבור לאינטרנט"); document.body.append(offBar); }
+  netTimer = setTimeout(netState, 15000);   // while the banner is up, look again
+};
+for (const ev of ["online", "offline", "net:fail"]) window.addEventListener(ev, netState);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && (offBar || !navigator.onLine)) netState(); });
+setTimeout(() => { if (!navigator.onLine) netState(); }, 0);
   const db = RST ? { rest: true } : initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), experimentalForceLongPolling: true, ...(PX ? { host: PX_HOST, ssl: true } : {}) });   // PX: Cloudflare Worker proxy, enabled automatically when direct Firestore is unreachable. plain long-polling: works where a VPN / filter / proxy blocks the WebChannel stream
   /* REST-ADAPTER-BEGIN */
   const R_NAME = `projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/`, R_BASE = `https://firestore.googleapis.com/v1/${R_NAME.slice(0, -1)}`;
@@ -1805,7 +1839,7 @@ if (!FIREBASE_CONFIG.projectId) {
     try {
       const tk = await auth.currentUser.getIdToken();
       r = await fetch(url, { ...init, headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, cache: "no-store" });
-    } catch (e) { const er = new Error(String(e?.message || e)); er.code = e?.code || "unavailable"; throw er; }
+    } catch (e) { window.dispatchEvent(new Event("net:fail")); const er = new Error(String(e?.message || e)); er.code = e?.code || "unavailable"; throw er; }
     if (r.status === 401 && retry) { try { await auth.currentUser.getIdToken(true); } catch {} return rFetch(url, init, false); }
     if (r.ok) return r.json();
     let b = null; try { b = await r.json(); } catch {}
@@ -1918,6 +1952,7 @@ if (!FIREBASE_CONFIG.projectId) {
   const mem = new Map();
   let histC = null;   // personal history cache { t, m }
   let lastRefresh = 0, backoffUntil = 0;
+  let lastData = Date.now();   // last time month data actually arrived from the server
   const canRefresh = () => { const n = Date.now(); if (n - lastRefresh < REFRESH_MIN_MS) return false; lastRefresh = n; return true; };
   const now0 = new Date();
   let cur = { y: now0.getFullYear(), m: now0.getMonth() };
@@ -2082,19 +2117,26 @@ if (!FIREBASE_CONFIG.projectId) {
 
   /* ---------- month data (cache + TTL + backoff, no listeners) ---------- */
   const nowYM = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
+  const monthReq = new Map();   // month reads still on their way
   async function getMonth(id, ym, force) {
     const hit = mem.get(id), past = ym < nowYM();
     if (hit && !force && (past || Date.now() - hit.t < MONTH_TTL_MS)) return hit;
     if (hit && Date.now() < backoffUntil) return { ...hit, stale: true };
-    try {
-      const s = await getDoc(doc(db, NS, GROUP, "months", id));
-      const e = { t: Date.now(), v: s.exists() ? s.data() : null };
-      mem.set(id, e); return e;
-    } catch (err) {
-      backoffUntil = Date.now() + BACKOFF_MS;
-      if (hit) return { ...hit, stale: true };
-      throw err;
-    }
+    const key = GROUP + "/" + id;
+    if (monthReq.has(key)) return monthReq.get(key);   // two parts of a screen asking for the same month together: one read
+    const req = (async () => {
+      try {
+        const s = await getDoc(doc(db, NS, GROUP, "months", id));
+        const e = { t: Date.now(), v: s.exists() ? s.data() : null };
+        mem.set(id, e); lastData = Date.now(); return e;
+      } catch (err) {
+        backoffUntil = Date.now() + BACKOFF_MS;
+        if (hit) return { ...hit, stale: true };
+        throw err;
+      } finally { monthReq.delete(key); }
+    })();
+    monthReq.set(key, req);
+    return req;
   }
 
   /* register / change / cancel on ONE shift. half: "a" | "b" | "ab" | null (cancel).
@@ -2617,6 +2659,22 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     if (chg) stag(main, tab === "admin" ? ":scope > div > :not(.agrid), :scope > div > .agrid > *" : ":scope > *");
   }
 
+  /* app left open for a long time: after 30 minutes with no fresh data, redraw the current data screen (which refetches).
+     Only while the app is on screen: in the background the timer returns at once, so no reads */
+  const STALE_MS = 30 * 60e3;
+  let staleTry = 0;
+  const refreshIfStale = () => {
+    const now = Date.now();
+    if (document.hidden || now - lastData < STALE_MS || now - staleTry < 5 * 60e3) return;
+    if (!member || !$app.querySelector("nav.tabs") || !["board", "gaps", "upcoming", "mine"].includes(tab)) return;
+    if (document.querySelector(".back") || document.activeElement?.matches("input, textarea, select")) return;   // never under an open window or while typing; next round
+    staleTry = now; histC = null;
+    const y = window.scrollY; shell();
+    if (y) setTimeout(() => { if (!window.scrollY) window.scrollTo(0, y); }, 700);
+  };
+  setInterval(refreshIfStale, 60e3);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshIfStale(); });
+
   /* ---------- personal history: one read of history/{uid} per view ---------- */
   /* start of shift i (0 morning 07:00, 1 evening 15:00, 2 night 23:00) of calendar day d: all three start on day d; the night ends at 07:00 of d+1 */
   const startOf = (y, m, d, i) => new Date(y, m, d, [7, 15, 23][i]).getTime();
@@ -2668,7 +2726,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const close = () => back.remove(), t = new Date();
     let range = "all", data = null;
     const RG = [["month", "החודש"], ["q", "3 חודשים"], ["all", "הכל"]];
-    const content = h("div", {}, loading());
+    const content = h("div", {}, skel());
     const paint = () => {
       if (!data) return;
       const { done, up } = data;
@@ -3009,7 +3067,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
 
   /* instructor ("אחות אחראית"): list of all active volunteers (the directory: one read, cached 2 min); tapping one opens his shift history (one read) */
   function openVolunteers() {
-    const close = () => back.remove(), list = h("div", { class: "list" }, loading());
+    const close = () => back.remove(), list = h("div", { class: "list" }, skel(6));
     const q = h("input", { type: "search", placeholder: "חיפוש מתנדב", autocomplete: "off", "aria-label": "חיפוש מתנדב", oninput: () => paint() }); q.style.display = "none";
     let xs = [];
     const paint = () => {
@@ -3024,7 +3082,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       .catch(() => list.replaceChildren(empty("alert", "לא ניתן לטעון", "בדוק הרשאות וחיבור.")));
   }
   function openHistory(uid, name) {          // staff view of one person: one read
-    const close = () => back.remove(), content = h("div", {}, loading());
+    const close = () => back.remove(), content = h("div", {}, skel(3));
     const body = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("div", { class: "grab" }),
       h("div", { class: "row" }, ttl("user", name), h("button", { class: "x", "aria-label": "סגירה", onclick: close }, ico("x"))),
       h("p", { class: "mut sm" }, "מידע עזר שנרשם בעת הרשמה ושיבוץ. המקור המחייב הוא מסמכי החודשים."), content);
@@ -3406,7 +3464,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   }
   function tGaps(main) {
     gFilter = "all";
-    const list = h("div", { class: "gl" }, loading());
+    const list = h("div", { class: "gl" }, skel());
     main.append(h("div", { class: "gtop" }, h("h1", {}, "חוסרים"), isStaff() ? h("div", { style: "display:flex;align-items:center;gap:10px" }, h("button", { class: "fab t", "aria-label": "הוסף חוסרי סוף שבוע", title: "חוסרי סוף שבוע", onclick: openAddWeekend }, ico("candles")), h("button", { class: "fab", "aria-label": "הוסף חוסר חדש", onclick: openAddGap }, ico("plus"))) : null), list);
     (async () => {
       try {
@@ -3461,7 +3519,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         }
         if (Object.keys(upd).length) tx.update(r, upd);
       });
-      mem.delete(id);
+      mem.delete(id); monthReq.delete(GROUP + "/" + id);   // a read that started before this write must not be reused
     }
   }
   /* ---------- my upcoming shifts: reads ONLY the in-memory month cache (mem), never calls Firestore.
@@ -3504,7 +3562,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   /* ---------- instructor: upcoming shifts that already have volunteers, and exactly who is on each.
      Same two cached months the Shortages tab uses (loadTwo: cache + TTL, no listeners, no extra reads). ---------- */
   function tUpcoming(main) {
-    const list = h("div", {}, loading());
+    const list = h("div", {}, skel());
     main.append(h("h1", {}, "שיבוצים קרובים"), list);
     (async () => {
       let all;
@@ -4000,10 +4058,11 @@ function slowLogo(bg, host) {
   let placed = false;
   const drift = () => {
     if (!host.isConnected) return void document.removeEventListener("scroll", drift, true);
+    if (!placed && !window.scrollY) return;
     if (!placed) { placed = true; const r = svg.getBoundingClientRect(); Object.assign(svg.style, { position: "fixed", top: r.top + window.scrollY + "px", left: r.left + "px" }); }
     svg.style.transform = `translate3d(0,${-window.scrollY * 0.35}px,0)`;
   };
-  document.addEventListener("scroll", drift, { capture: true, passive: true }); requestAnimationFrame(drift);
+  document.addEventListener("scroll", drift, { capture: true, passive: true });
 }
 function homeBackdrop(main) {   // the logo behind the top of the home screen, scrolling slower than the page
   const bg = h("div", { class: "hbg", "aria-hidden": "true" }); bg.innerHTML = APP_MARK;
@@ -4246,7 +4305,7 @@ function tBoard(main) {
       grid.className = "grid"; syncUI();
       const { y, m } = cur, now = new Date(), my = ++seq;
       title.replaceChildren(new Date(y, m, 1).toLocaleDateString("he-IL", { month: "long" }), " ", h("span", {}, String(y))); todayBtn.hidden = y === now.getFullYear() && m === now.getMonth();
-      grid.replaceChildren(...Array.from({ length: 35 }, () => h("div", { class: "sk" })));
+      grid.replaceChildren(...Array.from({ length: 35 }, (_, i) => h("div", { class: "sk", style: "--d:" + (i % 7 + Math.floor(i / 7)) })));
       let e;
       try { e = await load(y, m, force); }
       catch { if (my !== seq) return; grid.replaceChildren(h("p", { class: "msg", style: "grid-column:1/-1" }, "לא ניתן לטעון את החודש. בדוק חיבור או הרשאות.")); return; }
@@ -5001,11 +5060,15 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
   /* ---------- staff: instructor / admin ---------- */
   Object.assign(ERR, { dup: "המתנדב כבר משובץ במשמרת הזו.", capLow: "המקסימום נמוך ממספר המשובצים.", full: "החצי הזה מלא. הגדל את המקסימום." });
   let dirC = null;
-  async function getDir() {
-    if (dirC && Date.now() - dirC.t < 12e4) return dirC.m;
-    const d = await getDoc(doc(db, NS, GROUP, "directory", "all")); dirC = { t: Date.now(), m: d.exists() ? d.data().m || {} : {} }; return dirC.m;
-  }
-  /* one transactional edit of ONE shift + a log entry in the same commit */
+  let dirReq = null;   // { g, p }: directory read still on its way
+async function getDir() {
+  if (dirC && Date.now() - dirC.t < 12e4) return dirC.m;
+  if (dirReq?.g === GROUP) return dirReq.p;
+  const p = getDoc(doc(db, NS, GROUP, "directory", "all")).then(d => { dirC = { t: Date.now(), m: d.exists() ? d.data().m || {} : {} }; return dirC.m; }).finally(() => { dirReq = null; });
+  dirReq = { g: GROUP, p };
+  return p;
+}
+/* one transactional edit of ONE shift + a log entry in the same commit */
   async function staffEdit(id, k, edit) {
     const ref = doc(db, NS, GROUP, "months", id), lref = doc(db, NS, GROUP, "log", id);
     let hu = null;
@@ -5211,7 +5274,7 @@ home(); updSys(); if (!sysSt) [1200, 3000, 6000].forEach(t => setTimeout(updSys,
       const err = h("p", { class: "msg", role: "alert" }), no = h("button", { class: "btn ghost", onclick: () => cf.remove() }, "ביטול");
         const ok = h("button", { class: "btn ok", onclick: async e => {
           const btn = e.currentTarget, x = cur(); err.textContent = ""; no.disabled = true; busy(btn, true);
-          try { await mutate(id, k, x); cf.remove(); reopen(); toast(x === "ab" ? "נרשמת למשמרת" : `נרשמת: ${HL[x]}`); }
+          try { await mutate(id, k, x); navigator.vibrate?.(25); cf.remove(); reopen(); toast(x === "ab" ? "נרשמת למשמרת" : `נרשמת: ${HL[x]}`); }
           catch (er) { err.textContent = ERR[er.message] || "הפעולה נכשלה. רענן ונסה שוב."; busy(btn, false); no.disabled = false; }
         } }, "מאשר");
         const tb = (l, ms) => h("div", { class: "tb" }, h("small", {}, l), h("b", {}, hh(ms)), h("span", { class: "dd" }, sday(ms)));
