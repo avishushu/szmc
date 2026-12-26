@@ -1287,8 +1287,7 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
     #splash .logo-svg { width: var(--logo-size); height: var(--logo-size); overflow: visible; }
     /* חלקי הלוגו וחלקי המגן */
     #splash polygon { transform-box: fill-box; transform-origin: center; }
-    #splash polygon { will-change: transform, opacity; }
-    /* שלבים 1+2: מגן דוד (6 חלקים בעטיפה אחת, סקאלה סביב המרכז) */
+        /* שלבים 1+2: מגן דוד (6 חלקים בעטיפה אחת, סקאלה סביב המרכז) */
     #splash #sx-star {
       transform-box: view-box;
       transform-origin: 125px 125px;
@@ -1331,22 +1330,11 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
     #splash #sx-bl { --i: 3; --cx: -48.93; --cy: 84.76; }
     #splash #sx-l { --i: 4; --cx: -85.02; --cy: 0; }
     #splash #sx-tl { --i: 5; --cx: -48.93; --cy: -84.76; }
-    /* בנייה + טעינה = אנימציה אחת רציפה (לא מתחלפת באמצע):
-       כל חלק "נדלק" לפי הסדר עם כיוון השעון וממשיך ישר לאותו מחזור בלולאה */
-    #splash.entering polygon,
-    #splash.loading polygon {
-      opacity: 0;
-      animation: tileWave calc(var(--gap) * 6) linear calc(var(--logo-start) + var(--gap) * var(--i)) infinite forwards;
-    }
-    @keyframes tileWave {
-      0%   { opacity: 0.06; }
-      65%  { opacity: 1; }
-      90%  { opacity: 1; }
-      100% { opacity: 0.06; }
-    }
     /* שלב 4א: "הכנה" קצרה לפני היציאה: התכווצות קלה ורעד עדין, ואז שחרור */
     #splash.bracing polygon { transition: opacity calc(0.25s * var(--slow-step4)) ease; }
-    #splash.bracing .logo-svg { animation: brace calc(0.42s * var(--slow-step4)) ease-in-out forwards; }
+    #splash .lift { position: absolute; z-index: 1; pointer-events: none; inset: 0; margin: auto; width: var(--logo-size); height: var(--logo-size); }
+    #splash .lift svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform, opacity; }
+    #splash.bracing .logo-svg, #splash.bracing .lift { animation: brace calc(0.42s * var(--slow-step4)) ease-in-out forwards; }
     #splash.opening .logo-svg { animation: release calc(0.5s * var(--slow-step4)) cubic-bezier(0.2, 1, 0.3, 1) both; }
     @keyframes brace {
       0%   { transform: translate(0, 0) scale(1); }
@@ -1366,16 +1354,6 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
     #splash .shard { position: absolute; z-index: 1; overflow: visible; will-change: transform, opacity; }
     /* לפני ההתחלה הלוגו מוסתר; בהמתנה לאפליקציה תנועה שמתחילה מלוגו מלא */
     #splash.pre polygon, #splash.pre #sx-star { opacity: 0; }
-    /* המתנה אחרי אנימציות 4,5: המשושים "נושמים" בגל החוצה וחזרה */
-    #splash.loading.w-breath polygon { opacity: 1; animation: tileBreath 1.8s ease-in-out calc(var(--i) * 0.15s) infinite; }
-    @keyframes tileBreath { 0%, 60%, 100% { transform: translate(0, 0); } 30% { transform: translate(calc(var(--cx) * 0.13px), calc(var(--cy) * 0.13px)); } }
-    /* המתנה אחרי אנימציות 8,9: דופק במגן הדוד, וגל שמדליק את המשושים */
-    #splash.loading.w-pulse #sx-star { animation: starBeat 1.5s ease-in-out infinite; }
-    #splash.loading.w-pulse .shock { animation: beatRing 1.5s ease-out infinite; }
-    #splash.loading.w-pulse polygon { opacity: 1; animation: tileBeat 1.5s ease-in-out infinite; }
-    @keyframes starBeat { 0%, 45%, 100% { transform: scale(2); } 12% { transform: scale(2.4); } 24% { transform: scale(2.05); } 34% { transform: scale(2.22); } }
-    @keyframes beatRing { 0% { transform: scale(0.3); opacity: 0; } 12% { opacity: 0.7; } 70%, 100% { transform: scale(1.15); opacity: 0; } }
-    @keyframes tileBeat { 0%, 60%, 100% { opacity: 1; } 12% { opacity: 0.35; } 35% { opacity: 1; } }
 </style>
 
 <div id="splash" aria-hidden="true">
@@ -1417,10 +1395,58 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
 
       const slow = (name) => parseFloat(getComputedStyle(splash).getPropertyValue(name)) || 1;
 
+      // כל חלק בלוגו ומגן הדוד הם שכבה נפרדת מתחילת הספלאש: הפתיחה וההמתנה מזיזות שכבות שלמות (GPU) ולא צורות בתוך SVG אחד
+      let lift = null;
+      function buildLayers() {
+        const logoEl = splash.querySelector('.logo-svg'), starEl = document.getElementById('sx-star');
+        const NS = 'http://www.w3.org/2000/svg';
+        const box = document.createElement('div');
+        box.className = 'lift';
+        const layer = (src, css) => {
+          const svg = document.createElementNS(NS, 'svg'), el = src.cloneNode(true);
+          svg.setAttribute('viewBox', '0 0 250 250');
+          el.removeAttribute('id'); el.style.cssText = 'animation:none;opacity:1;' + css;
+          svg.append(el); box.append(svg);
+          src.style.animation = 'none'; src.style.visibility = 'hidden';
+          return { svg, el, src };
+        };
+        const tiles = [...splash.querySelectorAll('.logo-svg > polygon')].map(p => {
+          const t = layer(p, ''), b = p.getBBox();
+          t.svg.style.transformOrigin = `${(b.x + b.width / 2) / 2.5}% ${(b.y + b.height / 2) / 2.5}%`;   // כל חלק מסתובב סביב המרכז שלו
+          return t;
+        });
+        const star = layer(starEl, 'transform:scale(2);transform-origin:125px 125px');
+        logoEl.after(box);
+        lift = { box, tiles, star, u: box.clientWidth / 250 };
+      }
+      // ההמתנה. breath: גל רצוף, כל חלק מתחיל צעד אחד אחרי קודמו והמחזור הוא בדיוק 6 צעדים, בלי הפסקה בין סיבוב לסיבוב.
+      // pulse: המגן פועם, וכל פעימה מעיפה את כל החלקים שמסביבו החוצה
+      function startWave(breath) {
+        const STEP = 220, D = breath ? STEP * 6 : 1150, io = 'ease-in-out', rest = 'translate3d(0,0,0)';
+        lift.tiles.forEach(({ svg, src }) => {
+          const cs = getComputedStyle(src), v = n => parseFloat(cs.getPropertyValue(n)) || 0;
+          const out = k => `translate3d(${v('--cx') * k * lift.u}px,${v('--cy') * k * lift.u}px,0)`;
+          if (breath) svg.animate([{ transform: rest, easing: io }, { transform: out(.13), offset: 1 / 6, easing: io }, { transform: rest, offset: 1 / 3 }, { transform: rest }], { duration: D, delay: v('--i') * STEP, iterations: Infinity });
+          else svg.animate([{ transform: rest, easing: 'cubic-bezier(.15,.7,.3,1)' }, { transform: out(.2), offset: .2, easing: io }, { transform: out(-.02), offset: .7, easing: io }, { transform: rest }], { duration: D, delay: 90, iterations: Infinity });   // 90ms: ההדף מגיע רגע אחרי שהמגן מתנפח
+        });
+        if (!breath) lift.star.svg.animate([{ transform: 'scale(1)', easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'scale(1.26)', offset: .16, easing: io }, { transform: 'scale(.97)', offset: .55, easing: io }, { transform: 'scale(1)' }], { duration: D, iterations: Infinity });
+      }
+      // לפני היציאה: כל שכבה חוזרת בעדינות מהמקום שבו היא נמצאת אל המנוחה
+      function settleLift() {
+        if (!lift) return;
+        lift.tiles.forEach(t => { t.el.getAnimations().forEach(a => a.cancel()); });
+        [...lift.box.children].forEach(svg => {
+          const cs = getComputedStyle(svg), from = { transform: cs.transform, opacity: cs.opacity };
+          svg.getAnimations().forEach(a => a.cancel());
+          svg.animate([from, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+        });
+      }
+
       function tryExit() {
         if (exited || !isAppReady || !entranceDone) return;
         exited = true;
         clearTimeout(maxTimer);
+        settleLift();
 
         // מקבע את המצב הנוכחי ומנתק keyframes
         animated.forEach(el => {
@@ -1493,6 +1519,7 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
         };
         shards.forEach(o => { o.svg.style.transform = o.from; splash.append(o.svg); });
         logoEl.style.opacity = '0';
+        lift?.box.remove();
         splash.classList.remove('bracing');
         splash.classList.add('opening');
         const runs = shards.flatMap(o => [
@@ -1510,19 +1537,18 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
       };
 
       // 4 אנימציות פתיחה, אחת אקראית בכל פתיחה (בלי לחזור על הקודמת)
-      const polys = [...splash.querySelectorAll('polygon')], star = document.getElementById('sx-star');
       const C = [[-49,-85],[49,-85],[85,0],[49,85],[-49,85],[-85,0]]; // לפי סדר המשושים ב-SVG
       const E = 'cubic-bezier(.22,1,.36,1)', B = 'cubic-bezier(.34,1.4,.64,1)';
       const an = (el, k, duration, delay = 0, easing = E) => el.animate(k, { duration, delay, easing, fill: 'backwards' });
-      const starIn = (delay, from = 'scale(.6) rotate(-60deg)') => an(star, [{ opacity: 0, transform: from }, { opacity: 1, transform: 'scale(2)' }], 750, delay, B);
+      const starIn = (delay, from = 'scale(.3) rotate(-60deg)') => an(lift.star.svg, [{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], 750, delay, B);
       const INTRO = [
         () => { // סיבוב נעילה
-          an(splash.querySelector('.logo-svg'), [{ opacity: 0, transform: 'rotate(-120deg) scale(.6)' }, { opacity: 1, transform: 'none' }], 1650);
-          an(star, [{ transform: 'scale(2) rotate(120deg)' }, { transform: 'scale(2) rotate(0deg)' }], 1650);
+          an(lift.box, [{ opacity: 0, transform: 'rotate(-120deg) scale(.6)' }, { opacity: 1, transform: 'none' }], 1650);
+          an(lift.star.svg, [{ transform: 'rotate(120deg)' }, { transform: 'rotate(0deg)' }], 1650);
           return 1650;
         },
         () => { // קווי מתאר
-          polys.forEach((p, i) => {
+          lift.tiles.forEach(({ el: p }, i) => {
             p.setAttribute('pathLength', 1);
             const line = { stroke: p.getAttribute('fill'), strokeWidth: 2, strokeDasharray: 1 };
             an(p, [{ ...line, strokeDashoffset: 1, fillOpacity: 0 }, { ...line, strokeDashoffset: 0, fillOpacity: 0, offset: .65 }, { ...line, strokeDashoffset: 0, fillOpacity: 1 }], 1650, i * 75, 'ease-in-out');
@@ -1531,13 +1557,13 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
           return 2175;
         },
         () => { // זוגות ממול
-          polys.forEach((p, i) => an(p, [{ opacity: 0, transform: `translate(${-C[i][0] / 2}px,${-C[i][1] / 2}px) rotate(60deg)` }, { opacity: 1, transform: 'none' }], 975, (i % 3) * 255));
+          lift.tiles.forEach(({ svg }, i) => an(svg, [{ opacity: 0, transform: `translate(${-C[i][0] / 2 * lift.u}px,${-C[i][1] / 2 * lift.u}px) rotate(60deg)` }, { opacity: 1, transform: 'none' }], 975, (i % 3) * 255));
           starIn(1050);
           return 1800;
         },
         () => { // גל מלמטה
-          polys.forEach((p, i) => an(p, [{ opacity: 0, transform: 'translateY(70px)' }, { opacity: 1, transform: 'none' }], 900, C[i][1] < 0 ? 330 : C[i][1] ? 0 : 165, B));
-          starIn(780, 'translateY(40px) scale(2)');
+          lift.tiles.forEach(({ svg }, i) => an(svg, [{ opacity: 0, transform: `translateY(${70 * lift.u}px)` }, { opacity: 1, transform: 'none' }], 900, C[i][1] < 0 ? 330 : C[i][1] ? 0 : 165, B));
+          starIn(780, `translateY(${40 * lift.u}px)`);
           return 1530;
         }
       ];
@@ -1555,11 +1581,13 @@ body.sx .sxbg{display:block}body:not(:has(main.main)) .sxbg,body:has(main.hm) .s
         started = true;
         requestAnimationFrame(() => requestAnimationFrame(() => {
           splash.classList.remove('pre');
+          buildLayers();
           const ms = INTRO[pick]();
           an(splash.querySelector('.bg-blue'), [{ opacity: 0 }, { opacity: .9 }], ms);
           entranceTimer = setTimeout(() => {
             entranceDone = true;
             splash.classList.add('loading', pick < 2 ? 'w-breath' : 'w-pulse');
+            if (!isAppReady) startWave(pick < 2);
             tryExit();
           }, ms);
         }));
@@ -1798,7 +1826,8 @@ const busy = (btn, on) => {
 };
 const ini = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("");
 const skel = (n = 4) => h("div", { class: "skl", role: "status", "aria-label": "טוען" }, ...Array.from({ length: n }, (_, i) => h("div", { class: "skc", style: "--d:" + i }, h("i"), h("i"), h("i"))));
-if ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4) document.documentElement.classList.add("lite");
+// very weak Android phones only: up to 2GB memory (or, where the browser doesn't say, up to 2 cores). iPhone, iPad and computers never match
+if (/Android/i.test(navigator.userAgent) && (navigator.deviceMemory ? navigator.deviceMemory <= 2 : (navigator.hardwareConcurrency || 8) <= 2)) document.documentElement.classList.add("lite");
 const toast = (t, ms = 2400) => { const e = h("div", { class: "toast", role: "status" }, t); document.body.append(e); setTimeout(() => e.remove(), ms); };
 
 if (!FIREBASE_CONFIG.projectId) {
