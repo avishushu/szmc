@@ -1026,6 +1026,7 @@ input.lead::-moz-range-track{height:6px;border-radius:3px;background:var(--ln)}i
 .rail .rkn{position:absolute;top:7px;right:calc((100% - 30px) * var(--p));box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid var(--ln);box-shadow:0 2px 8px #0004;pointer-events:none}
 .rail:focus-within .rkn{outline:2px solid var(--br);outline-offset:2px}
 .leadbox .rail input.lead{position:absolute;inset:0;opacity:0;z-index:1}
+.leadbox .rail .lead-guard{position:absolute;inset:0;z-index:2;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .ticks span{font-size:clamp(.62rem,3.1vw,.75rem)}
 .ticks{position:relative;height:1.6em}.ticks span{position:absolute;transform:translateX(50%);white-space:nowrap;font-size:.75rem;color:var(--mut)}.ticks span.on{color:var(--br);font-weight:800}
 /* first row = the master switch for this device; the rows under it are its details */
@@ -2704,6 +2705,7 @@ function erudaSync() {
       ...(filtered() ? [filterCapsule(close)] : []),
       h("nav", { class: "dnav", "aria-label": "תפריט" },
         ...(member?.role === "volunteer" ? [h("button", { class: "ditem", onclick: () => { close(); openActivity(); } }, ico("list"), h("span", { class: "dtt" }, "הפעילות שלי", h("small", { class: "dsub" }, "משמרות, שעות והיסטוריה")), ico("cl"))] : []),
+        ...(member?.role === "volunteer" ? [h("button", { class: "ditem", onclick: () => { close(); openReports(true); } }, ico("list"), h("span", { class: "dtt" }, "דוחות", h("small", { class: "dsub" }, "הדוחות האישיים שלי")), ico("cl"))] : []),
         h("button", { class: "ditem", onclick: () => { close(); navTab("me"); } }, ico("gear"), h("span", { class: "dtt" }, "הגדרות", h("small", { class: "dsub" }, "פרופיל, תצוגה והתראות")), ico("cl")),
         ...(isInst() ? [h("button", { class: "ditem", onclick: () => { close(); openVolunteers(); } }, ico("user"), h("span", { class: "dtt" }, "מתנדבים", h("small", { class: "dsub" }, "יומן פעילות")), ico("cl")), h("button", { class: "ditem", onclick: () => { close(); openReports(); } }, ico("list"), h("span", { class: "dtt" }, "דוחות", h("small", { class: "dsub" }, "חודשי ושנתי · צפייה, PDF ו-Excel")), ico("cl"))] : []),
         h("button", { class: "ditem", onclick: () => { close(); openContact(); } }, h("i", { class: "dwrap" }, ico("mail"), alOn("sup") ? h("em", { class: "rdot" }) : null), h("span", { class: "dtt" }, "צור קשר", h("small", { class: "dsub" }, "תמיכה טכנית והצעות ייעול")), ico("cl")),
@@ -3023,6 +3025,55 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     return { title, has: true, nodes, rows: rpRowsY(A, yr), file: "דוח-שנתי-" + yr };
   }
 
+  /* ---- volunteer's personal reports: computed from the month documents (the binding source), only my entries in shifts that ended ---- */
+  function myShifts(v, y, mo) {
+    return Object.entries(v?.shifts || {}).flatMap(([k, s]) => {
+      const m = /^d(\d+)_s([1-3])$/.exec(k), e = s?.s?.[user.uid];
+      return m && e && past(s) ? [{ y, m: mo, d: +m[1], i: +m[2] - 1, st: startMs(s), h: e.h, hrs: hoursOf(e) }] : [];
+    }).sort((a, b) => a.d - b.d || a.i - b.i);
+  }
+  const mySum = xs => xs.reduce((u, x) => u + x.hrs, 0);
+  const myDays = xs => new Set(xs.map(x => x.m + "-" + x.d)).size;
+  const myHead = y => rpCover(`${member?.n || ""} · ${y}`);
+  const myHero = rows => rpHero(null, rows[0], rows[1]);
+  const myBars = xs => { const ty = [0, 1, 2].map(i => mySum(xs.filter(x => x.i === i))), mx = Math.max(...ty),
+    wd = Array(7).fill(0); for (const x of xs) wd[new Date(x.y, x.m, x.d).getDay()] += x.hrs; const mw = Math.max(...wd);
+    return [rpSec("לפי משמרת", "שעות", ...ty.map((v, i) => h("div", { class: "rphb" }, h("span", {}, RP_T[i]), h("div", { class: "rptr" }, h("i", { style: `width:${mx ? Math.round(v * 100 / mx) : 0}%` })), h("b", {}, String(v))))),
+      rpSec("לפי יום בשבוע", "שעות", h("div", { class: "rpcols", style: "height:116px" }, ...wd.map((v, w) => h("div", {}, h("b", {}, String(v)), h("u", { style: `height:${mw ? Math.max(2, Math.round(v * 80 / mw)) : 2}px` }), ["א", "ב", "ג", "ד", "ה", "ו", "ש"][w]))))]; };
+  const myList = xs => xs.map(x => [rpDate(x.y, x.m, x.d), RP_WD[new Date(x.y, x.m, x.d).getDay()], NAMES[x.i] + (x.h === "a" || x.h === "b" ? " · " + HL[x.h] : ""), x.hrs]);
+  const myRows = (kind, title, xs) => [["דוח התנדבות אישי " + kind, title], ["שם", member?.n || ""], ["הופק ב", new Date().toLocaleDateString("he-IL")], [],
+    ["שעות התנדבות", mySum(xs)], ["משמרות", xs.length], ["ימי התנדבות", myDays(xs)], [], ["תאריך", "יום", "משמרת", "שעות"], ...myList(xs)];
+  const myNone = (title, s) => ({ title, has: false, nodes: [myHead(title), h("section", { class: "rpsec" }, h("p", { class: "rpem" }, s))] });
+
+  async function myMonthDoc(y, mo) {
+    const pm = mo ? mo - 1 : 11, py = mo ? y : y - 1;
+    const [e, pe] = await Promise.all([load(y, mo), load(py, pm).catch(() => null)]);
+    const title = rpTitle(y, mo), xs = myShifts(e.v, y, mo);
+    if (!xs.length) return myNone(title, "אין בחודש הזה משמרות שהסתיימו.");
+    const diff = pe && rpDone(y, mo) ? mySum(xs) - mySum(myShifts(pe.v, py, pm)) : null;
+    const nodes = [myHead(title), myHero([mySum(xs), [["משמרות", String(xs.length)], ["ימי התנדבות", String(myDays(xs))],
+      ...(diff == null ? [] : [["שעות לעומת " + rpMon(py, pm), (diff > 0 ? "+" : "") + diff]])]]), ...myBars(xs),
+      rpSec("המשמרות שלי", null, ...myList(xs).map(([d, w, n, hr]) => h("div", { class: "rphb" }, h("span", {}, d.slice(0, 5)), h("div", {}, `${w} · ${n}`), h("b", {}, String(hr)))))];
+    return { title, has: true, nodes, rows: myRows("חודשי", title, xs), file: "דוח-אישי-" + idOf(y, mo) };
+  }
+
+  async function myYearDoc(y) {
+    const title = "שנת " + y, bad = [], T = new Date();
+    const by = await Promise.all(Array.from({ length: 12 }, async (_, m) => {
+      if (new Date(y, m, 1) > T) return [];
+      try { return myShifts((await load(y, m)).v, y, m); } catch { bad.push(m); return []; }
+    }));
+    const xs = by.flat();
+    if (bad.length === 12) throw new Error("year");
+    const warn = bad.length ? h("p", { class: "rpem" }, "לא נטענו: " + bad.sort((a, b) => a - b).map(m => rpMon(y, m)).join(", ") + ". הנתונים חלקיים.") : null;
+    if (!xs.length) { const r = myNone(title, "אין בשנה הזו משמרות שהסתיימו."); if (warn) r.nodes.push(warn); return r; }
+    const mh = by.map(mySum), mx = Math.max(...mh);
+    const nodes = [myHead(title), ...(warn ? [warn] : []), myHero([mySum(xs), [["משמרות", String(xs.length)], ["ימי התנדבות", String(myDays(xs))], ["חודשים עם פעילות", String(by.filter(a => a.length).length)]]]),
+      rpSec("לפי חודש", "שעות", ...mh.map((v, m) => by[m].length ? h("div", { class: "rphb" }, h("span", {}, rpMon(y, m).split(" ")[0]), h("div", { class: "rptr" }, h("i", { style: `width:${Math.round(v * 100 / mx)}%` })), h("b", {}, String(v))) : null).filter(Boolean)),
+      ...myBars(xs)];
+    return { title, has: true, nodes, rows: bad.length ? null : myRows("שנתי", title, xs), file: "דוח-אישי-שנתי-" + y };
+  }
+
   /* ---- CSV (opens in Excel; UTF-8 BOM keeps the Hebrew intact) ---- */
   const rpDate = (y, m, d) => `${String(d).padStart(2, "0")}/${String(m + 1).padStart(2, "0")}/${y}`;
   function rpRowsM(o, ins, title, nm) {
@@ -3051,7 +3102,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   const rpFooter = title => h("div", { class: "rpft" }, h("div", {}, logo(), h("span", {}, "שיבוץ מתנדבים")), h("span", {}, title));
 
   /* ---- one report on screen: back button, the document, PDF / Excel at the bottom. No month arrows here: the period is chosen on the reports screen. ---- */
-  function openReportView(kind, y, mo, auto) {
+  function openReportView(kind, y, mo, auto, mine) {
     const isM = kind === "m", ok = isM ? rpDone(y, mo) : rpDone(y, 11);
     let cur = null, gone = false;
     const box = h("div", { class: "rpdoc" }), act = h("div", { class: "rpact np" });
@@ -3063,15 +3114,15 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
       h("div", { class: "rpw" },
         h("div", { class: "rpbar np" }, h("button", { class: "rpbk", onclick: close }, ico("cr"), "חזרה"), h("h2", {}, isM ? "דוח חודשי" : "דוח שנתי")),
         box, act));
-    document.body.append(back); document.addEventListener("keydown", key);
+    back.nvClose = close; document.body.append(back); document.addEventListener("keydown", key);
     (async () => {
       box.replaceChildren(loading());
       let r;
-      try { r = isM ? await rpMonthDoc(y, mo) : await rpYearDoc(y); }
+      try { r = mine ? (isM ? await myMonthDoc(y, mo) : await myYearDoc(y)) : (isM ? await rpMonthDoc(y, mo) : await rpYearDoc(y)); }
       catch { if (!gone) box.replaceChildren(empty("alert", "לא ניתן לטעון את הדוח", "בדוק חיבור והרשאות ונסה שוב.")); return; }
       if (gone) return;
       cur = r; box.replaceChildren(h("div", { class: "rpmain" }, ...r.nodes), rpFooter(r.title));
-      if (!r.has) return;
+      if (!r.has || (mine && !r.rows)) return;
       const b1 = h("button", { class: "rhv", onclick: pdf }, "PDF"), b2 = h("button", { onclick: csv }, "Excel");
       b1.disabled = b2.disabled = !ok;
       act.replaceChildren(...[h("div", { class: "rpbtns" }, b1, b2), ok ? null : h("p", { class: "rpnote" }, isM ? "החודש עדיין לא הסתיים. כרגע ניתן לצפות בנתונים בלבד." : "השנה עדיין לא הסתיימה. כרגע ניתן לצפות בנתונים בלבד.")].filter(Boolean));
@@ -3081,13 +3132,13 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
 
   /* ---- which periods have a report: months with a stored month doc (12 back), years that have any. Existing past months are remembered on the device, missing ones for 30 days, so reopening costs ~0 reads. ---- */
   const rpJ = (k, d) => { try { return JSON.parse(rpLS(k) || d); } catch { return JSON.parse(d); } };
-  async function rpAvail() {
+  async function rpAvail(mine) {
     const T = new Date(), cy = T.getFullYear(), cm = cy * 12 + T.getMonth(), none = rpJ("rp.none", "{}"), have = new Set(rpJ("rp.have", "[]")), now = Date.now();
     const chk = async t => {
       const y = Math.floor(t / 12), m = t % 12, id = idOf(y, m), cur = t === cm;
-      if (!cur && have.has(id)) return true;
-      if (!cur && none[id] && now - none[id] < 30 * 864e5) return false;
-      try { const e = await load(y, m), ok = !!e.v?.shifts && Object.keys(e.v.shifts).length > 0; if (!cur) { if (ok) have.add(id); else none[id] = now; } return ok; }
+      if (!mine && !cur && have.has(id)) return true;
+      if (!mine && !cur && none[id] && now - none[id] < 30 * 864e5) return false;
+      try { const e = await load(y, m), ok = mine ? myShifts(e.v, y, m).length > 0 : !!e.v?.shifts && Object.keys(e.v.shifts).length > 0; if (!mine && !cur) { if (ok) have.add(id); else none[id] = now; } return ok; }
       catch { return null; }
     };
     const ts = Array.from({ length: 12 }, (_, i) => cm - i), oks = await Promise.all(ts.map(chk));
@@ -3095,31 +3146,31 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const months = ts.filter((_, i) => oks[i]).map(t => { const y = Math.floor(t / 12), m = t % 12, done = rpDone(y, m);
       return { key: idOf(y, m), y, m, name: rpTitle(y, m), done, st: done ? "מוכן לצפייה" : t === cm ? "החודש הנוכחי · בתהליך" : "בתהליך" }; });
     const ys = new Set(months.map(x => x.y));
-    for (let y = cy - 1; y > cy - 4; y--) {
+    for (let y = cy - 1; !mine && y > cy - 4; y--) {
       if (ys.has(y)) continue;
       for (const m of [11, 5, 0]) if (y * 12 + m < cm - 11 && await chk(y * 12 + m)) { ys.add(y); break; }
     }
     const years = [...ys].sort((a, b) => b - a).map(y => { const done = rpDone(y, 11);
       return { key: String(y), y, name: "שנת " + y, done, st: done ? "מוכן לצפייה" : y === cy ? "השנה הנוכחית · בתהליך" : "בתהליך" }; });
-    rpLS("rp.have", JSON.stringify([...have].slice(-80)));
-    rpLS("rp.none", JSON.stringify(Object.fromEntries(Object.entries(none).filter(([, v]) => now - v < 30 * 864e5))));
+    if (!mine) rpLS("rp.have", JSON.stringify([...have].slice(-80)));
+    if (!mine) rpLS("rp.none", JSON.stringify(Object.fromEntries(Object.entries(none).filter(([, v]) => now - v < 30 * 864e5))));
     return { months, years };
   }
 
   /* ---- the reports screen (hamburger menu): two panels, each a list of the periods that have a report. Tap one: View / PDF / Excel open under it. The chosen period is remembered. ---- */
-  function openReports() {
+  function openReports(mine) {
     let gone = false, A = null, cM = null, cY = null;
     const close = () => { gone = true; document.removeEventListener("keydown", key); back.remove(); };
     const key = e => { if (e.key === "Escape" && document.body.lastElementChild === back) close(); };
     const bodyM = h("div", { class: "rhl" }, h("p", { class: "rhe" }, "טוען…")), bodyY = h("div", { class: "rhl" }, h("p", { class: "rhe" }, "טוען…"));
     const exp = async (kind, it, btn) => {
       const old = btn.textContent; btn.disabled = true; btn.textContent = "מכין…";
-      try { const r = kind === "m" ? await rpMonthDoc(it.y, it.m) : await rpYearDoc(it.y); if (r.rows) rpSave(r.file + ".csv", rpCsv(r.rows)); else toast("אין נתונים להורדה"); }
+      try { const r = kind === "m" ? await (mine ? myMonthDoc : rpMonthDoc)(it.y, it.m) : await (mine ? myYearDoc : rpYearDoc)(it.y); if (r.rows) rpSave(r.file + ".csv", rpCsv(r.rows)); else toast("אין נתונים להורדה"); }
       catch { toast("לא ניתן להכין את הקובץ"); }
       btn.textContent = old; btn.disabled = !it.done;
     };
     const acts = (kind, it) => {
-      const m = kind === "m", go = a => () => openReportView(kind, it.y, m ? it.m : 0, a);
+      const m = kind === "m", go = a => () => openReportView(kind, it.y, m ? it.m : 0, a, mine);
       const v = h("button", { class: "rhv", onclick: go() }, "צפייה"), p = h("button", { onclick: go("pdf") }, "PDF"), x = h("button", { onclick: () => exp(kind, it, x) }, "Excel");
       p.disabled = x.disabled = !it.done;
       return h("div", { class: "rha" }, h("div", { class: "rhb" }, v, p, x), it.done ? null : h("p", { class: "rhn" }, m ? "החודש עדיין לא הסתיים. כרגע ניתן לצפות בלבד." : "השנה עדיין לא הסתיימה. כרגע ניתן לצפות בלבד."));
@@ -3135,13 +3186,13 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const panel = (title, desc, body) => h("section", { class: "rhp" }, h("h2", {}, title), h("p", { class: "rhd" }, desc), body);
     const back = h("div", { class: "rp rphub", role: "dialog", "aria-modal": "true", "aria-label": "דוחות" },
       h("div", { class: "rhtop" }, h("div", { class: "rpwm" }, logo()),
-        h("div", { class: "rhin" }, h("div", { class: "rplg" }, logo()), h("div", {}, h("h1", {}, "דוחות"), h("small", {}, "סיכומי פעילות המתנדבים"))),
+        h("div", { class: "rhin" }, h("div", { class: "rplg" }, logo()), h("div", {}, h("h1", {}, "דוחות"), h("small", {}, mine ? "סיכומי ההתנדבות שלי" : "סיכומי פעילות המתנדבים"))),
         h("button", { class: "rhx", "aria-label": "סגירה", onclick: close }, ico("x"))),
       h("div", { class: "rhbody" },
         panel("דוח חודשי", "12 החודשים האחרונים שיש להם נתונים.", bodyM),
         panel("דוח שנתי", "שנים שיש להן נתונים.", bodyY)));
-    document.body.append(back); document.addEventListener("keydown", key);
-    rpAvail().then(a => {
+    back.nvClose = close; document.body.append(back); document.addEventListener("keydown", key);
+    rpAvail(mine).then(a => {
       if (gone) return; A = a;
       const pk = (items, saved) => items.find(i => i.key === saved) || items.find(i => i.done) || items[0] || null;
       cM = pk(A.months, rpLS("rp.m")); cY = pk(A.years, rpLS("rp.y")); paint();
@@ -3215,7 +3266,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
   function openGapEdit(x0, onSaved) {
     const H = 36e5, t = new Date();
     const mid = z => idOf(z.y, z.m), kOf = z => `d${z.d}_s${z.i + 1}`, keyOf = z => mid(z) + "|" + kOf(z), live = z => mem.get(mid(z))?.v?.shifts?.[kOf(z)];
-    let L = [0, 1].flatMap(k => { const q = new Date(t.getFullYear(), t.getMonth() + k, 1), e = mem.get(idOf(q.getFullYear(), q.getMonth())); return e ? flat(e, q.getFullYear(), q.getMonth()) : []; }).filter(z => z.st > Date.now()).sort((a, b) => a.st - b.st);
+    let L = [0, 1].flatMap(k => { const q = new Date(t.getFullYear(), t.getMonth() + k, 1), e = mem.get(idOf(q.getFullYear(), q.getMonth())); return e ? flat(e, q.getFullYear(), q.getMonth()) : []; }).filter(z => z.st + 8 * H > Date.now()).sort((a, b) => a.st - b.st);
     let idx = L.findIndex(z => z.y === x0.y && z.m === x0.m && z.d === x0.d && z.i === x0.i);
     if (idx < 0) { L = [x0]; idx = 0; }
     const drafts = new Map(), dirty = d => d.a !== d.a0 || d.b !== d.b0;
@@ -3239,7 +3290,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         for (const z of todo) {
           const d = drafts.get(keyOf(z)), tg = { a: d.a, b: d.b }, pu = push && grewOne(z, d), a0 = d.a0, b0 = d.b0;
           await staffEdit(mid(z), kOf(z), s1 => {
-            if (startMs(s1) <= Date.now()) throw new Error("started");
+            if (past(s1)) throw new Error("started");
             const c1 = s1.cnt || {}, mn = { a: minOf(s1, "a", tg.a, a0), b: minOf(s1, "b", tg.b, b0) };   // the requirement is exactly what the editor shows
             const cp = { a: Math.max(s1.cap?.a ?? 4, c1.a ?? 0, mn.a), b: Math.max(s1.cap?.b ?? 4, c1.b ?? 0, mn.b) };   // capacity is only raised when the requirement exceeds it
             const ts = Date.now();
@@ -3377,7 +3428,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     let Y = today.getFullYear(), M = today.getMonth(), D = today.getDate(), shifts = [null, null, null], sel = -1, split = false, push = true, saving = false;
     const add = { a: 1, b: 1 };
-    const live = i => !!shifts[i] && startMs(shifts[i]) > Date.now();
+    const live = i => !!shifts[i] && !past(shifts[i]);   // editable until the shift ends
     const mins = () => ({ a: shifts[sel]?.min?.a ?? 0, b: shifts[sel]?.min?.b ?? 0 });
     const pick = i => { sel = i; split = add.a !== add.b || (live(i) && !halvesEqual(shifts[i], mins().a, mins().b)); };   // halves that already differ open split
     const err = h("p", { class: "msg", role: "alert" }), dyn = h("div", {}, loading()), pushBox = h("div");
@@ -3391,14 +3442,14 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         cf.remove(); toast(!openNow ? "החוסר נוסף, והוא מאויש על ידי מתנדבים שכבר משובצים" : pu ? "החוסר נוסף, והתראה תישלח למתנדבים" : "החוסר נוסף", !openNow || pu ? 3200 : 2400); shell();
       } catch (er) { err.textContent = ERR[er.message] || (er?.code === "permission-denied" ? "אין הרשאה לפעולה" : "הפעולה נכשלה. רענן ונסה שוב."); saving = false; busy(btn, false); no.disabled = false; }
     } }, "הוסף חוסר");
-    const di = h("input", { type: "date", min: ymd(today), max: ymd(last), value: ymd(today), onchange: () => onDate() });
+    const di = h("input", { type: "date", min: ymd(new Date(now - 8 * H)), max: ymd(last), value: ymd(today), onchange: () => onDate() });
     const paint = fid => {
       const sh = shifts[sel], any = [0, 1, 2].some(live), on = live(sel), total = add.a + add.b;
       ok.disabled = !on || !total || saving;
       const tiles = h("div", { class: "gash", role: "radiogroup", "aria-label": "בחירת משמרת" }, ...[0, 1, 2].map(i => h("button", { class: "gas", type: "button", role: "radio", "aria-checked": String(sel === i), disabled: !live(i), "data-f": "sh" + i, onclick: () => { pick(i); paint("sh" + i); } },
         h("b", {}, NAMES[i].replace(/^משמרת /, "")), shifts[i] ? h("small", {}, tr(startMs(shifts[i]), startMs(shifts[i]) + 8 * H)) : null, shifts[i] ? gapCap(shifts[i]) : null)));
       const parts = [tiles];
-      if (!any) parts.push(h("p", { class: "mut sm", style: "text-align:center" }, shifts.some(Boolean) ? "כל המשמרות ביום הזה כבר התחילו." : "אין משמרות בתאריך הזה. החודש עדיין לא נוצר."));
+      if (!any) parts.push(h("p", { class: "mut sm", style: "text-align:center" }, shifts.some(Boolean) ? "כל המשמרות ביום הזה כבר הסתיימו." : "אין משמרות בתאריך הזה. החודש עדיין לא נוצר."));
       if (on) {
         const m = mins(), ra = m.a + add.a, rb = m.b + add.b, halves = split ? ["a", "b"] : ["ab"], canMerge = split && add.a === add.b && halvesEqual(sh, ra, rb), st = startMs(sh);
         const val = x => x === "ab" ? add.a : add[x], lab = x => x === "ab" ? "המשמרת" : HL[x];
@@ -3453,7 +3504,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
     const baseOf = T => PLAN.filter(([dd, i, ty]) => !(dd === 1 && i === 1 && ty === "a" && winter(addD(T, 1)))).map(([dd, i, type]) => {   // Friday morning is the second half only; summer time only: Friday evening first half is added, and Saturday evening is the second half only
       const D = addD(T, dd); if (dd === 2 && i === 1 && !winter(D)) type = "b";
       const y = D.getFullYear(), m = D.getMonth(), d = D.getDate(), s = shOf(idOf(y, m), d, i + 1);
-      return { y, m, d, i, type, s, live: !!s && startMs(s) > Date.now() };
+      return { y, m, d, i, type, s, live: !!s && startMs(s) + (type === "a" ? 4 : 8) * H > Date.now() };
     });
     const span = r => { const o = r.type === "b" ? 4 : 0; return [startMs(r.s) + o * H, startMs(r.s) + (o + (r.type === "ab" ? 8 : 4)) * H]; };
     const hm = (ms, night) => { const D = new Date(ms), mm = String(D.getMinutes()).padStart(2, "0"); return night ? `${D.getHours()}:${mm} בלילה` : `${String(D.getHours()).padStart(2, "0")}:${mm}`; };
@@ -3508,7 +3559,7 @@ h("button", { class: "ditem", onclick: () => openGuide() }, h("i", { class: "dwr
         ...days.map((dy, j) => h("div", { style: j ? "border-top:1px solid var(--ln);margin-top:10px;padding-top:10px" : "" },
           h("b", { style: "font-size:1.05rem;color:var(--br)" }, wd(dy.r)), h("div", { style: "padding-inline-start:16px" }, ...dy.rows.map(rowEl)))),
         !items.length ? h("p", { class: "mut sm" }, "לא נשארו חוסרים להוספה. אפשר לבטל ולפתוח מחדש.") : null,
-        skipped ? h("p", { class: "mut sm", style: "margin:10px 0 0" }, "משמרות שכבר התחילו או שלא קיימות לא נכללו.") : null,
+        skipped ? h("p", { class: "mut sm", style: "margin:10px 0 0" }, "משמרות שכבר הסתיימו או שלא קיימות לא נכללו.") : null,
         pushSwitch(push, v => { push = v; }, "תישלח התראה אחת על חוסרי סופ\"ש")].filter(c => c != null && c !== false));
     };
     const dlg = h("div", { class: "dlg", role: "dialog", "aria-modal": "true", tabindex: "-1" },
@@ -4003,9 +4054,27 @@ function pushSettings() {
           rng.addEventListener("input", () => { leadPend = L[Math.round(rng.value)][0]; show(); });
           rng.addEventListener("change", () => pick(Math.round(rng.value)));
           rng.addEventListener("keydown", e => { const d = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); pick(Math.min(max, Math.max(0, L.findIndex(([m]) => m === (leadPend ?? cur)) + d))); });
-          for (const ev of ["touchstart", "touchmove"]) rng.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+          // המחוון מוגן מנגיעה בטעות: שכבה מעליו מגיבה רק לגרירה אופקית ברורה. נגיעה וגלילה אנכית לא משנות את הערך
+    const guard = h("div", { class: "lead-guard", "aria-hidden": "true" });
+    let g = null;
+    const endDrag = () => { if (g?.on) rng.dispatchEvent(new Event("change")); g = null; };
+    guard.addEventListener("pointerdown", e => { if (rng.tabIndex !== -1 && e.isPrimary) g = { x: e.clientX, y: e.clientY, v: +rng.value, on: false }; });
+    guard.addEventListener("pointermove", e => {
+      if (!g) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; }   // זו גלילה
+        if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        g.on = true; g.x = e.clientX; guard.setPointerCapture(e.pointerId); return;
+      }
+      rng.value = String(Math.min(max, Math.max(0, g.v - (e.clientX - g.x) / (guard.clientWidth - 30) * max)));
+      rng.dispatchEvent(new Event("input"));
+    });
+    guard.addEventListener("pointerup", endDrag);
+    guard.addEventListener("pointercancel", endDrag);
+    for (const ev of ["touchstart", "touchmove"]) guard.addEventListener(ev, e => e.stopPropagation(), { passive: true });
           kids.push(h("div", { class: "leadbox" }, h("div", { class: "leadtop" }, h("span", {}, "מתי להזכיר"), out),
-            (rail.append(h("span", { class: "rtr" }), h("span", { class: "rfl" }), ...L.map((_, k) => h("i", { style: `right:${at(k)}` })), h("span", { class: "rkn" }), rng), rail), h("div", { class: "ticks" }, ...ticks)));
+            (rail.append(h("span", { class: "rtr" }), h("span", { class: "rfl" }), ...L.map((_, k) => h("i", { style: `right:${at(k)}` })), h("span", { class: "rkn" }), rng, guard), rail), h("div", { class: "ticks" }, ...ticks)));
         }
         }
       }
@@ -5548,9 +5617,9 @@ async function getDir() {
   new MutationObserver(recs => {   // every sheet/dialog is a div.back appended to <body>
     let add = 0, rem = 0;
     for (const r of recs) {
-      r.addedNodes.forEach(n => { if (n.classList?.contains("back") && !n.classList.contains("bk-ghost")) { nvOv.push(n); add++; } });
+      r.addedNodes.forEach(n => { if (n.matches?.(".back, .rp") && !n.classList.contains("bk-ghost")) { nvOv.push(n); add++; } });
       r.removedNodes.forEach(n => {
-        if (!n.classList?.contains("back") || n.classList.contains("bk-ghost") || nvByBack.delete(n)) return;
+        if (!n.matches?.(".back, .rp") || n.classList.contains("bk-ghost") || nvByBack.delete(n)) return;
         const i = nvOv.indexOf(n); if (i >= 0) { nvOv.splice(i, 1); rem++; }   // closed by the UI: drop its history entry
       });
     }
@@ -5568,7 +5637,7 @@ async function getDir() {
     if (nvIgn > 0) { nvIgn--; nvDone(); return; }
     const top = nvOv.pop();
     if (top) {
-      nvByBack.add(top); top.click();   // same path as tapping the scrim: runs the sheet's own close()
+      nvByBack.add(top); top.nvClose ? top.nvClose() : top.click();   // same path as tapping the scrim: runs the sheet's own close()
       if (top.isConnected) { nvByBack.delete(top); nvOv.push(top); history.pushState({ sz: "o" }, ""); }
       return;
     }
@@ -5582,7 +5651,7 @@ async function getDir() {
 if ("serviceWorker" in navigator) {
   /* updates: re-check sw.js whenever the app comes back to the foreground and every 30 min; when a new worker takes over, reload once (deferred while a sheet/dialog is open) */
   let had = !!navigator.serviceWorker.controller, pend = false;
-  const reload = () => { if (document.querySelector(".back:not(.bk-ghost)")) { pend = true; return; } location.reload(); };
+  const reload = () => { if (document.querySelector(".back:not(.bk-ghost), .rp")) { pend = true; return; } location.reload(); };
   navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
     const chk = () => reg.update().catch(() => {});
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { chk(); if (pend) reload(); } });
