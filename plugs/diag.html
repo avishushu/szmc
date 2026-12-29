@@ -56,7 +56,8 @@ h1{margin:0;font-size:1.55rem;line-height:1.25;font-weight:800}
 
   <div id="acts" class="acts">
     <button id="start" class="btn" type="button">התחל בדיקה</button>
-    <a id="send" class="btn" href="#" target="_blank" rel="noopener" hidden>שלח לוג למפתח</a>
+    <a id="send" class="btn" href="#" target="_blank" rel="noopener" hidden>שליחה למפתח בוואטסאפ</a>
+    <button id="file" class="btn ghost" type="button" hidden>שליחת הדוח כקובץ</button>
     <button id="again" class="btn ghost" type="button" hidden>הרץ שוב</button>
     <a id="back" class="btn ghost" href="../" hidden>חזרה לאפליקציה</a>
   </div>
@@ -131,7 +132,7 @@ function step(n, text) {
 function showRunning() {
   const big = $("big"); big.hidden = false; big.dataset.s = "run";
   $("bar").hidden = false; $("stepn").hidden = false;
-  for (const id of ["start", "send", "again", "back"]) $(id).hidden = true;
+  for (const id of ["start", "send", "file", "again", "back"]) $(id).hidden = true;
 }
 
 // ---------- helper: delete only the diagnostic test cache ----------
@@ -318,7 +319,8 @@ function verdict() {
   let r;
   if (f("env")) r = ["fail", "NO_NETWORK", "אין חיבור לאינטרנט", "בדקו שה-Wi-Fi או הנתונים הסלולריים פעילים ונסו שוב."];
   else if (["s_wc", "s_lp", "s_app"].some(id => res[id] && res[id].s === "warn")) r = ["warn", "RETRY_WORKS", "החיבור עובד אחרי ניסיון שני", "שלחו את הלוג למפתח. ככל הנראה אפשר לפתור זאת בעדכון קטן של האפליקציה."];
-  else if (sdkAll && res.s_px && (res.s_px.s === "ok" || (res.s_px.s === "info" && /הצליח בניסיון שני/.test(res.s_px.d || "")))) { try { localStorage.setItem("fsProxy", "1"); } catch {} r = ["warn", "PROXY_OK", "החיבור עובד דרך שרת חלופי", "הפעלנו את החיבור החלופי במכשיר. חזרו לאפליקציה והתחברו מחדש."]; }
+  else if (sdkAll && res.s_px && (res.s_px.s === "ok" || (res.s_px.s === "info" && /הצליח בניסיון שני/.test(res.s_px.d || "")))) { r = ["warn", "PROXY_OK", "החיבור עובד דרך שרת חלופי", "לחצו על הכפתור להפעלת המעקף ולחזרה לאפליקציה."]; }
+  else if (sdkAll && res.r_fs && res.r_fs.s === "ok" && ["volunteer", null].includes(ls("lastRole"))) r = ["warn", "REST_OK", "אפשר להתחבר בדרך חלופית", "החיבור הרגיל חסום במכשיר הזה, אבל מצב הגיבוי עובד."];
   else if (sdkAll && res.s_nf && res.s_nf.s === "ok") r = ["warn", "ONLY_NO_FETCH_STREAMS_OK", "החיבור עובד בהגדרה חלופית", "שלחו את הלוג למפתח כדי שנעדכן את האפליקציה."];
   else if (hostsBad.length || sdkAll) r = ["fail", "SERVER_UNREACHABLE" + (hostsBad.length ? ": " + hostsBad.map(h => HOSTS[h]).join(", ") : ""), "לא מצליחים להתחבר לשרת", "נראה שהרשת או הסינון במכשיר חוסמים את החיבור לאפליקציה. נסו לעבור מ-Wi-Fi לנתונים סלולריים (או להפך). אם זה לא עוזר, שלחו את הלוג למפתח."];
   else if (f("r_au") || f("r_fs")) r = ["fail", "API_KEY_REJECTED", "יש תקלה בצד האפליקציה", "השרת זמין אבל מסרב לבקשה. זו לא תקלה שלכם. שלחו את הלוג למפתח ונטפל בזה."];
@@ -349,8 +351,59 @@ function buildLog(v) {
     }
     L.push("");
   }
+  L.push(...appState(), "");
   if (res.fatal) L.push("[X] תקלה בבדיקה: " + res.fatal.d);
   return L.join("\n");
+}
+
+// ---------- what the app itself knows on this device (no personal details) ----------
+const ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const REASON = { auth: "שרתי ההתחברות חסומים", all: "אין דרך פתוחה לשרת", failed: "המעקף לא הצליח", staff: "חשבון צוות, רק מצב גיבוי עונה", stream: "החיבור הרציף חסום", host: "שרת הנתונים חסום", unavailable: "שרת הנתונים לא עונה" };
+function appState() {
+  const c = navigator.connection || {}, since = +ls("fsSince") || +ls("fsRest");
+  let d = null; try { d = JSON.parse(ls("fsDiag")); } catch {}
+  const probe = x => x ? `${x.ok ? "עונה" : "לא עונה"} (${x.res}, ${x.ms}ms)` : "לא נבדק";
+  return [
+    "מצב באפליקציה",
+    "מצב חיבור שמור: " + (ls("fsRest") ? "REST" : ls("fsProxy") ? "פרוקסי" : "ישיר") + (since ? " מאז " + new Date(since).toLocaleString("he-IL") : ""),
+    "מעקף אושר בעבר: " + (ls("fsOk") ? "כן" : "לא"),
+    "סוג חשבון אחרון: " + (ls("lastRole") || "לא ידוע"),
+    d ? `אבחון אחרון באפליקציה: ${d.kind} | ישיר: ${probe(d.direct)} | פרוקסי: ${probe(d.proxy)}${d.err ? " | " + d.err : ""}` : "",
+    "רשת: " + ([c.type, c.effectiveType, c.downlink != null && c.downlink + "Mbps", c.rtt != null && "rtt " + c.rtt + "ms"].filter(Boolean).join(", ") || "המכשיר לא מדווח"),
+    "Service Worker שולט בדף: " + (navigator.serviceWorker?.controller ? "כן" : "לא")
+  ].filter(Boolean);
+}
+
+// ---------- sending: a wa.me link breaks when it is long, so a long report travels by clipboard or as a file ----------
+const MAX_LINK = 1800;
+const waUrl = t => `https://wa.me/${DEV_PHONE}?text=${encodeURIComponent(t)}`;
+function shortLog(v) {
+  const bad = Object.entries(res).filter(([, r]) => r.s === "fail").map(([id]) => titles[id] || id);
+  const L = ["לוג בדיקת חיבור (תקציר)", new Date().toLocaleString("he-IL"), "תוצאה: " + v.code, fromApp ? "מהאפליקציה: " + (REASON[appCode] || appCode || "?") : "נפתח ישירות", "נכשל: " + (bad.join(", ") || "כלום"), appState()[1]];
+  const tail = "\nהדוח המלא הועתק. אפשר להדביק אותו כאן.";
+  while (L.length > 3 && encodeURIComponent(L.join("\n") + tail).length > MAX_LINK) L.pop();
+  return L.join("\n") + tail;
+}
+function download(file) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function shareFile(text) {
+  const file = new File(["\ufeff" + text], "connection-report.txt", { type: "text/plain" });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (e) { if (e?.name === "AbortError") return; }
+  }
+  download(file);
+  $("hint").hidden = false; $("hint").textContent = "הקובץ נשמר בהורדות. אפשר לצרף אותו להודעה בוואטסאפ.";
+}
+function setupSend(v) {
+  const full = buildLog(v), fits = encodeURIComponent(full).length <= MAX_LINK;
+  $("send").href = waUrl(fits ? full : shortLog(v));
+  $("send").onclick = fits ? null : () => { navigator.clipboard?.writeText(full).catch(() => { $("hint").hidden = false; $("hint").textContent = "ההעתקה לא הצליחה. אפשר לשלוח את הדוח כקובץ."; }); };
+  $("file").onclick = () => shareFile(full);
+  $("file").hidden = false;
+  return fits;
 }
 
 // ---------- run ----------
@@ -362,8 +415,16 @@ function finish(v) {
   $("big").dataset.s = v.sev;
   $("head").textContent = v.title;
   $("msg").textContent = v.text;
-  $("send").href = `https://wa.me/${DEV_PHONE}?text=${encodeURIComponent(buildLog(v))}`;
   const ok = v.sev === "ok";
+  $("back").onclick = null; $("back").textContent = "חזרה לאפליקציה";   // a re-run must not keep the previous bypass button
+  if (v.code === "REST_OK") {
+    $("back").hidden = false; $("back").textContent = "הפעלת מעקף וחזרה לאפליקציה";
+    $("back").onclick = () => { try { localStorage.removeItem("fsProxy"); localStorage.setItem("fsRest", String(Date.now())); localStorage.setItem("fsOk", "1"); localStorage.setItem("fsSince", String(Date.now())); sessionStorage.setItem("fsByp", "1"); } catch {} };
+  }
+  if (v.code === "PROXY_OK") {   // the bypass starts only when the person taps
+    $("back").hidden = false; $("back").textContent = "הפעלת מעקף וחזרה לאפליקציה";
+    $("back").onclick = () => { try { localStorage.removeItem("fsRest"); localStorage.setItem("fsProxy", "1"); localStorage.setItem("fsOk", "1"); localStorage.setItem("fsSince", String(Date.now())); sessionStorage.setItem("fsByp", "1"); } catch {} };
+  }
   $("back").style.order = ok ? 1 : 3;
   $("send").style.order = ok ? 2 : 1;
   $("again").style.order = ok ? 3 : 2;
@@ -371,11 +432,12 @@ function finish(v) {
   $("back").className = ok ? "btn" : "btn ghost";
   $("again").className = "btn ghost";
   for (const id of ["send", "again", "back"]) $(id).hidden = false;
-  if (fromApp) {
-    $("hint").hidden = false;
-    $("hint").textContent = ok ? "הבדיקה במכשיר הזה עברה. אפשר לחזור לאפליקציה ולנסות שוב."
-      : "כדי שנוכל לטפל בזה, לחץ על 'שלח לוג למפתח' ושלח את ההודעה שנפתחת בוואטסאפ.";
-  }
+  const fits = setupSend(v), bypass = v.code === "PROXY_OK" || v.code === "REST_OK";
+  $("file").style.order = $("send").style.order;
+  const help = bypass ? "נמצאה דרך להתחבר. לחצו על הכפתור להפעלת המעקף." : ok ? "הבדיקה במכשיר הזה עברה. אפשר לחזור לאפליקציה ולנסות שוב."
+    : fromApp ? "כדי שנוכל לטפל בזה, שלחו את הדוח למפתח." : "";
+  const paste = !fits && !ok && !bypass ? " בלחיצה על השליחה הדוח המלא מועתק: בוואטסאפ לוחצים לחיצה ארוכה בתיבת ההודעה, מדביקים ושולחים." : "";
+  $("hint").hidden = !(help || paste); $("hint").textContent = (help + paste).trim();
 }
 async function run() {
   if (running) return;
@@ -405,7 +467,7 @@ if (fromApp) {
   $("head").textContent = "בודקים למה אין חיבור";
   $("msg").textContent = "האפליקציה לא הצליחה להתחבר לשרת.";
   $("hint").hidden = false;
-  $("hint").textContent = "הבדיקה רצה עכשיו ולוקחת כחצי דקה. אל תסגור את המסך.";
+  $("hint").textContent = "הבדיקה רצה עכשיו ולוקחת כחצי דקה. כדאי לא לסגור את המסך.";
   setTimeout(run, 400);
 }
 $("start").addEventListener("click", run);
