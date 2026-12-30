@@ -2414,22 +2414,45 @@ setTimeout(() => { if (!navigator.onLine) netState(); }, 0);
      0 extra writes and 0 extra reads (the month is already read). Everything else (members, months, settings, support) goes to log/{YYYY-MM}.x by logAct (best effort). ---------- */
   const lgEntry = (a, x = {}) => ({ t: Date.now(), u: user.uid, un: String(member.n).slice(0, 40), a, ...x });
   const lgPush = (old, en) => { const a = Array.isArray(old) ? old : []; return a.length >= 30 ? [...a.slice(1), en] : [...a, en]; };
-  let lgOffT = 0;   // time of the last log refusal by the Rules. For 2 minutes actions skip the log (no doubled commits); after that the log is tried again, so ONE refusal no longer silences the log for the whole session
+  /* A Rules refusal never silences the log: refresh my member card (the name may have changed) and try again WITH the log.
+     Only a second refusal saves the action without it, so the user is never blocked. Extra reads / writes happen only on a refusal. */
   const lgTry = async f => {
-    if (Date.now() - lgOffT < 12e4) return f(false);
     try { return await f(true); } catch (e) {
       if (e?.code !== "permission-denied") throw e;
-      const r = await f(false); lgOffT = Date.now();
-      try { localStorage.setItem("lgErr", JSON.stringify({ t: lgOffT, m: String(e?.message || e).slice(0, 200) })); } catch {}   // last refusal, readable later from the console / diag
-      console.warn("[log] the Rules refused the log entry: this action was saved WITHOUT a log entry", e?.message || e); return r;
+      try { const s = await getDoc(doc(db, NS, GROUP, "members", user.uid)); if (s.exists()) Object.assign(member, s.data()); } catch {}
+      try { return await f(true); } catch (e2) {
+        if (e2?.code !== "permission-denied") throw e2;
+        const r = await f(false);
+        try { localStorage.setItem("lgErr", JSON.stringify({ t: Date.now(), m: String(e2?.message || e2).slice(0, 200) })); } catch {}
+        console.warn("[log] the Rules refused the log entry: this action was saved WITHOUT a log entry", e2?.message || e2); return r;
+      }
     }
   };
-  function logAct(a, x = {}) {   // admin only, best effort: never blocks or fails the action
+  /* admin actions go through a small outbox on the device: an entry leaves it only after the server confirmed it.
+     Resending is harmless (arrayUnion ignores an identical entry). */
+  const LGQ = "lgQueue", lgBusy = new Set();
+  let lgMemQ = [];
+  const lgQGet = () => { try { return JSON.parse(localStorage.getItem(LGQ) || "[]"); } catch { return lgMemQ; } };
+  const lgQSet = a => { lgMemQ = a.slice(-50); try { localStorage.setItem(LGQ, JSON.stringify(lgMemQ)); } catch {} };
+  const lgKey = q => q.g + "|" + q.en.u + "|" + q.en.t + "|" + q.en.a + "|" + (q.en.tg || "");
+  function lgFlush() {
+    for (const q of lgQGet()) {
+      const key = lgKey(q);
+      if (q.en.u !== user?.uid || lgBusy.has(key)) continue;
+      const drop = () => lgQSet(lgQGet().filter(z => lgKey(z) !== key));
+      if (Date.now() - q.en.t > 6 * 864e5) { drop(); continue; }   // too old for the Rules
+      lgBusy.add(key);
+      setDoc(doc(db, NS, q.g, "log", q.id), { x: arrayUnion(q.en) }, { merge: true })
+        .then(drop, e => console.warn("[log] kept for retry", e?.code || e)).finally(() => lgBusy.delete(key));
+    }
+  }
+  function logAct(a, x = {}) {   // admin only: never blocks or fails the action
     try {
       const en = { t: Date.now(), u: user.uid, un: String(member.n).slice(0, 40), a };
       for (const k of ["tg", "tn", "b", "v"]) if (x[k] != null) en[k] = String(x[k]).slice(0, k === "tg" ? 128 : k === "tn" ? 40 : 80);
       const d = new Date();
-      return setDoc(doc(db, NS, GROUP, "log", idOf(d.getFullYear(), d.getMonth())), { x: arrayUnion(en) }, { merge: true }).catch(() => {});
+      lgQSet([...lgQGet(), { g: GROUP, id: idOf(d.getFullYear(), d.getMonth()), en }]);
+      lgFlush();
     } catch {}
   }
   async function mutate(id, k, half) {
@@ -5346,7 +5369,7 @@ const lgPaint = () => {
   const base = lgAll.filter(it => !q || (String(it.un || "") + " " + lgText(it)).toLowerCase().includes(q));
   const cn = { all: base.length }; for (const it of base) { const k = lgType(it); cn[k] = (cn[k] || 0) + 1; }
   lgChips.replaceChildren(...LG_T.map(([k, l]) => h("button", { class: "lg2-c" + (cn[k] ? "" : " zero"), "aria-pressed": String(lgF === k), onclick: () => { lgF = k; lgN = 80; lgPaint(); } }, l, h("i", {}, String(cn[k] || 0)))));
-  lgSum.replaceChildren();
+  lgSum.replaceChildren(lgDiag());
   const xs = base.filter(it => lgF === "all" || lgType(it) === lgF).sort((a, b) => b.t - a.t), perDay = {};
   for (const it of xs) { const dk = new Date(it.t).toDateString(); perDay[dk] = (perDay[dk] || 0) + 1; }
   const out = []; let last = "", card = null;
@@ -5365,20 +5388,38 @@ const lgPart = async (y, m, force) => {   // one month: the shift log (month doc
   const [e, lc] = await Promise.all([load(y, m, force), (async () => {
     if (lgC[id] && !force && Date.now() - lgC[id].t < MONTH_TTL_MS) return lgC[id];
     const sn = await getDoc(doc(db, NS, GROUP, "log", id)), d = sn.exists() ? sn.data() : {};
-    return (lgC[id] = { t: Date.now(), x: Array.isArray(d.x) ? d.x.map(z => ({ ...z, src: "x" })) : [], p: Array.isArray(d.e) ? d.e.filter(z => z && z.p === 1).map(z => ({ u: z.u, s: z.s, t: z.t })) : [], ev: Array.isArray(d.e) ? d.e.filter(z => z && z.u && typeof z.s === "string" && z.a && z.t > Date.now() - 14 * 864e5).map(z => ({ u: z.u, s: z.s, t: z.t, a: z.a, tg: z.tg || null, p: z.p })) : [] });
+    return (lgC[id] = { t: Date.now(), x: Array.isArray(d.x) ? d.x.map(z => ({ ...z, src: "x" })) : [], p: Array.isArray(d.e) ? d.e.filter(z => z && z.p === 1).map(z => ({ u: z.u, s: z.s, t: z.t })) : [], ev: Array.isArray(d.e) ? d.e.filter(z => z && z.u && typeof z.s === "string" && z.a).map(z => ({ u: z.u, s: z.s, t: z.t, a: z.a, tg: z.tg || null, p: z.p })) : [] });
   })()]);
   const sh = Object.entries(e?.v?.cfg?.v === 3 ? e.v.shifts || {} : {}).flatMap(([k, s]) => { const mm = /^d(\d+)_s([1-3])$/.exec(k); return mm && Array.isArray(s.lg) ? s.lg.map(z => ({ ...z, src: "s", tg: z.tg, d: +mm[1], i: +mm[2] - 1, m, y, ...(z.a === "need" && lc.p.some(q => q.u === z.u && q.s === k && Math.abs(q.t - z.t) < 5000) ? { p: 1 } : {}) })) : []; });
-  /* safety net: every staff shift edit also leaves a short record in log/{month}.e (it drives the push). If the detailed entry inside the shift is missing (the Rules refused it), show the record here (last 14 days), marked as "no details" */
+  /* safety net: every staff shift edit also leaves a short record in log/{month}.e (it drives the push). If the detailed entry inside the shift is missing (the Rules refused it), show the record here, marked as "no details" */
   const miss = lc.ev.filter(q => /^d\d+_s[1-3]$/.test(q.s) && !sh.some(z => z.u === q.u && z.a === q.a && `d${z.d}_s${z.i + 1}` === q.s && Math.abs(z.t - q.t) < 15000));
   let dm = {}; if (miss.length) try { dm = await getDir(); } catch {}
   const fb = miss.map(q => { const mm = /^d(\d+)_s([1-3])$/.exec(q.s); return { u: q.u, t: q.t, a: q.a, un: dm[q.u]?.n || "צוות", ...(q.tg ? { tg: q.tg, tn: dm[q.tg]?.n } : {}), src: "s", d: +mm[1], i: +mm[2] - 1, m, y, ...(q.p ? { p: 1 } : {}), miss: 1 }; });
-  return { sh: [...sh, ...fb], x: lc.x };
+  /* log check (from data already loaded, no reads): does every current registration have a log entry inside its shift? */
+  const st = { reg: 0, ok: 0, lg: 0, ev: lc.ev.length, miss: miss.length };
+  for (const s of Object.values(e?.v?.shifts || {})) {
+    st.lg += s.lg?.length || 0;
+    for (const u of Object.keys(s.s || {})) { st.reg++; if ((s.lg || []).some(z => (z.a === "add" || z.a === "take") && (z.tg || z.u) === u)) st.ok++; }
+  }
+  return { sh: [...sh, ...fb], x: lc.x, st };
+};
+let lgSt = null, lgOpen = false;
+const lgDiag = () => {
+  if (!lgSt) return "";
+  let err = ""; try { const z = JSON.parse(localStorage.getItem("lgErr") || "null"); if (z) err = new Date(z.t).toLocaleString("he-IL") + " " + z.m; } catch {}
+  const row = t => h("div", {}, t);
+  const d = h("details", { class: "mut sm", ontoggle: ev => { lgOpen = ev.currentTarget.open; } }, h("summary", {}, "בדיקת יומן"),
+    row(`נרשמים במשמרות עם רשומת לוג: ${lgSt.ok} מתוך ${lgSt.reg}`), row(`רשומות לוג בתוך משמרות: ${lgSt.lg}`),
+    row(`עריכות צוות ברשימת הגיבוי: ${lgSt.ev}, מתוכן בלי לוג במשמרת: ${lgSt.miss}`), row(`פעולות מנהל שנשמרו: ${lgSt.x}`),
+    row(`ממתינות לשליחה מהמכשיר הזה: ${lgQGet().length}`), err ? row("דחייה אחרונה במכשיר הזה: " + err) : null);
+  d.open = lgOpen; return d;
 };
 const lgLoad = async force => {
-  lgChrome(); lgChips.replaceChildren(); lgSum.replaceChildren(); lgBox.replaceChildren(loading());
+  lgFlush(); lgChrome(); lgChips.replaceChildren(); lgSum.replaceChildren(); lgBox.replaceChildren(loading());
   try {
     const nx = new Date(lgY, lgM + 1, 1);
     const parts = await Promise.all([lgPart(lgY, lgM, force), ...(lgCur() ? [lgPart(nx.getFullYear(), nx.getMonth(), force).catch(() => null)] : [])]);
+    lgSt = parts.filter(Boolean).reduce((a, p) => { for (const k in p.st) a[k] = (a[k] || 0) + p.st[k]; return a; }, { x: parts[0].x.length });
     lgAll = [...parts.flatMap(p => p ? p.sh : []), ...parts[0].x]; lgOk = true; lgT = Date.now(); if (lgMode === "act") lgPaint();
   } catch { if (lgMode === "act") failBox(lgBox); }
 };
